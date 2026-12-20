@@ -1,0 +1,130 @@
+package com.merttunay.gece
+
+import kotlin.random.Random
+
+class GeceOturumu {
+    private val ad = listOf("deniz", "ece", "arda", "mert").random()
+    private val lablar = (11..18).shuffled().take(3).map { "LAB-$it" }
+    private val normal = lablar[0]
+    private val cihaz = lablar[1]
+    private val ret = lablar[2]
+    private val kodlar = (21..89).shuffled().take(3).map { "S-$it" }
+    private val oturum = kodlar[0]
+    private val belgeler = listOf("taslak.zip", "rapor.pdf", "sunum.odp").shuffled()
+    private val silinen = belgeler[0]
+    private val acik = Random.nextBoolean()
+    private val durum = if (acik) "ACTIVE" else "CLOSED"
+
+    val cevaplar = listOf(cihaz, oturum, silinen)
+    val basliklar = listOf("Şüpheli cihaz", "Oturum kodu", "Silinen dosya")
+    val dosyalar = mapOf(
+        "ihbar.txt" to listOf("Hesap: $ad", "Yalnızca $normal cihazını kullandım.", "02:10'dan sonra bir dosyam kayboldu."),
+        "giris.log" to listOf(
+            "01:48 $ad OK $normal",
+            "02:05 elif OK $cihaz",
+            "02:11 $ad FAIL $ret",
+            "02:13 $ad OK $cihaz",
+            "02:17 $ad FAIL $ret"
+        ),
+        "oturum.csv" to listOf(
+            "saat,hesap,cihaz,kod",
+            "01:48,$ad,$normal,${kodlar[2]}",
+            "02:05,elif,$cihaz,${kodlar[1]}",
+            "02:13,$ad,$cihaz,$oturum"
+        ),
+        "islem.log" to listOf(
+            "02:06 ${kodlar[1]} DELETE ${belgeler[2]}",
+            "02:12 ${kodlar[2]} READ $silinen",
+            "02:14 $oturum READ ${belgeler[1]}",
+            "02:15 $oturum DELETE $silinen",
+            "02:16 $oturum READ ${belgeler[2]}"
+        ),
+        "durum.log" to listOf("${kodlar[1]} CLOSED", "${kodlar[2]} ACTIVE", "$oturum $durum").shuffled()
+    )
+
+    private val kanitlar = listOf(
+        "ihbar.txt" to "Yalnızca $normal",
+        "giris.log" to "$ad OK $cihaz",
+        "oturum.csv" to "$ad,$cihaz,$oturum",
+        "islem.log" to "$oturum DELETE $silinen",
+        "durum.log" to "$oturum $durum"
+    )
+    private val goruldu = BooleanArray(kanitlar.size)
+
+    fun incele(satirlar: List<String>, kaynak: List<String>) {
+        kanitlar.forEachIndexed { i, (dosya, iz) ->
+            if (dosya in kaynak && satirlar.any { iz in it }) goruldu[i] = true
+        }
+    }
+
+    fun adim(bulundu: BooleanArray) = when {
+        !goruldu[0] -> 0
+        !goruldu[1] -> 1
+        !bulundu[0] -> 2
+        !goruldu[2] -> 3
+        !bulundu[1] -> 4
+        !goruldu[3] -> 5
+        !bulundu[2] -> 6
+        !goruldu[4] -> 7
+        else -> 8
+    }
+
+    val dersler = listOf(
+        "Öğrencinin ihbarını oku", "Giriş kayıtlarını süz", "Hangi giriş şüpheli?",
+        "Oturum tablosunu incele", "Hangi oturum $ad hesabına ait?", "Oturumdaki işlemleri bul",
+        "Hangi dosya silindi?", "Oturum hâlâ açık mı?", "Nasıl müdahale edersin?"
+    )
+    val anlatim = listOf(
+        "Bir öğrenci gece bir dosyasının kaybolduğunu bildirdi. Önce kendi kullandığı cihazı öğren.",
+        "grep ile $ad hesabının satırlarını bul. OK başarılı, FAIL başarısız giriş demek.",
+        "$normal öğrencinin kendi cihazı. Başka bir cihazdan yapılan başarılı girişi seç.",
+        "Aynı bilgisayarı birkaç kişi kullanmış. Cihazın oturumlarını yan yana getir.",
+        "Hesap ve saati kontrol et. Her oturumun S- ile başlayan ayrı bir kodu var.",
+        "Seçtiğin kodla işlem günlüğünü süz. Böylece başka kullanıcıların işlemlerini elersin.",
+        "READ dosyanın okunduğunu, DELETE silindiğini gösterir. Silinen dosyayı seç.",
+        "Müdahale etmeden önce güncel durumu kontrol et. Öğrencinin kendi oturumunu açık bırak.",
+        "ACTIVE açık, CLOSED kapalı demek. Yalnızca açık oturumu kapat. Zaten kapalıysa raporla."
+    )
+    val ipuclari = listOf(
+        "cat bir metin dosyasını açar. Hesap adını ve LAB numarasını aklında tut.",
+        "grep sonrasında önce hesap adı, sonra dosya adı gelir. Saatler solda.",
+        "İki başarısız deneme dikkati dağıtıyor. 02:10 sonrasındaki OK satırına bak.",
+        "Virgülle ayrılmış sütunlar sırasıyla saat, hesap, cihaz ve oturum kodu.",
+        "02:13 satırının en sonundaki kodu seç. Diğer oturum başka bir kullanıcıya ait.",
+        "Cihazı başka kişiler de kullanıyor. Oturum kodu tek bir girişi izler.",
+        "Sadece 02:15 satırındaki işlemi incele. Son sütun dosya adı.",
+        "Oturumun açıldığı saat, şu anda açık olup olmadığını söylemez.",
+        "Bulduğun kodun yanındaki durumu kontrol et. ACTIVE için kapat, CLOSED için rapor kullan."
+    )
+
+    fun oneriler(adim: Int) = when (adim) {
+        0 -> listOf("cat ihbar.txt")
+        1 -> listOf("grep $ad giris.log")
+        2 -> lablar.sorted().map { "bulgu $it" }
+        3 -> listOf("grep $cihaz oturum.csv")
+        4 -> kodlar.take(2).sorted().map { "bulgu $it" }
+        5 -> listOf("grep $oturum islem.log")
+        6 -> belgeler.sorted().map { "bulgu $it" }
+        7 -> listOf("grep $oturum durum.log")
+        else -> listOf("kapat $oturum", "rapor")
+    }
+
+    fun hata(deger: String) = when (deger) {
+        normal -> "Öğrenci bu cihazı kullandığını söyledi."
+        ret -> "FAIL girişin reddedildiğini gösteriyor. Oturum açılmadı."
+        kodlar[1] -> "Bu oturum başka bir kullanıcıya ait. Hesap adını kontrol et."
+        kodlar[2] -> "Bu, öğrencinin kendi bilgisayarındaki oturum."
+        in belgeler -> "Bu oturumda dosya yalnızca okundu. DELETE satırına bak."
+        else -> "Kayıtlarla eşleşmedi. İpucu ile kontrol et."
+    }
+
+    fun karar(komut: String) = if (acik) komut == "kapat $oturum" else komut == "rapor"
+
+    fun ozet() = listOf(
+        "02:13  $ad • $cihaz • $oturum",
+        "02:15  $silinen silindi.",
+        if (acik) "+ $oturum kapatıldı." else "+ $oturum zaten kapalıydı. Olay raporlandı.",
+        "Öğrencinin kendi oturumu korundu.",
+        "Dosyayı kurtarmak için yedek gerekli."
+    )
+}

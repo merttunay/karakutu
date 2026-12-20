@@ -1,0 +1,306 @@
+package com.merttunay.gece
+
+class Terminal {
+    var vaka = Vaka(true)
+        private set
+    val gecmis = mutableListOf<String>()
+    val bulundu = BooleanArray(3)
+    private val kanit = mutableSetOf<String>()
+    var hata = 0
+        private set
+    var ipucu = 0
+        private set
+    var bitti = false
+        private set
+    val kayip get() = hata >= 3
+    val puan get() = maxOf(0, 1000 - hata*150 - ipucu*35)
+    val sayi get() = bulundu.count { it }
+    val komutlar get() = listOf("ls","cat","grep","file","head","tail","sort","uniq","wc","pwd","whoami","history","clear","help","ipucu","gorev","bulgu","yeni","lab","gece") +
+        if (gece == null) listOf("izole","tshark","exiftool") else listOf("kapat","rapor")
+
+    val gece get() = vaka.gece
+    val rehberli get() = egitim || gece != null
+    val tekrar get() = if (gece != null) "gece" else "yeni"
+
+    val gorev: String get() = when {
+        kayip -> "Vaka devredildi. Yeni vaka için $tekrar yaz."
+        bitti -> "Vaka kapandı. Yeni vaka için $tekrar yaz."
+        gece != null -> ders
+        !bulundu[0] -> "E-postadaki sahte alan adını bul."
+        !bulundu[1] -> "Sahte alanı sorgulayan LAB cihazını bul."
+        !bulundu[2] -> "Bu cihazın gönderdiği GIZLI PDF hangisi?"
+        else -> "Kanıtlar hazır. Kaynak cihazı izole et."
+    }
+
+    fun acilis() = if (gece != null) listOf(
+        "VAKA #${vaka.no}   /   GECE OTURUMU",
+        "02:18  Kampüs laboratuvarı",
+        "Bir proje dosyası kayıp. Silme işlemini",
+        "yapan oturumu bul ve durumunu kontrol et.",
+        "",
+        "3 hata hakkın var. İpucu adım başına −35.",
+        "Öneriye dokun, sonra Çalıştır’a bas."
+    ) else listOf(
+        "VAKA #${vaka.no}   /   SAHTE BURS",
+        "21:46  Öğrenciler sahte bir burs formu",
+        "bildirdi. Bir belge dışarı gönderildi.",
+        "Kurum: ada.test ve alt alanları.",
+        "",
+        if (egitim) "Hatalar ve ipuçları puan düşürmez." else "3 hata hakkın var. İpucu adım başına −35.",
+        if (egitim) "Puanlı vakaya geçmek için yeni yaz." else "Rehberli eğitim için lab yaz."
+    )
+
+    private fun yardim() = listOf(
+        "KOMUTLAR   /   ÇEVRİMDIŞI LAB",
+        "ls                  Dosyaları listele",
+        if (gece == null) "cat burs.eml        E-postayı oku" else "cat ihbar.txt       İhbarı oku",
+        if (gece == null) "tshark -r dns.pcap  DNS kaydını incele" else "kapat S-XX          Açık oturumu kapat",
+        "grep METİN DOSYA    Satırları süz",
+        if (gece == null) "exiftool DOSYA      Üst veriyi oku" else "rapor               Kapalı oturumu bildir",
+        "file DOSYA          Dosya türü",
+        "head / tail -n 2    İlk / son satırlar",
+        "sort | uniq -c      Sırala ve say",
+        "wc -l               Satır sayısı",
+        "pwd   whoami   history   clear",
+        "",
+        "bulgu DEĞER         Kanıt kaydet",
+        if (gece == null) "izole LAB-XX        Vakaya müdahale" else "cat durum.log       Oturumları incele",
+        "gorev               İlerlemeyi gör",
+        "ipucu               Adımı açıkla",
+        "lab                 Ücretsiz eğitim",
+        "yeni                Sahte Burs • puanlı",
+        "gece                Gece Oturumu • puanlı",
+        "Vaka değiştirmek ilerlemeyi sıfırlar.",
+        if (gece == null) "Örnek: cat aktarim.log | grep POST" else "Örnek: cat giris.log | grep OK"
+    )
+
+    val egitim get() = vaka.no == 101
+    val adim: Int get() {
+        if (bitti) return 9
+        return gece?.adim(bulundu) ?: bursAdimi()
+    }
+
+    private fun bursAdimi() = when {
+        "posta" !in kanit -> 0
+        !bulundu[0] -> 1
+        "dns" !in kanit -> 2
+        "cihaz" !in kanit -> 3
+        !bulundu[1] -> 4
+        "log" !in kanit -> 5
+        "pdf" !in kanit -> 6
+        !bulundu[2] -> 7
+        else -> 8
+    }
+
+    val ders: String get() = gece?.dersler?.getOrNull(adim) ?: when (adim) {
+        0 -> "E-postayı aç"
+        1 -> "Hangi adres kuruma ait değil?"
+        2 -> "Sahte adresi kim sorguladı?"
+        3 -> "IP adresini bir cihazla eşleştir"
+        4 -> "Cihazın adını kaydet"
+        5 -> "Gönderilen belgeleri bul"
+        6 -> "Belgelerin gizlilik etiketini oku"
+        7 -> "Hangi gizli belge gönderildi?"
+        8 -> "İlgili cihazı ağdan ayır"
+        else -> if (kayip) "Vaka devredildi" else "Vaka kapandı"
+    }
+
+    val anlatim: String get() = gece?.anlatim?.getOrNull(adim) ?: when (adim) {
+        0 -> "cat bir dosyanın içini gösterir. Aşağıdaki komuta dokun, sonra Çalıştır’a bas."
+        1 -> "Kurumun adresi ada.test. Yalnızca bu adres ve .ada.test ile biten adresler kuruma ait. Şüpheli olanı seç."
+        2 -> "DNS kaydı, hangi cihazın hangi adresi sorduğunu gösterir. tshark kayıtları okur, grep eşleşen satırı seçer."
+        3 -> "192 ile başlayan sayı, sorguyu yapan cihazın IP adresi. grep ile cihaz listesinde bu sayıyı ara."
+        4 -> "Virgülden önce IP adresi, sonra cihaz adı yazıyor. Cihazın adını seçerek bulgu olarak kaydet."
+        5 -> "Bir siteyi sorgulamak dosya göndermek demek değil. Aktarım günlüğünde bu cihazın satırlarına bak."
+        6 -> "POST satırlarındaki iki dosya adını aklında tut. exiftool ile PDF’lerin Subject etiketini karşılaştır."
+        7 -> "İki PDF gizli. Hem bu cihazın gönderdiği hem de GIZLI etiketi taşıyan belgeyi seç."
+        8 -> "izole komutu seçtiğin cihazın bağlantısını oyunda keser. Cihaz adını kontrol edip çalıştır."
+        else -> if (kayip) "Eğitimde sınırsız tekrar yapabilirsin." else "Yeni bir olay inceleyebilir veya eğitime dönebilirsin."
+    }
+
+    val oneriler: List<String> get() {
+        if (bitti) return listOf("lab", "yeni", "gece")
+        return gece?.oneriler(adim) ?: bursOnerileri()
+    }
+
+    private fun bursOnerileri() = when (adim) {
+        0 -> listOf("cat burs.eml")
+        1 -> listOf(vaka.alan, "destek.ada.test").sorted().map { "bulgu $it" }
+        2 -> listOf("tshark -r dns.pcap | grep ${vaka.alan}")
+        3 -> listOf("grep ${vaka.ip} cihazlar.csv")
+        4 -> listOf("bulgu ${vaka.ip}", "bulgu ${vaka.cihaz}")
+        5 -> listOf("grep ${vaka.cihaz} aktarim.log")
+        6 -> listOf("exiftool -Subject *.pdf")
+        7 -> vaka.belgeler.sorted().filter { vaka.meta(it)["Subject"] == "GIZLI" }.map { "bulgu $it" }
+        8 -> listOf("izole ${vaka.cihaz}")
+        else -> listOf("lab", "yeni")
+    }
+
+    private val acilan = mutableSetOf<Int>()
+    val ipucuBedeli get() = if (egitim || adim in acilan) 0 else 35
+
+    private fun ipucuVer(): List<String> {
+        val bedel = ipucuBedeli
+        if (bedel > 0) ipucu++
+        acilan.add(adim)
+        val baslik = "İpucu  •  " + if (bedel == 0) "Ücretsiz" else "−35 puan"
+        gece?.let {
+            val ornek = when (adim) {
+                2 -> "bulgu LAB-XX"
+                4 -> "bulgu S-XX"
+                6 -> "bulgu DOSYA"
+                8 -> "kapat S-XX veya rapor"
+                else -> oneriler.first()
+            }
+            return listOf(baslik, it.ipuclari[adim], "→ $ornek")
+        }
+        val ornek = when (adim) {
+            0 -> ".eml uzantısı e-posta dosyasını gösterir."
+            1 -> "https:// ile sonraki / arasına bak. a.ada.test içeride, ada.test.x.test dışarıda."
+            2 -> "Dikey çizgi | ilk komutun çıktısını ikinci komuta aktarır. IP, DNS yazısının solunda."
+            3 -> "cihazlar.csv bir eşleştirme tablosu. Her satırda bir IP ve bir cihaz adı var."
+            4 -> "LAB ile başlayan kısmı tire ve numarasıyla birlikte kullan."
+            5 -> "POST veri gönderimini, sondaki 200 ise bu kayıtta gönderimin kabul edildiğini gösterir."
+            6 -> "Subject dosyanın konu alanı. Bu vakada GIZLI veya GENEL yazıyor. *.pdf tüm PDF’leri seçer."
+            7 -> "Önceki POST satırlarına dön. Başka bir cihazdan gönderilen gizli dosyayı ele."
+            else -> "Ağdan ayırmak yeni aktarımı önler. Gönderilmiş belgeyi geri getirmez."
+        }
+        val komut = if (oneriler.size == 1) oneriler.first() else "bulgu " + when (adim) {
+            1 -> "ALAN_ADI"
+            4 -> "LAB-XX"
+            else -> "DOSYA.pdf"
+        }
+        return listOf(baslik, ornek, "→ $komut")
+    }
+
+    private fun izle(satirlar: List<String>, kaynak: List<String>) {
+        gece?.let { return it.incele(satirlar, kaynak) }
+        val sonuc = satirlar.joinToString("\n")
+        if ("burs.eml" in kaynak && sonuc.contains(vaka.alan)) kanit.add("posta")
+        if ("dns.pcap" in kaynak && satirlar.any { vaka.ip in it && vaka.alan in it }) kanit.add("dns")
+        if ("cihazlar.csv" in kaynak && sonuc.contains("${vaka.ip},${vaka.cihaz}")) kanit.add("cihaz")
+        if ("aktarim.log" in kaynak && satirlar.any { vaka.cihaz in it && vaka.belge in it }) kanit.add("log")
+        if (vaka.belge in kaynak) {
+            val bolum = if (kaynak.size == 1) sonuc else
+                sonuc.substringAfter("======== ${vaka.belge}", "").substringBefore("======== ")
+            if ("GIZLI" in bolum) kanit.add("pdf")
+        }
+    }
+
+    private fun hata(metin: String): List<String> {
+        if (egitim) return listOf("! $metin", "Tekrar dene. Puan kaybetmedin.")
+        hata++
+        if (kayip) {
+            bitti = true
+            return listOf("! $metin", "! 3 hata. Vaka devredildi.", "Tekrar denemek için $tekrar yaz.")
+        }
+        return listOf("! $metin", "Kalan hata hakkı: ${3-hata}")
+    }
+
+    private fun kaydet(deger: String): List<String> {
+        if (deger.isBlank()) return listOf("Kullanım: bulgu DEĞER")
+        gece?.let {
+            if (adim !in listOf(2,4,6)) return listOf("! Önce mevcut görevi tamamla.", ders)
+            if (!deger.equals(vaka.cevaplar[sayi], true)) {
+                if (bulundu.indices.any { i -> bulundu[i] && vaka.cevaplar[i].equals(deger,true) }) return listOf("Bu bulgu zaten kayıtlı.")
+                return hata(it.hata(deger))
+            }
+            return kaydaEkle(sayi)
+        }
+        val id = vaka.cevaplar.indexOfFirst { it.equals(deger, true) }
+        if (id < 0) {
+            val neden = when {
+                deger == "destek.ada.test" -> "Bu adres .ada.test ile bitiyor. Kurumun kendi alt alanı."
+                deger == vaka.ip -> "Bu bir IP adresi. Virgülün sağındaki cihaz adını kullan."
+                deger in vaka.belgeler && adim == 7 -> "Gizlilik tek başına yetmez. Dosya bu cihazın POST satırlarında da yer almalı."
+                deger.contains("://") -> "Sadece alan adını yaz. https:// ve devamındaki /onay kısmını çıkar."
+                else -> "Bu değer kanıtlarla eşleşmiyor. İpucu ile kontrol et."
+            }
+            return hata(neden)
+        }
+        if (bulundu[id]) return listOf("Bu bulgu zaten kayıtlı.")
+        val gerekli = listOf(listOf("posta"), listOf("dns","cihaz"), listOf("log","pdf"))
+        if (!kanit.containsAll(gerekli[id])) {
+            return listOf("! Önce ilgili kaynakları incele.", listOf("burs.eml", "dns.pcap + cihazlar.csv", "aktarim.log + PDF üst verisi")[id])
+        }
+        return kaydaEkle(id)
+    }
+
+    private fun kaydaEkle(id: Int): List<String> {
+        bulundu[id] = true
+        return listOf("+ ${vaka.basliklar[id]}  /  ${vaka.cevaplar[id]}", if (egitim) ders else gorev)
+    }
+
+    private fun mudahale(komut: String, deger: String): List<String> {
+        val olay = gece ?: return listOf("Bu vakada izole LAB-XX kullan.")
+        if (adim != 8) return listOf("! Önce bulguları ve oturum durumunu kontrol et.", ders)
+        if (komut == "kapat" && deger.isBlank()) return listOf("Kullanım: kapat S-XX")
+        if (komut == "rapor" && deger.isNotEmpty()) return listOf("Kullanım: rapor")
+        val secim = if (komut == "kapat") "kapat ${deger.uppercase()}" else "rapor"
+        if (!olay.karar(secim)) return hata("İşlem yapılmadı. Oturum kodunu ve ACTIVE / CLOSED bilgisini kontrol et.")
+        bitti = true
+        return listOf("+ VAKA KAPANDI   /   $puan puan") + olay.ozet()
+    }
+
+    private fun izole(deger: String): List<String> {
+        if (gece != null) return listOf("Bu vakada tek bir oturum inceleniyor. help yaz.")
+        if (sayi < 3) return listOf("! İzolasyon için üç bulgu gerekli.", gorev)
+        if (deger.isEmpty()) return listOf("Kullanım: izole LAB-XX")
+        if (!deger.equals(vaka.cihaz,true)) return hata("Yanlış cihaz. İşlem iptal edildi.")
+        bitti = true
+        return listOf("+ ${vaka.cihaz} simülasyonda izole edildi.", if (egitim) "+ EĞİTİM TAMAMLANDI" else "+ VAKA KAPANDI   /   $puan puan",
+            "Alan  ${vaka.alan}", "Cihaz ${vaka.ip} • ${vaka.cihaz}", "Belge ${vaka.belge}",
+            "Önceki aktarım geri alınamadı.", "Yeni vaka için $tekrar yaz.")
+    }
+
+    fun tamamla(s: String): String {
+        val parca = s.substringAfterLast(' ')
+        if (parca.isEmpty()) return s
+        val onceki = s.substringBeforeLast(' ', "").trim()
+        val secenekler = if (onceki.isEmpty() || onceki.endsWith("|")) komutlar else vaka.dosyalar
+        val eslesen = secenekler.filter { it.startsWith(parca, true) }
+        if (eslesen.size != 1) return s
+        return s.dropLast(parca.length) + eslesen[0] + if (secenekler == komutlar) " " else ""
+    }
+
+    fun calistir(girdi: String): List<String> {
+        val satir = girdi.trim()
+        if (satir.isEmpty()) return emptyList()
+        if (satir.length > 240) return listOf("! Komut en fazla 240 karakter olabilir.")
+        if (gecmis.size == 80) gecmis.removeAt(0)
+        gecmis.add(satir)
+        val komut = satir.substringBefore(' ').lowercase()
+        val deger = satir.substringAfter(' ', "").trim()
+        if (satir in listOf("yeni","lab","gece")) {
+            vaka = if (satir == "gece") Vaka(gece = GeceOturumu()) else Vaka(satir == "lab")
+            gecmis.clear()
+            kanit.clear()
+            acilan.clear()
+            bulundu.fill(false)
+            hata = 0
+            ipucu = 0
+            bitti = false
+            return acilis()
+        }
+        if (satir == "clear") return emptyList()
+        if (satir == "help" || satir == "yardim") return yardim()
+        if (satir == "gorev") return vaka.basliklar.mapIndexed { i, ad ->
+            "$ad  " + if (bulundu[i]) vaka.cevaplar[i] else "?"
+        } + gorev
+        if (bitti) return listOf(gorev)
+        when (komut) {
+            "bulgu" -> return kaydet(deger)
+            "izole" -> return izole(deger)
+            "kapat","rapor" -> return mudahale(komut, deger)
+            "ipucu" -> return ipucuVer()
+        }
+        return try {
+            val motor = Komutlar(vaka,gecmis)
+            val sonuc = motor.isle(satir)
+            izle(sonuc, motor.kaynak)
+            if (sonuc.isEmpty()) listOf("Eşleşme yok. Aradığın değeri kontrol et.") else sonuc
+        } catch (e: IllegalArgumentException) {
+            listOf("! " + (e.message ?: "Komut okunamadı."))
+        }
+    }
+}
