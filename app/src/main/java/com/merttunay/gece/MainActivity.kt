@@ -29,6 +29,9 @@ class MainActivity : Activity() {
     private lateinit var terminal: LinearLayout
     private lateinit var oturum: Oturum
     private val oyun get() = oturum.oyun
+    private val masaCizimleri by lazy { MasaCizimleri(resources) }
+    private var masa: Masa? = null
+    private var sonSecim = Mod.EGITIM
     private var terminalAcik = false
     private var geriKaldir: (() -> Unit)? = null
     private lateinit var yeniden: TextView
@@ -96,17 +99,25 @@ class MainActivity : Activity() {
         setContentView(kok)
         terminal = terminalKur()
         val mod = Mod.entries.firstOrNull { it.komut == state?.getString("mod") }
-        if (mod != null && kariyer.devam(mod) != null) vakaAc(mod) else menu()
+        sonSecim = Mod.entries.firstOrNull { it.komut == state?.getString("secim") } ?: kariyer.sonMod
+            ?: if (kariyer.egitimTamam) Mod.GECE else Mod.EGITIM
+        when {
+            mod != null && kariyer.devam(mod) != null -> vakaAc(mod)
+            state?.getBoolean("menu") == true -> menu()
+            else -> masaAc(sonSecim)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         if (terminalAcik && !oyun.bitti) outState.putString("mod", oyun.vaka.mod.komut)
+        outState.putString("secim", (masa?.mod ?: sonSecim).komut)
+        outState.putBoolean("menu", !terminalAcik && masa == null)
     }
 
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onBackPressed() {
-        if (terminalAcik) menu() else super.onBackPressed()
+        if (masa == null) masaAc(sonSecim) else super.onBackPressed()
     }
 
     private fun kaydet() {
@@ -118,13 +129,37 @@ class MainActivity : Activity() {
         giris.clearFocus()
     }
 
-    private fun menu() {
+    private fun geriAyari() {
+        if (Build.VERSION.SDK_INT >= 33 && geriKaldir == null) {
+            val geri = OnBackInvokedCallback { masaAc(sonSecim) }
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, geri)
+            geriKaldir = { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(geri) }
+        }
+    }
+
+    private fun masaAc(mod: Mod) {
         klavyeyiGizle()
         geriKaldir?.invoke()
         geriKaldir = null
         terminalAcik = false
+        sonSecim = mod
         kok.removeAllViews()
-        kok.addView(AnaMenu(this, kariyer, { vakaAc(it) }, ::adiDuzenle))
+        masa = Masa(this, masaCizimleri, kariyer, mod, ::menu) { secim ->
+            vakaAc(secim)
+            terminal.alpha = 0f
+            terminal.animate().alpha(1f).setDuration(180).start()
+        }
+        kok.addView(masa)
+    }
+
+    private fun menu() {
+        klavyeyiGizle()
+        sonSecim = masa?.mod ?: sonSecim
+        masa = null
+        geriAyari()
+        terminalAcik = false
+        kok.removeAllViews()
+        kok.addView(AnaMenu(this, kariyer, ::masaAc, ::adiDuzenle) { masaAc(sonSecim) })
     }
 
     private fun adiDuzenle() {
@@ -160,17 +195,15 @@ class MainActivity : Activity() {
 
     private fun vakaAc(mod: Mod, bastan: Boolean = false) {
         klavyeyiGizle()
+        sonSecim = mod
+        masa = null
         oturum = kariyer.baslat(mod, bastan)
         kaydet()
         if (!terminalAcik) {
             terminalAcik = true
             kok.removeAllViews()
             kok.addView(terminal)
-            if (Build.VERSION.SDK_INT >= 33) {
-                val geri = OnBackInvokedCallback { menu() }
-                onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, geri)
-                geriKaldir = { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(geri) }
-            }
+            geriAyari()
         }
         giris.setText("")
         giris.hint = if (oyun.rehberli) "Komut yaz veya seç" else "Komut yaz"
@@ -373,7 +406,7 @@ class MainActivity : Activity() {
         if (oyun.bitti) {
             oneriler.addView(tus("Ana menü", mavi) { menu() }, genis())
             oneriler.addView(tus(if (egitim) "Puanlı oyna" else "Tekrar oyna", nane) {
-                vakaAc(if (egitim) Mod.BURS else oyun.vaka.mod)
+                masaAc(if (egitim) Mod.BURS else oyun.vaka.mod)
             }, genis())
             return
         }

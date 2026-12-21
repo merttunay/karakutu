@@ -19,7 +19,8 @@ class AnaMenu(
     context: Context,
     private val profil: Kariyer,
     private val ac: (Mod) -> Unit,
-    private val duzenle: () -> Unit
+    private val duzenle: () -> Unit,
+    private val geri: () -> Unit
 ) : ScrollView(context) {
     private val beyaz = Color.rgb(234, 242, 255)
     private val soluk = Color.rgb(160, 181, 207)
@@ -160,9 +161,12 @@ class AnaMenu(
         val ana = sutun().apply {
             setPadding(dp(18), dp(14), dp(18), dp(32))
             addView(satir().apply {
-                addView(ImageView(context).apply { setImageResource(R.drawable.logo) }, dp(34), dp(34))
+                addView(yazi("←", 23, nane).apply {
+                    gravity = Gravity.CENTER
+                    bagla("Masaya dön", geri)
+                }, dp(48), dp(48))
                 addView(yazi(" KARAKUTU", 19, beyaz, true).apply { letterSpacing = 0.08f }, genis())
-                addView(etiket("v0.7.0"))
+                addView(etiket("v0.9.0"))
             })
             bosluk(16)
             addView(profilKarti())
@@ -193,6 +197,8 @@ class AnaMenu(
                     })
                 }
             }
+            bosluk(24)
+            addView(yazi("Sahne simgeleri · Twemoji\n© 2019 Twitter, Inc. ve katkıda bulunanlar\nhttps://github.com/twitter/twemoji\nhttps://creativecommons.org/licenses/by/4.0/", 11, soluk))
         }
         val en = if (resources.configuration.screenWidthDp > 580) dp(580) else -1
         addView(ana, FrameLayout.LayoutParams(en, -2, Gravity.CENTER_HORIZONTAL))

@@ -10,8 +10,8 @@ android {
         applicationId = "com.merttunay.gece"
         minSdk = 26
         targetSdk = 37
-        versionCode = 7
-        versionName = "0.7.0"
+        versionCode = 9
+        versionName = "0.9.0"
     }
 }
 
