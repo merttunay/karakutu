@@ -8,6 +8,8 @@ Karakutu, kampüste geçen iki olayı araştırdığın çevrimdışı bir adli 
 | Gece Oturumu | `gece` | Puanlı ve rehberli incelemede silinen dosyanın izini sür. |
 | Sahte Burs · Puanlı | `yeni` | Yeni üretilen kayıtlarda ilk vakayı komut önerileri olmadan çöz. |
 
+**Çözümler** · [Cevap anahtarında](CEVAP_ANAHTARI.md) eğitimin dokuz komutu ve puanlı vakaların örnek çözümleri yer alır.
+
 ## Profil ve kayıt
 
 Ana menüde **Adı düzenle** ile analist adını belirleyebilirsin. **Devam et** son açık vakayı yükler. **Vakalar** listesinden diğer iki moda da geçebilirsin. Her modun ayrı kaydı var.
