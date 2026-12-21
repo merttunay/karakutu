@@ -1,6 +1,14 @@
-# Karakutu · v0.7.0
+# Karakutu · v0.9.0
 
 Karakutu, kampüste geçen iki olayı araştırdığın çevrimdışı bir adli bilişim oyunu. Terminalde kurgusal kayıtları incele, üç bulgu topla ve hangi müdahalenin gerekli olduğuna karar ver.
+
+## Gece vardiyası
+
+Oyun, yağmurlu bir gecede kampüse bakan bir öğrenci odasında açılır. Sağ ve sol oklarla vakalar arasında gezip ihbarları oku. Analistin başının üzerindeki simge seçtiğin vakaya göre değişir. Monitöre veya **Masaya geç** düğmesine dokunduğunda seçtiğin vaka başlar. Kayıtlı bir vakada **Devam et** ile kaldığın adıma dönersin. İhbarlar arasında gezinmek veya kitapların üstünde uyuyan kediyi sevmek kayıtlarını değiştirmez.
+
+Monitördeki hareketli işaretler dekoratiftir. Oyun komutlarını inceleme ekranında yazabilirsin. Cihazda animasyonlar kapalıysa giriş sahnesi sabit görünür.
+
+Zarf, klasör, kilit, uyku ve kalp simgeleri [Twemoji](https://github.com/twitter/twemoji/tree/master/assets/72x72) koleksiyonundan alınmıştır. © 2019 Twitter, Inc. ve katkıda bulunanlar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Bu beş PNG dosyası değiştirilmeden kullanılmıştır.
 
 | Vakalar menüsü | Komut | Görev |
 | --- | --- | --- |
@@ -12,7 +20,7 @@ Karakutu, kampüste geçen iki olayı araştırdığın çevrimdışı bir adli 
 
 ## Profil ve kayıt
 
-Ana menüde **Adı düzenle** ile analist adını belirleyebilirsin. **Devam et** son açık vakayı yükler. **Vakalar** listesinden diğer iki moda da geçebilirsin. Her modun ayrı kaydı var.
+Masada **Menü** düğmesiyle profilini ve tüm vakaları aç. **Adı düzenle** ile analist adını belirleyebilirsin. **Devam et** son açık vakayı yükler. **Vakalar** listesinden diğer iki moda da geçebilirsin. Her modun ayrı kaydı var.
 
 - Her komutun ardından ilerleme cihazda otomatik kaydedilir. Aynı vakaya dönünce kayıtlar, bulgular, ipuçları, hatalar ve son terminal çıktıları korunur.
 - **‹ Menü** ile ana ekrana dön. Vaka değiştirmek için terminalde `lab`, `gece` veya `yeni` de yazabilirsin.
@@ -28,11 +36,11 @@ Proje kökünde `./gradlew testDebugUnitTest` komutu kayıt, mod geçişi, puan 
 
 ## İlk kez oynarken
 
-Ana menüde **Eğitime başla** ile dokuz adımlık **Sahte Burs** eğitimini aç. Ekranın üstünde neyi araştıracağın ve kullanacağın komutun ne işe yaradığı yazar. Alttaki `cat burs.eml` önerisine dokunup **Çalıştır** düğmesine bas. E-posta açılınca iki bağlantıyı karşılaştır. Kurumun adresiyle uyuşmayan alan adını seçip tekrar **Çalıştır** düğmesine bas.
+Masada **Sahte Burs · Eğitim** seçiliyken **Masaya geç** düğmesine dokun. Ekranın üstünde neyi araştıracağın ve kullanacağın komutun ne işe yaradığı yazar. Alttaki `cat burs.eml` önerisine dokunup **Çalıştır** düğmesine bas. E-posta açılınca iki bağlantıyı karşılaştır. Kurumun adresiyle uyuşmayan alan adını seçip tekrar **Çalıştır** düğmesine bas.
 
 **İpucu** o adımda nereye bakacağını bir örnekle açıklar. Eğitimde yanlış yanıtlar ve ipuçları puan düşürmez. Yanlış seçim yaptığında açıklamayı okuyup tekrar deneyebilirsin. Komutları elle de yazabilirsin.
 
-Eğitim her zaman aynı kayıtları kullanır. Bitirdikten sonra **Puanlı oyna** ile yeni veriler üzerinde çalışabilir veya varsa açık puanlı vakana dönebilirsin.
+Eğitim her zaman aynı kayıtları kullanır. Bitirdikten sonra **Puanlı oyna** ile puanlı vakanın girişine geçebilirsin.
 
 ## Gece Oturumu
 
@@ -63,13 +71,15 @@ Her denemede hesap, cihazlar, oturum kodları, dosyalar ve son durum yeniden se�
 
 Android kaynakları `app/src/main/java/com/merttunay/gece` dizinindedir.
 
-1. MainActivity.kt menü ile terminal arasındaki geçişleri yönetir. Profili ve açık vakaları SharedPreferences üzerinden saklar. Öneriye dokununca komutu giriş alanına kopyalar. Kullanıcı komutu çalıştırınca sonucu ve yeni hedefi gösterir.
+1. MainActivity.kt masa, menü ve terminal arasındaki geçişleri yönetir. Profili ve açık vakaları SharedPreferences üzerinden saklar. Öneriye dokununca komutu giriş alanına kopyalar. Kullanıcı komutu çalıştırınca sonucu ve yeni hedefi gösterir.
 2. Vaka.kt kurgusal dosya içeriklerini üretir. Açık vaka yüklenince kayıtlı rastgele sayı tohumu kullanılarak aynı veriler yeniden üretilir.
 3. Komutlar.kt komut satırını ayırır. Örneğin `tshark -r dns.pcap | grep ders` komutunda ilk işlem metin satırları döndürür. İkinci işlem bu satırları süzer.
 4. Terminal.kt görülen kanıtları, bulguları, hata sayısını ve puanı tutar. Hangi adımın ve ipucunun gösterileceğini belirler. Bir bulgu kaydedilince dayandığı kaynakların incelenmiş olmasını da kontrol eder.
 5. GeceOturumu.kt ihbarı ve günlükleri üretir. Ekranda hangi kanıtların göründüğünü, sıradaki görevi ve oturumun son durumuna göre doğru müdahaleyi belirler.
 6. AnaMenu.kt profil bilgilerini, vaka listesini ve son sonuçları gösterir.
 7. Kariyer.kt her modun açık oturumunu ve sonuçları yönetir. Biten vakayı açık oturumlardan kaldırarak aynı sonucun iki kez sayılmasını önler.
+8. Masa.kt ihbarları ve vaka seçimini gösterir. Oyuncu masaya geçtiğinde monitörden terminale geçişi çizer.
+9. MasaEfektleri.kt monitördeki satırları, imleci, yağmur damlalarını ve fincandan yükselen buharı Android Canvas üzerinde çizer.
 
 **Sunum örneği**
 

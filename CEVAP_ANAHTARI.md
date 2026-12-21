@@ -1,6 +1,6 @@
 # Karakutu · Cevap anahtarı
 
-**v0.7.0** · Ana menüden ilgili modu seç. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler.
+**v0.9.0** · Masadaki oklarla ilgili modu seç ve **Masaya geç** düğmesine dokun. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler.
 
 ## Sahte Burs · Eğitim
 
