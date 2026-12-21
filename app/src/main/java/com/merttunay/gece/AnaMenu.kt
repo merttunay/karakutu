@@ -1,0 +1,200 @@
+package com.merttunay.gece
+
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+
+class AnaMenu(
+    context: Context,
+    private val profil: Kariyer,
+    private val ac: (Mod) -> Unit,
+    private val duzenle: () -> Unit
+) : ScrollView(context) {
+    private val beyaz = Color.rgb(234, 242, 255)
+    private val soluk = Color.rgb(160, 181, 207)
+    private val nane = Color.rgb(89, 241, 202)
+    private val mavi = Color.rgb(126, 184, 255)
+    private val sari = Color.rgb(255, 200, 106)
+    private val panel = Color.rgb(16, 26, 44)
+    private val gece = Color.rgb(8, 13, 25)
+    private val cizgi = Color.rgb(37, 53, 74)
+
+    private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
+    private fun genis() = LinearLayout.LayoutParams(0, -2, 1f)
+    private fun satir() = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+    private fun sutun() = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+
+    private fun yazi(s: String, boy: Int, renk: Int, kalin: Boolean = false) = TextView(context).apply {
+        text = s
+        textSize = boy.toFloat()
+        setTextColor(renk)
+        if (kalin) typeface = Typeface.DEFAULT_BOLD
+    }
+
+    private fun etiket(s: String, renk: Int = soluk) = yazi(s, 11, renk).apply {
+        typeface = Typeface.MONOSPACE
+        letterSpacing = 0.10f
+    }
+
+    private fun kutu(dolgu: Int, kenar: Int = dolgu) = GradientDrawable().apply {
+        setColor(dolgu)
+        setStroke(dp(1), kenar)
+        cornerRadius = dp(16).toFloat()
+    }
+
+    private fun View.bagla(aciklama: String, islem: () -> Unit) {
+        isFocusable = true
+        contentDescription = aciklama
+        foreground = RippleDrawable(ColorStateList.valueOf(0x337DAFFF), null, kutu(beyaz))
+        setOnClickListener { islem() }
+    }
+
+    private fun LinearLayout.bosluk(n: Int) = addView(View(context), -1, dp(n))
+
+    private fun LinearLayout.bolum(ad: String) {
+        bosluk(22)
+        addView(etiket(ad))
+        bosluk(9)
+    }
+
+    private fun LinearLayout.ayir() = addView(View(context).apply { setBackgroundColor(cizgi) }, -1, dp(1))
+
+    private fun profilKarti() = sutun().apply {
+        background = kutu(panel, cizgi)
+        setPadding(dp(18), dp(12), dp(18), dp(15))
+        addView(satir().apply {
+            addView(sutun().apply {
+                addView(etiket("ANALİST PROFİLİ", nane))
+                bosluk(4)
+                addView(yazi(profil.ad, 24, beyaz, true).apply {
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                })
+                addView(yazi("Adı düzenle  ›", 13, mavi))
+            }, genis())
+            addView(ImageView(context).apply { setImageResource(R.drawable.radar) }, dp(85), dp(85))
+            bagla("Analist adı ${profil.ad}. Adı düzenle", duzenle)
+        })
+        bosluk(12)
+        ayir()
+        bosluk(12)
+        val oran = profil.basari?.let { "%$it" } ?: "—"
+        val sayilar = listOf("Çözülen" to "${profil.cozulen}", "Başarı" to oran, "Toplam puan" to "${profil.toplamPuan}")
+        addView(satir().apply {
+            sayilar.forEach { (ad, deger) ->
+                addView(sutun().apply {
+                    addView(yazi(deger, 20, beyaz, true).apply { typeface = Typeface.MONOSPACE })
+                    addView(yazi(ad, 12, soluk))
+                }, genis())
+            }
+        })
+    }
+
+    private fun hizliBaslat(): View {
+        val aktif = profil.sonMod
+        val mod = aktif ?: if (profil.egitimTamam) Mod.GECE else Mod.EGITIM
+        val eylem = when {
+            aktif != null -> "Devam et"
+            mod == Mod.EGITIM -> "Eğitime başla"
+            else -> "Yeni vaka aç"
+        }
+        val detay = if (aktif == null) "${mod.baslik}  ·  ${mod.tur}" else {
+            val oyun = profil.devam(mod)!!.oyun
+            "${mod.baslik}  ·  #${oyun.vaka.no}  ·  ${oyun.sayi}/3 bulgu"
+        }
+        return satir().apply {
+            background = kutu(nane)
+            setPadding(dp(18), dp(12), dp(18), dp(12))
+            addView(sutun().apply {
+                addView(yazi(eylem, 18, gece, true))
+                addView(yazi(detay, 13, Color.rgb(19, 65, 65)))
+            }, genis())
+            addView(yazi("→", 25, gece))
+            bagla("$eylem. $detay") { ac(mod) }
+        }
+    }
+
+    private fun vakaSatiri(mod: Mod) = satir().apply {
+        val oyun = profil.devam(mod)?.oyun
+        val (simge, renk) = when (mod) {
+            Mod.EGITIM -> R.drawable.kitap to nane
+            Mod.GECE -> R.drawable.ay to mavi
+            Mod.BURS -> R.drawable.posta to sari
+        }
+        val durum = when {
+            oyun != null -> "Devam et"
+            mod == Mod.EGITIM && profil.egitimTamam -> "Tamamlandı"
+            else -> ""
+        }
+        setPadding(dp(14), dp(14), dp(14), dp(14))
+        minimumHeight = dp(72)
+        addView(ImageView(context).apply {
+            setImageResource(simge)
+            setColorFilter(renk)
+            background = kutu(Color.argb(22, Color.red(renk), Color.green(renk), Color.blue(renk)))
+            setPadding(dp(9), dp(9), dp(9), dp(9))
+        }, dp(40), dp(40))
+        addView(sutun().apply {
+            setPadding(dp(12), 0, dp(4), 0)
+            addView(yazi(mod.baslik, 16, beyaz, true))
+            addView(yazi(mod.tur, 13, soluk))
+            if (durum.isNotEmpty()) addView(yazi(durum, 12, nane))
+        }, genis())
+        addView(yazi("›", 24, soluk))
+        bagla("${mod.baslik}, ${mod.tur}. $durum") { ac(mod) }
+    }
+
+    init {
+        isVerticalScrollBarEnabled = false
+        val ana = sutun().apply {
+            setPadding(dp(18), dp(14), dp(18), dp(32))
+            addView(satir().apply {
+                addView(ImageView(context).apply { setImageResource(R.drawable.logo) }, dp(34), dp(34))
+                addView(yazi(" KARAKUTU", 19, beyaz, true).apply { letterSpacing = 0.08f }, genis())
+                addView(etiket("v0.7.0"))
+            })
+            bosluk(16)
+            addView(profilKarti())
+            bosluk(12)
+            addView(hizliBaslat())
+            bolum("VAKALAR")
+            addView(sutun().apply {
+                background = kutu(panel, cizgi)
+                Mod.entries.forEachIndexed { i, mod ->
+                    if (i > 0) ayir()
+                    addView(vakaSatiri(mod))
+                }
+            })
+            bosluk(10)
+            addView(yazi("Her modun ilerlemesi bu cihazda ayrı kaydedilir.", 13, soluk))
+            bolum("SON SONUÇLAR")
+            if (profil.gecmis.isEmpty()) {
+                addView(yazi("Puanlı bir vakayı bitirdiğinde sonucunu burada göreceksin.", 14, soluk))
+            } else {
+                addView(yazi("Rekor ${profil.rekor} puan   ·   Devredilen ${profil.devredilen}", 14, mavi))
+                bosluk(8)
+                profil.gecmis.forEach { s ->
+                    ayir()
+                    addView(satir().apply {
+                        setPadding(0, dp(12), 0, dp(12))
+                        addView(yazi("${s.mod.baslik}  #${s.no}", 14, beyaz), genis())
+                        addView(if (s.basarili) yazi("+${s.puan} puan", 14, nane) else yazi("Devredildi", 14, sari))
+                    })
+                }
+            }
+        }
+        val en = if (resources.configuration.screenWidthDp > 580) dp(580) else -1
+        addView(ana, FrameLayout.LayoutParams(en, -2, Gravity.CENTER_HORIZONTAL))
+    }
+}

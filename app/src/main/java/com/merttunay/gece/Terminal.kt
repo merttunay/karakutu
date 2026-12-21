@@ -1,15 +1,15 @@
 package com.merttunay.gece
 
-class Terminal {
-    var vaka = Vaka(true)
-        private set
+import org.json.JSONArray
+import org.json.JSONObject
+
+class Terminal(val vaka: Vaka) {
     val gecmis = mutableListOf<String>()
     val bulundu = BooleanArray(3)
     private val kanit = mutableSetOf<String>()
     var hata = 0
         private set
-    var ipucu = 0
-        private set
+    val ipucu get() = if (egitim) 0 else acilan.size
     var bitti = false
         private set
     val kayip get() = hata >= 3
@@ -20,11 +20,10 @@ class Terminal {
 
     val gece get() = vaka.gece
     val rehberli get() = egitim || gece != null
-    val tekrar get() = if (gece != null) "gece" else "yeni"
 
     val gorev: String get() = when {
-        kayip -> "Vaka devredildi. Yeni vaka için $tekrar yaz."
-        bitti -> "Vaka kapandı. Yeni vaka için $tekrar yaz."
+        kayip -> "Vaka devredildi."
+        bitti -> "Vaka kapandı."
         gece != null -> ders
         !bulundu[0] -> "E-postadaki sahte alan adını bul."
         !bulundu[1] -> "Sahte alanı sorgulayan LAB cihazını bul."
@@ -70,14 +69,14 @@ class Terminal {
         "lab                 Ücretsiz eğitim",
         "yeni                Sahte Burs • puanlı",
         "gece                Gece Oturumu • puanlı",
-        "Vaka değiştirmek ilerlemeyi sıfırlar.",
+        "Her mod kaldığın yerden devam eder.",
         if (gece == null) "Örnek: cat aktarim.log | grep POST" else "Örnek: cat giris.log | grep OK"
     )
 
-    val egitim get() = vaka.no == 101
+    val egitim get() = vaka.mod == Mod.EGITIM
     val adim: Int get() {
         if (bitti) return 9
-        return gece?.adim(bulundu) ?: bursAdimi()
+        return gece?.adim(bulundu, kanit) ?: bursAdimi()
     }
 
     private fun bursAdimi() = when {
@@ -115,11 +114,15 @@ class Terminal {
         6 -> "POST satırlarındaki iki dosya adını aklında tut. exiftool ile PDF’lerin Subject etiketini karşılaştır."
         7 -> "İki PDF gizli. Hem bu cihazın gönderdiği hem de GIZLI etiketi taşıyan belgeyi seç."
         8 -> "izole komutu seçtiğin cihazın bağlantısını oyunda keser. Cihaz adını kontrol edip çalıştır."
-        else -> if (kayip) "Eğitimde sınırsız tekrar yapabilirsin." else "Yeni bir olay inceleyebilir veya eğitime dönebilirsin."
+        else -> when {
+            kayip -> "Üç hata yaptın. Yeni bir vaka açıp tekrar deneyebilirsin."
+            egitim -> "Eğitimi bitirdin. Şimdi aynı türde bir vakayı yardımsız çözebilirsin."
+            else -> "Profiline $puan puan eklendi. Sonuçlarını ana menüde görebilirsin."
+        }
     }
 
     val oneriler: List<String> get() {
-        if (bitti) return listOf("lab", "yeni", "gece")
+        if (bitti) return emptyList()
         return gece?.oneriler(adim) ?: bursOnerileri()
     }
 
@@ -141,7 +144,6 @@ class Terminal {
 
     private fun ipucuVer(): List<String> {
         val bedel = ipucuBedeli
-        if (bedel > 0) ipucu++
         acilan.add(adim)
         val baslik = "İpucu  •  " + if (bedel == 0) "Ücretsiz" else "−35 puan"
         gece?.let {
@@ -174,7 +176,7 @@ class Terminal {
     }
 
     private fun izle(satirlar: List<String>, kaynak: List<String>) {
-        gece?.let { return it.incele(satirlar, kaynak) }
+        gece?.let { return it.incele(satirlar, kaynak, kanit) }
         val sonuc = satirlar.joinToString("\n")
         if ("burs.eml" in kaynak && sonuc.contains(vaka.alan)) kanit.add("posta")
         if ("dns.pcap" in kaynak && satirlar.any { vaka.ip in it && vaka.alan in it }) kanit.add("dns")
@@ -192,7 +194,7 @@ class Terminal {
         hata++
         if (kayip) {
             bitti = true
-            return listOf("! $metin", "! 3 hata. Vaka devredildi.", "Tekrar denemek için $tekrar yaz.")
+            return listOf("! $metin", "! 3 hata. Vaka devredildi.", "Bu denemeden puan kazanamadın.")
         }
         return listOf("! $metin", "Kalan hata hakkı: ${3-hata}")
     }
@@ -250,7 +252,7 @@ class Terminal {
         bitti = true
         return listOf("+ ${vaka.cihaz} simülasyonda izole edildi.", if (egitim) "+ EĞİTİM TAMAMLANDI" else "+ VAKA KAPANDI   /   $puan puan",
             "Alan  ${vaka.alan}", "Cihaz ${vaka.ip} • ${vaka.cihaz}", "Belge ${vaka.belge}",
-            "Önceki aktarım geri alınamadı.", "Yeni vaka için $tekrar yaz.")
+            "Önceki aktarım geri alınamadı.")
     }
 
     fun tamamla(s: String): String {
@@ -263,6 +265,34 @@ class Terminal {
         return s.dropLast(parca.length) + eslesen[0] + if (secenekler == komutlar) " " else ""
     }
 
+    fun kayit(): JSONObject = JSONObject()
+        .put("mod", vaka.mod.komut)
+        .put("tohum", vaka.tohum)
+        .put("hata", hata)
+        .put("bulgular", JSONArray(bulundu.indices.filter { bulundu[it] }))
+        .put("kanit", JSONArray(kanit))
+        .put("ipuclari", JSONArray(acilan))
+        .put("gecmis", JSONArray(gecmis))
+
+    companion object {
+        fun yukle(veri: JSONObject): Terminal {
+            val mod = Mod.entries.first { it.komut == veri.getString("mod") }
+            return Terminal(Vaka(mod, veri.getInt("tohum"))).apply {
+                hata = veri.getInt("hata")
+                require(hata in 0..2)
+                val bulgular = veri.getJSONArray("bulgular")
+                repeat(bulgular.length()) { bulundu[bulgular.getInt(it)] = true }
+                val kanitlar = veri.getJSONArray("kanit")
+                repeat(kanitlar.length()) { kanit.add(kanitlar.getString(it)) }
+                val ipuclari = veri.getJSONArray("ipuclari")
+                repeat(ipuclari.length()) { acilan.add(ipuclari.getInt(it)) }
+                val komutlar = veri.getJSONArray("gecmis")
+                require(komutlar.length() <= 80)
+                repeat(komutlar.length()) { gecmis.add(komutlar.getString(it)) }
+            }
+        }
+    }
+
     fun calistir(girdi: String): List<String> {
         val satir = girdi.trim()
         if (satir.isEmpty()) return emptyList()
@@ -271,17 +301,6 @@ class Terminal {
         gecmis.add(satir)
         val komut = satir.substringBefore(' ').lowercase()
         val deger = satir.substringAfter(' ', "").trim()
-        if (satir in listOf("yeni","lab","gece")) {
-            vaka = if (satir == "gece") Vaka(gece = GeceOturumu()) else Vaka(satir == "lab")
-            gecmis.clear()
-            kanit.clear()
-            acilan.clear()
-            bulundu.fill(false)
-            hata = 0
-            ipucu = 0
-            bitti = false
-            return acilis()
-        }
         if (satir == "clear") return emptyList()
         if (satir == "help" || satir == "yardim") return yardim()
         if (satir == "gorev") return vaka.basliklar.mapIndexed { i, ad ->

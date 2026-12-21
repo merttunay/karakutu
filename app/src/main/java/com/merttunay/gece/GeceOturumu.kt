@@ -2,17 +2,17 @@ package com.merttunay.gece
 
 import kotlin.random.Random
 
-class GeceOturumu {
-    private val ad = listOf("deniz", "ece", "arda", "mert").random()
-    private val lablar = (11..18).shuffled().take(3).map { "LAB-$it" }
+class GeceOturumu(kura: Random) {
+    private val ad = listOf("deniz", "ece", "arda", "mert").random(kura)
+    private val lablar = (11..18).shuffled(kura).take(3).map { "LAB-$it" }
     private val normal = lablar[0]
     private val cihaz = lablar[1]
     private val ret = lablar[2]
-    private val kodlar = (21..89).shuffled().take(3).map { "S-$it" }
+    private val kodlar = (21..89).shuffled(kura).take(3).map { "S-$it" }
     private val oturum = kodlar[0]
-    private val belgeler = listOf("taslak.zip", "rapor.pdf", "sunum.odp").shuffled()
+    private val belgeler = listOf("taslak.zip", "rapor.pdf", "sunum.odp").shuffled(kura)
     private val silinen = belgeler[0]
-    private val acik = Random.nextBoolean()
+    private val acik = kura.nextBoolean()
     private val durum = if (acik) "ACTIVE" else "CLOSED"
 
     val cevaplar = listOf(cihaz, oturum, silinen)
@@ -39,7 +39,7 @@ class GeceOturumu {
             "02:15 $oturum DELETE $silinen",
             "02:16 $oturum READ ${belgeler[2]}"
         ),
-        "durum.log" to listOf("${kodlar[1]} CLOSED", "${kodlar[2]} ACTIVE", "$oturum $durum").shuffled()
+        "durum.log" to listOf("${kodlar[1]} CLOSED", "${kodlar[2]} ACTIVE", "$oturum $durum").shuffled(kura)
     )
 
     private val kanitlar = listOf(
@@ -49,23 +49,22 @@ class GeceOturumu {
         "islem.log" to "$oturum DELETE $silinen",
         "durum.log" to "$oturum $durum"
     )
-    private val goruldu = BooleanArray(kanitlar.size)
 
-    fun incele(satirlar: List<String>, kaynak: List<String>) {
-        kanitlar.forEachIndexed { i, (dosya, iz) ->
-            if (dosya in kaynak && satirlar.any { iz in it }) goruldu[i] = true
+    fun incele(satirlar: List<String>, kaynak: List<String>, kanit: MutableSet<String>) {
+        kanitlar.forEach { (dosya, iz) ->
+            if (dosya in kaynak && satirlar.any { iz in it }) kanit.add(dosya)
         }
     }
 
-    fun adim(bulundu: BooleanArray) = when {
-        !goruldu[0] -> 0
-        !goruldu[1] -> 1
+    fun adim(bulundu: BooleanArray, kanit: Set<String>) = when {
+        "ihbar.txt" !in kanit -> 0
+        "giris.log" !in kanit -> 1
         !bulundu[0] -> 2
-        !goruldu[2] -> 3
+        "oturum.csv" !in kanit -> 3
         !bulundu[1] -> 4
-        !goruldu[3] -> 5
+        "islem.log" !in kanit -> 5
         !bulundu[2] -> 6
-        !goruldu[4] -> 7
+        "durum.log" !in kanit -> 7
         else -> 8
     }
 

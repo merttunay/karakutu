@@ -2,9 +2,16 @@ package com.merttunay.gece
 
 import kotlin.random.Random
 
-class Vaka(lab: Boolean = false, val gece: GeceOturumu? = null) {
-    private val kura = if (lab) Random(2026) else Random.Default
-    val no = if (lab) 101 else kura.nextInt(102, 990)
+enum class Mod(val komut: String, val baslik: String, val tur: String) {
+    EGITIM("lab", "Sahte Burs", "Eğitim"),
+    GECE("gece", "Gece Oturumu", "Rehberli ve puanlı"),
+    BURS("yeni", "Sahte Burs", "Puanlı")
+}
+
+class Vaka(val mod: Mod, val tohum: Int = if (mod == Mod.EGITIM) 2026 else Random.nextInt()) {
+    private val kura = Random(tohum)
+    val gece = if (mod == Mod.GECE) GeceOturumu(kura) else null
+    val no = if (mod == Mod.EGITIM) 101 else kura.nextInt(102, 990)
     val dizin = "/home/analist/vaka-$no"
     val alan = listOf("ada-burs.test", "ada.test.form.test", "bursada.test", "ada-kayit.test").random(kura)
     private val makineler = (11..18).map { "LAB-$it" }.shuffled(kura)

@@ -1,6 +1,7 @@
 package com.merttunay.gece
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -18,9 +19,19 @@ import android.os.Build
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 
 class MainActivity : Activity() {
-    private val oyun = Terminal()
+    private val depo by lazy { getSharedPreferences("karakutu", MODE_PRIVATE) }
+    private lateinit var kariyer: Kariyer
+    private lateinit var kok: FrameLayout
+    private lateinit var terminal: LinearLayout
+    private lateinit var oturum: Oturum
+    private val oyun get() = oturum.oyun
+    private var terminalAcik = false
+    private var geriKaldir: (() -> Unit)? = null
+    private lateinit var yeniden: TextView
     private val kagit = SpannableStringBuilder()
     private val gece = Color.rgb(8, 13, 25)
     private val panel = Color.rgb(16, 25, 43)
@@ -41,6 +52,7 @@ class MainActivity : Activity() {
     private lateinit var ekran: TextView
     private lateinit var kaydir: ScrollView
     private lateinit var giris: EditText
+    private lateinit var komutSatiri: LinearLayout
     private var sira = 0
 
     private fun dp(n: Int) = (n*resources.displayMetrics.density).toInt()
@@ -63,8 +75,15 @@ class MainActivity : Activity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        val ana = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        val kayit = depo.getString("kariyer_v1", null)
+        kariyer = try {
+            if (kayit == null) Kariyer() else Kariyer.yukle(kayit)
+        } catch (e: Exception) {
+            depo.edit().putString("okunamayan_kayit", kayit).apply()
+            Toast.makeText(this, "Kayıt okunamadı. Eski verinin kopyası saklandı.", Toast.LENGTH_LONG).show()
+            Kariyer()
+        }
+        kok = FrameLayout(this).apply {
             setBackgroundColor(gece)
             setOnApplyWindowInsetsListener { v, i ->
                 if (Build.VERSION.SDK_INT >= 35 && applicationInfo.targetSdkVersion >= 35) {
@@ -74,7 +93,102 @@ class MainActivity : Activity() {
                 i
             }
         }
-        setContentView(ana)
+        setContentView(kok)
+        terminal = terminalKur()
+        val mod = Mod.entries.firstOrNull { it.komut == state?.getString("mod") }
+        if (mod != null && kariyer.devam(mod) != null) vakaAc(mod) else menu()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (terminalAcik && !oyun.bitti) outState.putString("mod", oyun.vaka.mod.komut)
+    }
+
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+    override fun onBackPressed() {
+        if (terminalAcik) menu() else super.onBackPressed()
+    }
+
+    private fun kaydet() {
+        depo.edit().putString("kariyer_v1", kariyer.kayit()).apply()
+    }
+
+    private fun klavyeyiGizle() {
+        kok.windowToken?.let { getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(it, 0) }
+        giris.clearFocus()
+    }
+
+    private fun menu() {
+        klavyeyiGizle()
+        geriKaldir?.invoke()
+        geriKaldir = null
+        terminalAcik = false
+        kok.removeAllViews()
+        kok.addView(AnaMenu(this, kariyer, { vakaAc(it) }, ::adiDuzenle))
+    }
+
+    private fun adiDuzenle() {
+        val kutu = EditText(this).apply {
+            setSingleLine()
+            setText(kariyer.ad)
+            selectAll()
+            hint = "Analist adı"
+            filters = arrayOf(InputFilter.LengthFilter(18))
+        }
+        val alan = FrameLayout(this).apply {
+            setPadding(dp(20), dp(8), dp(20), 0)
+            addView(kutu)
+        }
+        val pencere = AlertDialog.Builder(this)
+            .setTitle("Analist adını düzenle")
+            .setView(alan)
+            .setNegativeButton("Vazgeç", null)
+            .setPositiveButton("Kaydet", null)
+            .show()
+        pencere.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val ad = kutu.text.toString().trim()
+            if (ad.isBlank() || ad.any { it.isISOControl() }) {
+                kutu.error = "Bir analist adı gir."
+            } else {
+                kariyer.adDegistir(ad)
+                kaydet()
+                pencere.dismiss()
+                menu()
+            }
+        }
+    }
+
+    private fun vakaAc(mod: Mod, bastan: Boolean = false) {
+        klavyeyiGizle()
+        oturum = kariyer.baslat(mod, bastan)
+        kaydet()
+        if (!terminalAcik) {
+            terminalAcik = true
+            kok.removeAllViews()
+            kok.addView(terminal)
+            if (Build.VERSION.SDK_INT >= 33) {
+                val geri = OnBackInvokedCallback { menu() }
+                onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, geri)
+                geriKaldir = { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(geri) }
+            }
+        }
+        giris.setText("")
+        giris.hint = if (oyun.rehberli) "Komut yaz veya seç" else "Komut yaz"
+        goster()
+    }
+
+    private fun bastanSor() {
+        val mod = oyun.vaka.mod
+        AlertDialog.Builder(this)
+            .setTitle("Baştan başlansın mı?")
+            .setMessage("${mod.baslik} · ${mod.tur} için mevcut ilerleme silinecek. Diğer modlar ve puanların korunacak.")
+            .setPositiveButton("Baştan başla") { _, _ -> vakaAc(mod, true) }
+            .setNegativeButton("Vazgeç", null)
+            .show()
+    }
+
+    private fun terminalKur(): LinearLayout {
+        val ana = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         baslik = metin("", 12f, nane)
         puan = metin("", 12f, sari)
         hedef = metin("", 18f, yazi).apply {
@@ -88,13 +202,17 @@ class MainActivity : Activity() {
         ilerleme = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             progressTintList = android.content.res.ColorStateList.valueOf(nane)
         }
-        val sec = tus("Vakalar ▾", mavi) { vakaSec() }
+        yeniden = tus("↻", mavi) { bastanSor() }.apply {
+            contentDescription = "Vakayı baştan başlat"
+            textSize = 21f
+            minWidth = dp(48)
+        }
         val ust = satirGrubu().apply {
-            setPadding(dp(12), 0, dp(10), 0)
             setBackgroundColor(panel)
+            addView(tus("‹ Menü", mavi) { menu() })
             addView(baslik, genis())
-            addView(sec)
             addView(puan)
+            addView(yeniden)
         }
         ana.addView(ust)
         ana.addView(ilerleme, LinearLayout.LayoutParams(-1, dp(5)))
@@ -154,7 +272,7 @@ class MainActivity : Activity() {
         }
         ana.addView(oneriler)
         yardim = tus("İpucu", sari) { gonder("ipucu", false) }
-        ana.addView(satirGrubu().apply {
+        komutSatiri = satirGrubu().apply {
             setPadding(dp(12), 0, 0, 0)
             addView(metin("$  ", 17f, nane))
             addView(giris, genis())
@@ -164,25 +282,9 @@ class MainActivity : Activity() {
                 textSize = 15f
                 minHeight = dp(54)
             })
-        })
-        ac()
-        gonder("ls")
-    }
-
-    private fun vakaSec() {
-        val adlar = arrayOf("Sahte Burs · Eğitim", "Gece Oturumu · Rehberli ve puanlı", "Sahte Burs · Puanlı")
-        val komutlar = listOf("lab", "gece", "yeni")
-        val uyari = if (oyun.bitti || (oyun.adim == 0 && oyun.puan == 1000)) "Vaka seç" else "Yeni seçim mevcut vakayı sıfırlar"
-        android.app.AlertDialog.Builder(this)
-            .setTitle(uyari)
-            .setItems(adlar) { _, i -> gonder(komutlar[i]) }
-            .setNegativeButton("Geri dön", null)
-            .show()
-    }
-
-    private fun ac() {
-        kagit.clear()
-        oyun.acilis().forEach { satir(it, if (it.startsWith("VAKA")) sari else soluk) }
+        }
+        ana.addView(komutSatiri)
+        return ana
     }
 
     private fun satir(s: String, c: Int) {
@@ -197,19 +299,25 @@ class MainActivity : Activity() {
             giris.hint = if (oyun.rehberli) "Öneriye dokun" else "help yaz"
             return
         }
-        val sonuc = oyun.calistir(komut)
+        val mod = Mod.entries.firstOrNull { it.komut == komut }
+        if (mod != null) {
+            if (!oyun.bitti && mod == oyun.vaka.mod) bastanSor() else vakaAc(mod)
+            return
+        }
+        kariyer.calistir(oturum, komut)
+        kaydet()
         if (temizle) giris.setText("")
-        if (komut in listOf("gece", "lab", "yeni")) {
-            getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(giris.windowToken, 0)
-            giris.hint = if (oyun.rehberli) "Komut yaz veya seç" else "Komut yaz"
-        }
-        if (komut in listOf("clear", "yeni", "lab", "gece")) kagit.clear()
-        else {
-            satir("\n┌──(analist@kali)─[~/vaka-${oyun.vaka.no}]", mavi)
-            satir("└─$ $komut", nane)
-        }
-        for (satr in sonuc) {
+        if (oyun.bitti) klavyeyiGizle()
+        goster()
+    }
+
+    private fun goster() {
+        kagit.clear()
+        kagit.clearSpans()
+        for (satr in oturum.ekran.removeSuffix("\n").lineSequence()) {
             val c = when {
+                satr.startsWith("┌──") -> mavi
+                satr.startsWith("└─") -> nane
                 satr.startsWith("!") -> kirmizi
                 satr.startsWith("+") -> nane
                 "GIZLI" in satr || satr.startsWith("VAKA") || satr.startsWith("İpucu") -> sari
@@ -218,7 +326,6 @@ class MainActivity : Activity() {
             }
             satir(satr, c)
         }
-        if (kagit.length > 20000) kagit.delete(0, kagit.length-15000)
         sira = oyun.gecmis.size
         rehber()
         ekran.text = kagit
@@ -230,13 +337,22 @@ class MainActivity : Activity() {
         val adim = minOf(9, oyun.adim + 1)
         val geceVaka = oyun.gece != null
         baslik.text = when {
+            oyun.kayip -> ">_ #${oyun.vaka.no}"
             geceVaka -> ">_ GECE  $adim/9"
             egitim -> ">_ KARAKUTU"
             else -> ">_ BURS #${oyun.vaka.no}"
         }
-        puan.text = if (egitim) "Eğitim $adim/9" else "${oyun.puan} puan"
+        puan.text = when {
+            egitim -> "Eğitim $adim/9"
+            oyun.kayip -> "0 puan"
+            else -> "${oyun.puan} puan"
+        }
         ilerleme.max = if (oyun.rehberli) 9 else 3
-        ilerleme.progress = if (oyun.rehberli) oyun.adim else oyun.sayi
+        ilerleme.progress = when {
+            oyun.kayip -> 0
+            oyun.rehberli -> oyun.adim
+            else -> oyun.sayi
+        }
         ilerleme.progressTintList = android.content.res.ColorStateList.valueOf(if (oyun.kayip) kirmizi else nane)
         hedef.text = if (oyun.rehberli || oyun.bitti) oyun.ders else oyun.gorev
         aciklama.text = when {
@@ -246,28 +362,29 @@ class MainActivity : Activity() {
         }
         yardim.text = if (oyun.ipucuBedeli == 0) "İpucu" else "İpucu −35"
         yardim.visibility = if (oyun.bitti) View.GONE else View.VISIBLE
+        yeniden.visibility = if (oyun.bitti) View.INVISIBLE else View.VISIBLE
+        giris.isEnabled = !oyun.bitti
+        komutSatiri.visibility = if (oyun.bitti) View.GONE else View.VISIBLE
         val goster = oyun.rehberli || oyun.bitti
         araclar.visibility = if (goster) View.GONE else View.VISIBLE
         oneriler.visibility = if (goster) View.VISIBLE else View.GONE
         oneriler.removeAllViews()
         if (!goster) return
+        if (oyun.bitti) {
+            oneriler.addView(tus("Ana menü", mavi) { menu() }, genis())
+            oneriler.addView(tus(if (egitim) "Puanlı oyna" else "Tekrar oyna", nane) {
+                vakaAc(if (egitim) Mod.BURS else oyun.vaka.mod)
+            }, genis())
+            return
+        }
         val secenekler = oyun.oneriler
         for (komut in secenekler) {
-            val secim = komut.startsWith("bulgu ")
-            val etiket = when {
-                komut == "lab" -> "Eğitim"
-                komut == "gece" -> "Gece Oturumu"
-                komut == "yeni" -> "Sahte Burs"
-                secim -> komut.removePrefix("bulgu ")
-                else -> "↳  $komut"
-            }
+            val etiket = if (komut.startsWith("bulgu ")) komut.removePrefix("bulgu ") else "↳  $komut"
             val dugme = tus(etiket, mavi) {
-                if (oyun.bitti) gonder(komut) else {
-                    giris.setText(komut)
-                    giris.setSelection(komut.length)
-                    giris.requestFocus()
-                    getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(giris.windowToken, 0)
-                }
+                giris.setText(komut)
+                giris.setSelection(komut.length)
+                giris.requestFocus()
+                getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(giris.windowToken, 0)
             }.apply {
                 gravity = Gravity.CENTER
                 setPadding(dp(4), dp(4), dp(4), dp(4))
