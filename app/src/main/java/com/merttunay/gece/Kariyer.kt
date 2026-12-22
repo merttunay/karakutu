@@ -7,6 +7,9 @@ import kotlin.math.roundToInt
 data class Sonuc(val mod: Mod, val no: Int, val puan: Int, val basarili: Boolean)
 
 class Oturum(val oyun: Terminal, var ekran: String) {
+    val sonMesaj: String?
+        get() = oyun.vaka.mesajlar.firstOrNull { ekran.endsWith("→ $it\n") }
+
     fun isle(komut: String) {
         val satirlar = oyun.calistir(komut)
         if (komut == "clear") {

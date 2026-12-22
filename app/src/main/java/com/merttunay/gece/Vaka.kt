@@ -23,6 +23,11 @@ class Vaka(val mod: Mod, val tohum: Int = if (mod == Mod.EGITIM) 2026 else Rando
     val belge = belgeler[0]
     val cevaplar = gece?.cevaplar ?: listOf(alan, cihaz, belge)
     val basliklar = gece?.basliklar ?: listOf("Sahte alan adı", "Kaynak cihaz", "Gizli belge")
+    val mesajlar = gece?.mesajlar ?: listOf(
+        "Burs Ofisi › $alan bize ait değil. Formu öğrencilere biz göndermedik.",
+        "Ağ ekibi › $ip adresi $cihaz ile eşleşiyor. DNS kaydı tek başına dosya gönderildiğini göstermez.",
+        "Öğrenci İşleri › $belge gizli bir belge. Dışarıya gönderilmesine izin vermedik."
+    )
     val posta = listOf(
         "Date: 20 Dec 2026 21:40:00 +0300",
         "From: Burs Ofisi <burs@ada.test>",

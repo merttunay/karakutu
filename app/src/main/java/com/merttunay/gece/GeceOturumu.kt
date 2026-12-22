@@ -15,8 +15,14 @@ class GeceOturumu(kura: Random) {
     private val acik = kura.nextBoolean()
     private val durum = if (acik) "ACTIVE" else "CLOSED"
 
+    val ogrenci = ad.replaceFirstChar { it.uppercase() }
     val cevaplar = listOf(cihaz, oturum, silinen)
     val basliklar = listOf("Şüpheli cihaz", "Oturum kodu", "Silinen dosya")
+    val mesajlar = listOf(
+        "$ogrenci › $cihaz mı? Ben $normal başındaydım.",
+        "Laboratuvar › Aynı bilgisayarı iki kişi kullanmış. 02:13’teki girişin kodu $oturum.",
+        "$ogrenci › Evet, kaybolan dosya $silinen. Hesabım hâlâ orada açık mı?"
+    )
     val dosyalar = mapOf(
         "ihbar.txt" to listOf("Hesap: $ad", "Yalnızca $normal cihazını kullandım.", "02:10'dan sonra bir dosyam kayboldu."),
         "giris.log" to listOf(
@@ -68,9 +74,15 @@ class GeceOturumu(kura: Random) {
         else -> 8
     }
 
+    private val kime = when (ad) {
+        "ece" -> "Ece’ye"
+        "arda" -> "Arda’ya"
+        else -> "$ogrenci’e"
+    }
+
     val dersler = listOf(
         "Öğrencinin ihbarını oku", "Giriş kayıtlarını süz", "Hangi giriş şüpheli?",
-        "Oturum tablosunu incele", "Hangi oturum $ad hesabına ait?", "Oturumdaki işlemleri bul",
+        "Oturum tablosunu incele", "Hangi oturum $kime ait?", "Oturumdaki işlemleri bul",
         "Hangi dosya silindi?", "Oturum hâlâ açık mı?", "Nasıl müdahale edersin?"
     )
     val anlatim = listOf(
@@ -108,12 +120,13 @@ class GeceOturumu(kura: Random) {
         else -> listOf("kapat $oturum", "rapor")
     }
 
-    fun hata(deger: String) = when (deger) {
-        normal -> "Öğrenci bu cihazı kullandığını söyledi."
-        ret -> "FAIL girişin reddedildiğini gösteriyor. Oturum açılmadı."
-        kodlar[1] -> "Bu oturum başka bir kullanıcıya ait. Hesap adını kontrol et."
-        kodlar[2] -> "Bu, öğrencinin kendi bilgisayarındaki oturum."
-        in belgeler -> "Bu oturumda dosya yalnızca okundu. DELETE satırına bak."
+    fun hata(deger: String) = when (deger.lowercase()) {
+        normal.lowercase() -> "Öğrenci bu cihazı kullandığını söyledi."
+        ret.lowercase() -> "FAIL girişin reddedildiğini gösteriyor. Oturum açılmadı."
+        kodlar[1].lowercase() -> "Bu oturum başka bir kullanıcıya ait. Hesap adını kontrol et."
+        kodlar[2].lowercase() -> "Bu, öğrencinin kendi bilgisayarındaki oturum."
+        belgeler[1] -> "Bu oturumda dosya yalnızca okundu. DELETE satırına bak."
+        belgeler[2] -> "02:06’daki silme başka bir oturuma ait. Oturum kodlarını karşılaştır."
         else -> "Kayıtlarla eşleşmedi. İpucu ile kontrol et."
     }
 

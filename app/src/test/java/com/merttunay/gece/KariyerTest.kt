@@ -17,6 +17,85 @@ class KariyerTest {
         )
     }
 
+    @Test fun defterSadeceKaydedilenBulgulariGosterir() {
+        for (mod in Mod.entries) {
+            val profil = Kariyer()
+            val oturum = profil.baslat(mod)
+            val oyun = oturum.oyun
+            for (komut in cozum(oyun.vaka)) {
+                val once = profil.kayit()
+                val liste = oyun.bulguListesi()
+                check(liste.size == 3 && profil.kayit() == once)
+                for (i in liste.indices) {
+                    check(oyun.vaka.basliklar[i] in liste[i])
+                    check((oyun.vaka.cevaplar[i] in liste[i]) == oyun.bulundu[i])
+                    check((oyun.vaka.mesajlar[i] in liste[i]) == oyun.bulundu[i])
+                }
+                profil.calistir(oturum, komut)
+            }
+            check(oyun.bulguListesi().all { it.startsWith("✓") })
+        }
+    }
+
+    @Test fun mesajYalnizcaYeniBulguIcinGelir() {
+        for (mod in Mod.entries) {
+            val oyun = Terminal(Vaka(mod))
+            val vaka = oyun.vaka
+            val mesaj = vaka.mesajlar.first()
+            val cevap = "bulgu ${vaka.cevaplar.first()}"
+            check(mesaj !in oyun.calistir(cevap).joinToString())
+            for (komut in cozum(vaka).takeWhile { it != cevap }) oyun.calistir(komut)
+            check(mesaj !in oyun.calistir("bulgu hatali").joinToString())
+            check(mesaj in oyun.calistir(cevap).joinToString())
+            check(mesaj !in oyun.calistir(cevap).joinToString())
+            oyun.calistir("clear")
+            val devam = Terminal.yukle(oyun.kayit())
+            check(mesaj in devam.calistir("gorev").joinToString())
+            check(devam.sayi == 1)
+        }
+    }
+
+    @Test fun baskaOturumunSilmeIslemiAciklanir() {
+        val vaka = Vaka(Mod.GECE)
+        val oyun = Terminal(vaka)
+        for (komut in cozum(vaka).take(6)) oyun.calistir(komut)
+        val dosya = vaka.metinler.getValue("islem.log").first().substringAfter("DELETE ")
+        val sonuc = oyun.calistir("bulgu $dosya")
+        check("başka bir oturuma ait" in sonuc.first())
+        check(oyun.sayi == 2 && oyun.hata == 1 && oyun.puan == 850)
+    }
+
+    @Test fun panoVeMesajKayitlaBirlikteGuncellenir() {
+        for (mod in Mod.entries) {
+            val profil = Kariyer()
+            val oturum = profil.baslat(mod)
+            val oyun = oturum.oyun
+            val vaka = oyun.vaka
+            check(oturum.sonMesaj == null)
+            for (komut in cozum(vaka)) {
+                val once = oyun.sayi
+                profil.calistir(oturum, komut)
+                if (oyun.sayi > once) {
+                    check(oturum.sonMesaj == vaka.mesajlar[once])
+                    val devam = Kariyer.yukle(profil.kayit()).baslat(mod)
+                    check(devam.sonMesaj == oturum.sonMesaj)
+                } else check(oturum.sonMesaj == null)
+                for (i in vaka.basliklar.indices) {
+                    val durum = oyun.bulguDurumu(i)
+                    check((vaka.cevaplar[i] in durum) == oyun.bulundu[i])
+                    check((durum == "Araştırılıyor") == (i == oyun.sayi))
+                }
+            }
+        }
+    }
+
+    @Test fun devirSonrasiBekleyenBulguKalmaz() {
+        val oyun = Terminal(Vaka(Mod.BURS))
+        repeat(3) { oyun.calistir("bulgu hatali") }
+        check(oyun.siradakiBulgu == -1)
+        check(oyun.bulundu.indices.all { oyun.bulguDurumu(it) == "Bulunamadı" })
+    }
+
     @Test fun herAdimdaKaydetVeDevamEt() {
         for (mod in Mod.entries) {
             var profil = Kariyer()
@@ -30,6 +109,7 @@ class KariyerTest {
                 check(oyun.vaka.metinler == vaka.metinler && oyun.vaka.paketler == vaka.paketler)
                 check(oyun.adim == i && oturum.ekran == onceki.ekran)
                 check(oyun.gecmis == onceki.oyun.gecmis)
+                check(oyun.bulguListesi() == onceki.oyun.bulguListesi())
                 profil.calistir(oturum, komut)
             }
             val sonuc = Kariyer.yukle(profil.kayit())

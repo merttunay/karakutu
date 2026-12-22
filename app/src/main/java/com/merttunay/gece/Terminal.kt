@@ -21,6 +21,28 @@ class Terminal(val vaka: Vaka) {
     val gece get() = vaka.gece
     val rehberli get() = egitim || gece != null
 
+    val siradakiBulgu get() = if (bitti) -1 else bulundu.indexOfFirst { !it }
+
+    fun bulguDurumu(i: Int) = when {
+        bulundu[i] -> "✓  ${vaka.cevaplar[i]}"
+        i == siradakiBulgu -> "Araştırılıyor"
+        bitti -> "Bulunamadı"
+        else -> "Bekliyor"
+    }
+
+    fun bulguListesi(): List<String> {
+        val liste = mutableListOf<String>()
+        for (i in vaka.basliklar.indices) {
+            val ad = vaka.basliklar[i]
+            if (bulundu[i]) {
+                liste.add("✓  $ad  ·  ${vaka.cevaplar[i]}\n→ ${vaka.mesajlar[i]}")
+            } else {
+                liste.add("○  $ad\n     Henüz bulunmadı")
+            }
+        }
+        return liste
+    }
+
     val gorev: String get() = when {
         kayip -> "Vaka devredildi."
         bitti -> "Vaka kapandı."
@@ -117,7 +139,7 @@ class Terminal(val vaka: Vaka) {
         else -> when {
             kayip -> "Üç hata yaptın. Yeni bir vaka açıp tekrar deneyebilirsin."
             egitim -> "Eğitimi bitirdin. Şimdi aynı türde bir vakayı yardımsız çözebilirsin."
-            else -> "Profiline $puan puan eklendi. Sonuçlarını ana menüde görebilirsin."
+            else -> "Profiline $puan puan eklendi. Sonuçlarını Profil sekmesinde görebilirsin."
         }
     }
 
@@ -230,7 +252,10 @@ class Terminal(val vaka: Vaka) {
 
     private fun kaydaEkle(id: Int): List<String> {
         bulundu[id] = true
-        return listOf("+ ${vaka.basliklar[id]}  /  ${vaka.cevaplar[id]}", if (egitim) ders else gorev)
+        return listOf(
+            "+ ${vaka.basliklar[id]}  /  ${vaka.cevaplar[id]}",
+            "→ ${vaka.mesajlar[id]}"
+        )
     }
 
     private fun mudahale(komut: String, deger: String): List<String> {
@@ -303,9 +328,7 @@ class Terminal(val vaka: Vaka) {
         val deger = satir.substringAfter(' ', "").trim()
         if (satir == "clear") return emptyList()
         if (satir == "help" || satir == "yardim") return yardim()
-        if (satir == "gorev") return vaka.basliklar.mapIndexed { i, ad ->
-            "$ad  " + if (bulundu[i]) vaka.cevaplar[i] else "?"
-        } + gorev
+        if (satir == "gorev") return bulguListesi() + gorev
         if (bitti) return listOf(gorev)
         when (komut) {
             "bulgu" -> return kaydet(deger)
