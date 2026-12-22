@@ -4,7 +4,6 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
@@ -32,13 +31,14 @@ class MainActivity : Activity() {
     private val masaCizimleri by lazy { MasaCizimleri(resources) }
     private var masa: Masa? = null
     private var sonSecim = Mod.EGITIM
+    private var sekme = Sekme.ODA
     private var terminalAcik = false
     private var geriKaldir: (() -> Unit)? = null
     private lateinit var yeniden: TextView
     private val kagit = SpannableStringBuilder()
-    private val gece = Color.rgb(8, 13, 25)
+    private val gece = 0xFF101228.toInt()
     private val panel = Color.rgb(16, 25, 43)
-    private val yazi = Color.rgb(215, 228, 247)
+    private val yazi = 0xFFFFF5DF.toInt()
     private val soluk = Color.rgb(152, 176, 208)
     private val mavi = Color.rgb(109, 170, 255)
     private val nane = Color.rgb(89, 241, 202)
@@ -46,12 +46,16 @@ class MainActivity : Activity() {
     private val kirmizi = Color.rgb(255, 123, 134)
     private lateinit var baslik: TextView
     private lateinit var hedef: TextView
+    private lateinit var defter: TextView
     private lateinit var aciklama: TextView
     private lateinit var oneriler: LinearLayout
     private lateinit var yardim: TextView
     private lateinit var araclar: HorizontalScrollView
-    private lateinit var ilerleme: ProgressBar
+    private lateinit var ilerleme: LinearLayout
     private lateinit var puan: TextView
+    private lateinit var sahne: OlaySahnesi
+    private var pano: BulguPanosu? = null
+    private lateinit var arsiv: TextView
     private lateinit var ekran: TextView
     private lateinit var kaydir: ScrollView
     private lateinit var giris: EditText
@@ -101,9 +105,10 @@ class MainActivity : Activity() {
         val mod = Mod.entries.firstOrNull { it.komut == state?.getString("mod") }
         sonSecim = Mod.entries.firstOrNull { it.komut == state?.getString("secim") } ?: kariyer.sonMod
             ?: if (kariyer.egitimTamam) Mod.GECE else Mod.EGITIM
+        val sayfa = Sekme.entries.firstOrNull { it.name == state?.getString("sekme") }
         when {
             mod != null && kariyer.devam(mod) != null -> vakaAc(mod)
-            state?.getBoolean("menu") == true -> menu()
+            sayfa != null && sayfa != Sekme.ODA -> menu(sayfa)
             else -> masaAc(sonSecim)
         }
     }
@@ -112,12 +117,12 @@ class MainActivity : Activity() {
         super.onSaveInstanceState(outState)
         if (terminalAcik && !oyun.bitti) outState.putString("mod", oyun.vaka.mod.komut)
         outState.putString("secim", (masa?.mod ?: sonSecim).komut)
-        outState.putBoolean("menu", !terminalAcik && masa == null)
+        if (!terminalAcik) outState.putString("sekme", sekme.name)
     }
 
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onBackPressed() {
-        if (masa == null) masaAc(sonSecim) else super.onBackPressed()
+        if (masa == null) geriDon() else super.onBackPressed()
     }
 
     private fun kaydet() {
@@ -131,35 +136,70 @@ class MainActivity : Activity() {
 
     private fun geriAyari() {
         if (Build.VERSION.SDK_INT >= 33 && geriKaldir == null) {
-            val geri = OnBackInvokedCallback { masaAc(sonSecim) }
+            val geri = OnBackInvokedCallback { geriDon() }
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, geri)
             geriKaldir = { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(geri) }
         }
+    }
+
+    private fun sayfa(icerik: View, secili: Sekme) {
+        sekme = secili
+        terminalAcik = false
+        val cubuk = satirGrubu().apply { setBackgroundColor(0xFF101228.toInt()) }
+        for (s in Sekme.entries) {
+            val renk = if (s == secili) nane else yazi
+            val dugme = tus(s.ad, renk) { if (s != secili) menu(s) }.apply {
+                typeface = Typeface.DEFAULT_BOLD
+                textSize = 15f
+                isSelected = s == secili
+                setCompoundDrawablesWithIntrinsicBounds(0, s.simge, 0, 0)
+                compoundDrawableTintList = android.content.res.ColorStateList.valueOf(renk)
+                compoundDrawablePadding = dp(4)
+                setPadding(0, dp(9), 0, dp(10))
+            }
+            cubuk.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                addView(dugme)
+                addView(View(context).apply {
+                    background = kutu(if (s == secili) nane else 0, 0, 2)
+                }, dp(60), dp(4))
+                setPadding(0, 0, 0, dp(5))
+            }, genis())
+        }
+        kok.removeAllViews()
+        kok.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(icerik, LinearLayout.LayoutParams(-1, 0, 1f))
+            addView(View(context).apply { setBackgroundColor(0xFF29304A.toInt()) }, -1, dp(1))
+            addView(cubuk)
+        })
     }
 
     private fun masaAc(mod: Mod) {
         klavyeyiGizle()
         geriKaldir?.invoke()
         geriKaldir = null
-        terminalAcik = false
         sonSecim = mod
-        kok.removeAllViews()
-        masa = Masa(this, masaCizimleri, kariyer, mod, ::menu) { secim ->
+        val oda = Masa(this, masaCizimleri, kariyer, mod, { menu(Sekme.PROFIL) }) { secim ->
             vakaAc(secim)
             terminal.alpha = 0f
             terminal.animate().alpha(1f).setDuration(180).start()
         }
-        kok.addView(masa)
+        masa = oda
+        sayfa(oda, Sekme.ODA)
     }
 
-    private fun menu() {
-        klavyeyiGizle()
+    private fun menu(secim: Sekme) {
         sonSecim = masa?.mod ?: sonSecim
+        if (secim == Sekme.ODA) return masaAc(sonSecim)
         masa = null
         geriAyari()
-        terminalAcik = false
-        kok.removeAllViews()
-        kok.addView(AnaMenu(this, kariyer, ::masaAc, ::adiDuzenle) { masaAc(sonSecim) })
+        sayfa(AnaMenu(this, kariyer, ::vakaSec, secim, ::adiDuzenle), secim)
+    }
+
+    private fun vakaSec(mod: Mod) {
+        if (kariyer.devam(mod) == null) masaAc(mod) else vakaAc(mod)
     }
 
     private fun adiDuzenle() {
@@ -188,7 +228,7 @@ class MainActivity : Activity() {
                 kariyer.adDegistir(ad)
                 kaydet()
                 pencere.dismiss()
-                menu()
+                menu(Sekme.PROFIL)
             }
         }
     }
@@ -220,45 +260,78 @@ class MainActivity : Activity() {
             .show()
     }
 
+    private fun geriDon() {
+        if (pano == null) return masaAc(sonSecim)
+        kok.removeView(pano)
+        pano = null
+        terminal.visibility = View.VISIBLE
+    }
+
+    private fun defteriAc() {
+        klavyeyiGizle()
+        terminal.visibility = View.GONE
+        pano = BulguPanosu(this, oyun, ::geriDon)
+        kok.addView(pano)
+    }
+
     private fun terminalKur(): LinearLayout {
         val ana = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        baslik = metin("", 12f, nane)
-        puan = metin("", 12f, sari)
-        hedef = metin("", 18f, yazi).apply {
-            typeface = Typeface.DEFAULT_BOLD
-            setPadding(dp(14), dp(12), dp(12), dp(3))
-        }
-        aciklama = metin("", 14f, soluk).apply {
-            typeface = Typeface.DEFAULT
-            setPadding(dp(14), dp(2), dp(14), dp(12))
-        }
-        ilerleme = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            progressTintList = android.content.res.ColorStateList.valueOf(nane)
-        }
-        yeniden = tus("↻", mavi) { bastanSor() }.apply {
+        baslik = metin("", 21f, yazi).apply { typeface = Typeface.create("sans-serif-black", Typeface.NORMAL) }
+        puan = metin("", 16f, sari).apply { typeface = Typeface.DEFAULT_BOLD }
+        yeniden = tus("↻", soluk) { bastanSor() }.apply {
             contentDescription = "Vakayı baştan başlat"
             textSize = 21f
             minWidth = dp(48)
         }
-        val ust = satirGrubu().apply {
-            setBackgroundColor(panel)
-            addView(tus("‹ Menü", mavi) { menu() })
+        ana.addView(satirGrubu().apply {
+            addView(tus("‹", yazi) { masaAc(sonSecim) }.apply {
+                typeface = Typeface.DEFAULT_BOLD
+                textSize = 35f
+                minWidth = dp(46)
+                contentDescription = "Odaya dön"
+            })
             addView(baslik, genis())
             addView(puan)
-            addView(yeniden)
+            setPadding(0, dp(2), dp(16), dp(4))
+        })
+        ilerleme = satirGrubu().apply { setPadding(dp(16), 0, dp(16), 0) }
+        ana.addView(ilerleme)
+        sahne = OlaySahnesi(this)
+        ana.addView(sahne, LinearLayout.LayoutParams(-1, 0, 1.05f))
+        hedef = metin("", 21f, yazi).apply {
+            typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+            setPadding(dp(16), dp(3), dp(12), dp(3))
         }
-        ana.addView(ust)
-        ana.addView(ilerleme, LinearLayout.LayoutParams(-1, dp(5)))
         ana.addView(hedef)
-        ana.addView(aciklama)
-        ana.addView(View(this).apply { setBackgroundColor(panel) }, -1, dp(1))
-        ekran = metin("", 13f, yazi).apply {
-            setTextIsSelectable(true)
-            setLineSpacing(dp(2).toFloat(), 1f)
-            setPadding(dp(12), dp(7), dp(10), dp(14))
+        aciklama = metin("", 13f, soluk).apply {
+            typeface = Typeface.DEFAULT
+            setPadding(dp(16), dp(2), dp(14), dp(8))
         }
-        kaydir = ScrollView(this).apply { addView(ekran) }
-        ana.addView(kaydir, LinearLayout.LayoutParams(-1, 0, 1f))
+        ana.addView(aciklama)
+        arsiv = metin("", 13f, soluk).apply {
+            setTextIsSelectable(true)
+            setPadding(dp(14), dp(10), dp(12), 0)
+        }
+        ekran = metin("", 16f, yazi).apply {
+            setTextIsSelectable(true)
+            setLineSpacing(dp(3).toFloat(), 1f)
+            setPadding(dp(14), dp(12), dp(12), dp(10))
+        }
+        kaydir = ScrollView(this).apply {
+            background = kutu(0xFF090D20.toInt(), 0xFF8395C4.toInt())
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(arsiv)
+                addView(ekran)
+            })
+            addOnLayoutChangeListener { _, _, t, _, b, _, _, _, _ ->
+                ekran.minHeight = b - t
+                post { scrollTo(0, arsiv.height) }
+            }
+        }
+        ana.addView(kaydir, LinearLayout.LayoutParams(-1, 0, 1f).apply {
+            setMargins(dp(12), dp(4), dp(12), dp(6))
+        })
 
         giris = EditText(this).apply {
             setSingleLine()
@@ -299,25 +372,44 @@ class MainActivity : Activity() {
             addView(arac)
         }
         ana.addView(araclar)
-        oneriler = satirGrubu().apply {
-            setBackgroundColor(panel)
-            setPadding(dp(9), dp(7), dp(9), dp(7))
-        }
+        oneriler = satirGrubu().apply { setPadding(dp(9), dp(5), dp(9), dp(3)) }
         ana.addView(oneriler)
-        yardim = tus("İpucu", sari) { gonder("ipucu", false) }
         komutSatiri = satirGrubu().apply {
-            setPadding(dp(12), 0, 0, 0)
-            addView(metin("$  ", 17f, nane))
+            setPadding(dp(14), 0, dp(8), 0)
+            addView(metin("$ ", 17f, nane))
             addView(giris, genis())
-            addView(yardim)
+            addView(yeniden)
             addView(tus("Çalıştır", nane) { gonder(giris.text.toString()) }.apply {
                 typeface = Typeface.DEFAULT_BOLD
-                textSize = 15f
-                minHeight = dp(54)
+                textSize = 16f
+                minHeight = dp(50)
             })
         }
         ana.addView(komutSatiri)
+        defter = altTus(R.drawable.kitap, nane) { defteriAc() }
+        yardim = altTus(R.drawable.ampul, sari) { gonder("ipucu", false) }
+        val tuslar = satirGrubu().apply {
+            setPadding(dp(12), dp(5), dp(12), dp(14))
+            addView(defter, LinearLayout.LayoutParams(0, -2, 1.3f))
+            addView(yardim, genis().apply { leftMargin = dp(12) })
+        }
+        ana.addView(tuslar)
+        ana.addOnLayoutChangeListener { _, _, t, _, b, _, _, _, _ ->
+            val dar = b - t < dp(540)
+            sahne.visibility = if (dar) View.GONE else View.VISIBLE
+            tuslar.visibility = if (b - t < dp(430)) View.GONE else View.VISIBLE
+        }
         return ana
+    }
+
+    private fun altTus(simge: Int, renk: Int, tikla: () -> Unit) = tus("", yazi, tikla).apply {
+        typeface = Typeface.DEFAULT_BOLD
+        textSize = 16f
+        minHeight = dp(56)
+        setCompoundDrawablesWithIntrinsicBounds(simge, 0, 0, 0)
+        compoundDrawableTintList = android.content.res.ColorStateList.valueOf(renk)
+        compoundDrawablePadding = dp(5)
+        background = kutu(0xFF0F1229.toInt(), 0xFF899ACA.toInt(), 11)
     }
 
     private fun satir(s: String, c: Int) {
@@ -347,10 +439,16 @@ class MainActivity : Activity() {
     private fun goster() {
         kagit.clear()
         kagit.clearSpans()
-        for (satr in oturum.ekran.removeSuffix("\n").lineSequence()) {
+        val metin = oturum.ekran.removeSuffix("\n")
+        arsiv.text = metin.substringBeforeLast("┌──", "").trimEnd()
+        arsiv.visibility = if (arsiv.text.isEmpty()) View.GONE else View.VISIBLE
+        val satirlar = metin.substringAfterLast("└─").lines()
+        val yeni = oturum.sonMesaj
+        sahne.goster(oyun, yeni)
+        val cikti = if (yeni != null) satirlar.dropLast(1) else satirlar
+        for (satr in cikti) {
             val c = when {
-                satr.startsWith("┌──") -> mavi
-                satr.startsWith("└─") -> nane
+                satr.startsWith("$ ") -> nane
                 satr.startsWith("!") -> kirmizi
                 satr.startsWith("+") -> nane
                 "GIZLI" in satr || satr.startsWith("VAKA") || satr.startsWith("İpucu") -> sari
@@ -359,39 +457,39 @@ class MainActivity : Activity() {
             }
             satir(satr, c)
         }
+        if (!oyun.bitti) satir("▊", nane)
         sira = oyun.gecmis.size
         rehber()
         ekran.text = kagit
-        kaydir.post { kaydir.scrollTo(0, ekran.height) }
+        kaydir.post { kaydir.scrollTo(0, if (arsiv.visibility == View.VISIBLE) arsiv.height else 0) }
     }
 
     private fun rehber() {
         val egitim = oyun.egitim
         val adim = minOf(9, oyun.adim + 1)
         val geceVaka = oyun.gece != null
-        baslik.text = when {
-            oyun.kayip -> ">_ #${oyun.vaka.no}"
-            geceVaka -> ">_ GECE  $adim/9"
-            egitim -> ">_ KARAKUTU"
-            else -> ">_ BURS #${oyun.vaka.no}"
-        }
+        baslik.text = oyun.vaka.mod.baslik
         puan.text = when {
             egitim -> "Eğitim $adim/9"
             oyun.kayip -> "0 puan"
             else -> "${oyun.puan} puan"
         }
-        ilerleme.max = if (oyun.rehberli) 9 else 3
-        ilerleme.progress = when {
-            oyun.kayip -> 0
-            oyun.rehberli -> oyun.adim
-            else -> oyun.sayi
+        val adet = if (oyun.rehberli) 9 else 3
+        val tamam = if (oyun.rehberli) oyun.adim else oyun.sayi
+        ilerleme.removeAllViews()
+        ilerleme.contentDescription = "$adet adımın $tamam tanesi tamamlandı"
+        repeat(adet) { i ->
+            val renk = if (oyun.kayip) kirmizi else if (i < tamam) nane else 0xFF42496B.toInt()
+            ilerleme.addView(View(this).apply {
+                background = kutu(renk, renk, 6)
+            }, LinearLayout.LayoutParams(0, dp(11), 1f).apply { setMargins(dp(2), 0, dp(2), 0) })
         }
-        ilerleme.progressTintList = android.content.res.ColorStateList.valueOf(if (oyun.kayip) kirmizi else nane)
         hedef.text = if (oyun.rehberli || oyun.bitti) oyun.ders else oyun.gorev
+        defter.text = "Bulgular ${oyun.sayi}/3"
         aciklama.text = when {
             oyun.bitti || egitim -> oyun.anlatim
             geceVaka -> "Hata ${oyun.hata}/3  ·  ${oyun.anlatim}"
-            else -> "${oyun.sayi}/3 bulgu   •   Hata ${oyun.hata}/3   •   help ile yardım al"
+            else -> "Hata ${oyun.hata}/3   •   help ile yardım al"
         }
         yardim.text = if (oyun.ipucuBedeli == 0) "İpucu" else "İpucu −35"
         yardim.visibility = if (oyun.bitti) View.GONE else View.VISIBLE
@@ -404,7 +502,7 @@ class MainActivity : Activity() {
         oneriler.removeAllViews()
         if (!goster) return
         if (oyun.bitti) {
-            oneriler.addView(tus("Ana menü", mavi) { menu() }, genis())
+            oneriler.addView(tus("Odaya dön", mavi) { masaAc(sonSecim) }, genis())
             oneriler.addView(tus(if (egitim) "Puanlı oyna" else "Tekrar oyna", nane) {
                 masaAc(if (egitim) Mod.BURS else oyun.vaka.mod)
             }, genis())
@@ -413,7 +511,7 @@ class MainActivity : Activity() {
         val secenekler = oyun.oneriler
         for (komut in secenekler) {
             val etiket = if (komut.startsWith("bulgu ")) komut.removePrefix("bulgu ") else "↳  $komut"
-            val dugme = tus(etiket, mavi) {
+            val dugme = tus(etiket, yazi) {
                 giris.setText(komut)
                 giris.setSelection(komut.length)
                 giris.requestFocus()
@@ -421,13 +519,14 @@ class MainActivity : Activity() {
             }.apply {
                 gravity = Gravity.CENTER
                 setPadding(dp(4), dp(4), dp(4), dp(4))
-                minHeight = dp(48)
-                textSize = if (etiket.length > 34 || secenekler.size > 2) 12f else 13f
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(9).toFloat()
-                    setColor(Color.rgb(22, 42, 66))
-                    setStroke(dp(1), Color.rgb(43, 77, 108))
+                minHeight = dp(56)
+                typeface = Typeface.DEFAULT_BOLD
+                textSize = when {
+                    etiket.length <= 6 && secenekler.size == 2 -> 23f
+                    etiket.length > 28 || secenekler.size > 2 -> 14f
+                    else -> 16f
                 }
+                background = kutu(0xFF12162D.toInt(), 0xFFA6B7D9.toInt(), 11)
             }
             oneriler.addView(dugme, genis().apply { setMargins(dp(3), 0, dp(3), 0) })
         }
