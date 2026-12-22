@@ -1,6 +1,6 @@
 # Karakutu · Cevap anahtarı
 
-**v0.9.0** · Masadaki oklarla ilgili modu seç ve **Masaya geç** düğmesine dokun. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler.
+**v0.13.0** · **Vakalar** sekmesinden ilgili modu seç. Yeni bir vaka için **Masaya geç** düğmesine dokun. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler. **Bulgular** düğmesinden hangi cevapları kaydettiğini kontrol edebilirsin.
 
 ## Sahte Burs · Eğitim
 
@@ -89,6 +89,6 @@ rapor
 
 ## Sunum öncesi kontrol
 
-- `gorev` ile kaydettiğin üç bulguyu kontrol edebilirsin. `?` görünen alanlar henüz kaydedilmemiştir.
+- `gorev` ile kaydettiğin bulguları ve gelen mesajları kontrol edebilirsin. “Henüz bulunmadı” yazan satırlarda cevap ve mesaj gizli kalır.
 - “Önce ilgili kaynakları incele” uyarısı çıkarsa ilgili dosyayı tekrar aç. Filtre kullandıysan aradığın satırın çıktıda göründüğünden emin ol.
 - Puanlı vakayı hatasız ve ipucusuz kapatırsan **1000 puan** alırsın. Eğitim profil puanına eklenmez.

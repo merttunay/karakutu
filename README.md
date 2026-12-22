@@ -1,10 +1,10 @@
-# Karakutu · v0.9.0
+# Karakutu · v0.13.0
 
 Karakutu, kampüste geçen iki olayı araştırdığın çevrimdışı bir adli bilişim oyunu. Terminalde kurgusal kayıtları incele, üç bulgu topla ve hangi müdahalenin gerekli olduğuna karar ver.
 
 ## Gece vardiyası
 
-Oyun, yağmurlu bir gecede kampüse bakan bir öğrenci odasında açılır. Sağ ve sol oklarla vakalar arasında gezip ihbarları oku. Analistin başının üzerindeki simge seçtiğin vakaya göre değişir. Monitöre veya **Masaya geç** düğmesine dokunduğunda seçtiğin vaka başlar. Kayıtlı bir vakada **Devam et** ile kaldığın adıma dönersin. İhbarlar arasında gezinmek veya kitapların üstünde uyuyan kediyi sevmek kayıtlarını değiştirmez.
+Oyun, yağmurlu bir gecede kampüse bakan bir öğrenci odasında açılır. **Vakalar** sekmesinden bir vaka seçip ihbarı oku. Sağ üstteki portre profilini açar. Analistin başının üzerindeki simge seçtiğin vakaya göre değişir. Monitöre veya **Masaya geç** düğmesine dokunduğunda seçtiğin vaka başlar. Kayıtlı bir vakada **Devam et** ile kaldığın adıma dönersin. İhbarlar arasında gezinmek veya kitapların üstünde uyuyan kediyi sevmek kayıtlarını değiştirmez.
 
 Monitördeki hareketli işaretler dekoratiftir. Oyun komutlarını inceleme ekranında yazabilirsin. Cihazda animasyonlar kapalıysa giriş sahnesi sabit görünür.
 
@@ -18,12 +18,26 @@ Zarf, klasör, kilit, uyku ve kalp simgeleri [Twemoji](https://github.com/twitte
 
 **Çözümler** · [Cevap anahtarında](CEVAP_ANAHTARI.md) eğitimin dokuz komutu ve puanlı vakaların örnek çözümleri yer alır.
 
+## Vaka mesajları, bulgu panosu ve rozetler
+
+Yeni bir bulgu kaydettiğinde laboratuvarın üstündeki konuşma balonunda öğrencinin veya ilgili kampüs biriminin mesajı belirir. Örneğin Gece Oturumu’nda kayıp dosyayı bulduğunda öğrenci hesabının hâlâ açık olup olmadığını sorar. Yanıtı öğrenmek için oturumun güncel durumuna bak.
+
+Terminalde en son komut ve çıktısı önde görünür. Önceki satırları görmek için terminalin içinde yukarı kaydır. **Bulgular** düğmesiyle kaydettiğin cevapları ve mesajları tekrar okuyabilirsin. `clear` komutuyla terminali temizlesen bile mesajlar panoda kalır. Onay işareti doğruladığın cevabı, sarı etiket sıradaki bulguyu gösterir. Mesajı okumak için bulunan karta dokun. Diğer kartlarda güncel görevini görürsün. Panoyu açmak puanını veya yazdığın komutu etkilemez. Aynı listeye `gorev` komutuyla da ulaşabilirsin.
+
+Profilde kazandığın rozetlerin yıldızı altın rengine döner. **Eğitim** için eğitimi bitir, **İlk vaka** için bir puanlı vaka çöz, **Tam puan** için tek bir vakadan 1000 puan al.
+
 ## Profil ve kayıt
 
-Masada **Menü** düğmesiyle profilini ve tüm vakaları aç. **Adı düzenle** ile analist adını belirleyebilirsin. **Devam et** son açık vakayı yükler. **Vakalar** listesinden diğer iki moda da geçebilirsin. Her modun ayrı kaydı var.
+Alt çubukta üç sekme var.
+
+- **Oda** seçili vakanın ihbarını gösterir. Açık bir vakada bulgu sayısını ve puanlı modlarda kalan puanı görürsün.
+- **Vakalar** bölümünde kayıtlı vakaya dokununca doğrudan terminal açılır. Yeni bir vaka seçersen önce odada ihbarı okursun.
+- **Profil** bölümünde adını düzenleyebilir, rozetlerine ve son sonuçlarına bakabilirsin.
+
+### Kaldığın yerden devam et
 
 - Her komutun ardından ilerleme cihazda otomatik kaydedilir. Aynı vakaya dönünce kayıtlar, bulgular, ipuçları, hatalar ve son terminal çıktıları korunur.
-- **‹ Menü** ile ana ekrana dön. Vaka değiştirmek için terminalde `lab`, `gece` veya `yeni` de yazabilirsin.
+- **‹** ile masaya dön. Vaka değiştirmek için terminalde `lab`, `gece` veya `yeni` de yazabilirsin.
 - **↻** düğmesi veya bulunduğun modun komutu baştan başlatmak için onay ister. Yalnızca seçtiğin modun o anki denemesi sıfırlanır.
 - Profilde son beş puanlı sonuç, çözülen ve devredilen vaka sayıları, toplam puan ve rekor görünür. Başarı oranı, çözülen vakaların sonuçlanan puanlı vakalara oranıdır. Eğitim ve yarım kalan denemeler hesaba girmez.
 - Kayıtlar uygulamanın yerel verilerinde tutulur. Uygulamanın verilerini temizlersen veya uygulamayı kaldırırsan kayıtlar silinir.
@@ -81,7 +95,13 @@ Android kaynakları `app/src/main/java/com/merttunay/gece` dizinindedir.
 8. Masa.kt ihbarları ve vaka seçimini gösterir. Oyuncu masaya geçtiğinde monitörden terminale geçişi çizer.
 9. MasaEfektleri.kt monitördeki satırları, imleci, yağmur damlalarını ve fincandan yükselen buharı Android Canvas üzerinde çizer.
 
+10. OlaySahnesi.kt konuşan kişinin portresini ve mesajını gösterir. BulguPanosu.kt üç kartın üzerine vaka bilgilerini yerleştirir. Gorsel.kt ortak düğmeleri ve yuvarlak portreleri oluşturur.
+
 **Sunum örneği**
+
+Eğitimde **Bulgular 0/3** düğmesini açıp kapat. Önce `cat burs.eml`, ardından `bulgu ada-kayit.test` komutunu çalıştır. Burs Ofisi formu göndermediğini bildirir. `clear` yazıp **Bulgular 1/3** düğmesine dokun. İlk kartta adres görünür. Karta dokunup mesajı oku. İkinci kartta “Araştırılıyor” yazar. Diğer iki cevap gizli kalır.
+
+“Her bulgunun bir mesajı var. İlk cevabı doğru kaydedince program listedeki ilk mesajı gösteriyor. Panoyu açtığımda bir döngüyle üç bulguyu kontrol ediyor ve sadece bulduklarımın mesajlarını gösteriyor.”
 
 “Bir bilgisayarın alan adını sorgulaması tek başına dosya sızdırdığını kanıtlamaz. Bu yüzden kullanıcı önce DNS kaydını cihazla eşleştiriyor, sonra dosyanın gerçekten aktarıldığını ve sınıfını ayrı kaynaklardan kontrol ediyor.”
 
