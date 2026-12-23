@@ -34,6 +34,14 @@ class AnaMenu(
     private val hikayeAc: () -> Unit
 ) : Sayfa(context) {
     private val siradaki = profil.siradaki(tamamlananAglar)
+    private val cozulenBolum = listOf(profil.egitimTamam, profil.geceTamam).count { it } + tamamlananAglar.size
+    private val rozetler = listOf(
+        Rozet("Eğitim", profil.egitimTamam, "Sahte Burs eğitimini bitir."),
+        Rozet("Ağ izcisi", tamamlananAglar.size == AgBolumu.entries.size, "İkiz Sinyal ve Aradaki Yabancı bölümlerini çöz."),
+        Rozet("Kalkan", kapiTamam, "Kapıdaki Deneme ek görevini çöz."),
+        Rozet("İlk puanlı vaka", profil.cozulen > 0, "Gece Oturumu gibi puanlı bir vakayı çöz."),
+        Rozet("Tam puan", profil.rekor == 1000, "Puanlı bir vakayı hatasız ve hazır komut almadan bitir. 1000 puan gerekir.")
+    )
     private val beyaz = Color.rgb(234, 242, 255)
     private val soluk = Color.rgb(160, 181, 207)
     private val mavi = Color.rgb(126, 184, 255)
@@ -64,13 +72,19 @@ class AnaMenu(
 
     private fun LinearLayout.ayir() = addView(View(context).apply { setBackgroundColor(cizgi) }, -1, dp(1))
 
-    private fun rozet(ad: String, kazanildi: Boolean) = sutun().apply {
-        gravity = Gravity.CENTER
+    private class Rozet(val ad: String, val kazanildi: Boolean, val nasil: String)
+
+    private fun rozet(r: Rozet) = sutun().apply {
+        val (ad, kazanildi) = r.ad to r.kazanildi
+        gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(dp(2), dp(4), dp(2), dp(4))
         val simge = if (kazanildi) "★" else "☆"
         val renk = if (kazanildi) SARI else soluk
         addView(yazi(simge, 26, renk).apply { gravity = Gravity.CENTER })
         addView(yazi(ad, 13, renk, kazanildi).apply { gravity = Gravity.CENTER })
-        contentDescription = if (kazanildi) "$ad rozeti kazanıldı" else "$ad rozeti kilitli"
+        bagla(if (kazanildi) "$ad rozeti kazanıldı" else "$ad rozeti kilitli") {
+            bilgi(ad, (if (kazanildi) "★  Kazandın\n\n" else "☆  Henüz kazanmadın\n\n") + r.nasil)
+        }
     }
 
     private fun profilKarti() = sutun().apply {
@@ -92,8 +106,19 @@ class AnaMenu(
         bosluk(12)
         ayir()
         bosluk(12)
-        val oran = profil.basari?.let { "%$it" } ?: "—"
-        val sayilar = listOf("Puanlı vaka" to "${profil.cozulen}", "Başarı" to oran, "Toplam puan" to "${profil.toplamPuan}")
+        addView(satir().apply {
+            addView(yazi("İlk Nöbet", 15, beyaz, true), genis())
+            addView(yazi(when {
+                cozulenBolum < BOLUM -> "$cozulenBolum/$BOLUM bölüm"
+                dosya.kapandi -> "Dosya kapandı"
+                else -> "Sırada Son İz"
+            }, 14, NANE, true))
+        })
+        bosluk(8)
+        addView(satir().apply { adimCubugu(BOLUM, 8) { if (it < cozulenBolum) NANE else cizgi } }, -1, -2)
+        bosluk(14)
+        val sayilar = listOf("Rozet" to "${rozetler.count { it.kazanildi }}/${rozetler.size}",
+            "Puanlı vaka" to "${profil.cozulen}", "Toplam puan" to "${profil.toplamPuan}")
         addView(satir().apply {
             sayilar.forEach { (ad, deger) ->
                 addView(sutun().apply {
@@ -189,7 +214,6 @@ class AnaMenu(
     }
 
     private fun LinearLayout.vakalar() {
-        val tamam = listOf(profil.egitimTamam, profil.geceTamam).count { it } + tamamlananAglar.size
         val hazir = siradaki == NobetBolumu.SON_IZ
         addView(etiket(if (hazir && dosya.kapandi) "HİKÂYE 01   /   DOSYA KAPANDI" else "HİKÂYE 01   /   İLK NÖBET", NANE))
         bosluk(9)
@@ -214,10 +238,8 @@ class AnaMenu(
                 bagla("İlk dosyanın sonunu izle") { dosyaAc() }
             }, -1, -2)
         } else {
-            addView(yazi("Son İz   •   $tamam/4 bölüm çözüldü. Dördünü de çözünce son ipucu açılır.", 14, soluk))
+            addView(yazi("Son İz   •   $cozulenBolum/$BOLUM bölüm çözüldü. Dördünü de çözünce son ipucu açılır.", 14, soluk))
         }
-        bosluk(16)
-        addView(context.kilitliHikaye(), -1, -2)
         bolum("EK GÖREV")
         addView(sutun().apply {
             background = kutu(panel, cizgi)
@@ -228,6 +250,8 @@ class AnaMenu(
                 addView(terminalVakasi(Mod.BURS))
             }
         })
+        bosluk(22)
+        addView(context.kilitliHikaye(), -1, -2)
         bosluk(10)
         addView(yazi("Her modun ilerlemesi bu cihazda ayrı kaydedilir.", 13, soluk))
     }
@@ -244,18 +268,17 @@ class AnaMenu(
         bolum("ROZETLER")
         addView(satir().apply {
             background = kutu(panel, cizgi)
-            setPadding(0, dp(6), 0, dp(12))
-            addView(rozet("Eğitim", profil.egitimTamam), genis())
-            addView(rozet("Ağ izcisi", tamamlananAglar.size == AgBolumu.entries.size), genis())
-            addView(rozet("Kalkan", kapiTamam), genis())
-            addView(rozet("İlk vaka", profil.cozulen > 0), genis())
-            addView(rozet("Tam puan", profil.rekor == 1000), genis())
+            isBaselineAligned = false
+            setPadding(dp(4), dp(6), dp(4), dp(8))
+            rozetler.forEach { addView(rozet(it), genis().apply { height = -1 }) }
         })
+        bosluk(6)
+        addView(yazi("Nasıl kazanıldığını görmek için rozete dokun.", 13, soluk))
         bolum("SON SONUÇLAR")
         if (profil.gecmis.isEmpty()) {
             addView(yazi("Puanlı bir vakayı bitirdiğinde sonucunu burada göreceksin.", 14, soluk))
         } else {
-            addView(yazi("Rekor ${profil.rekor} puan   ·   Devredilen ${profil.devredilen}", 14, mavi))
+            addView(yazi("Rekor ${profil.rekor} puan   ·   Başarı %${profil.basari ?: 0}   ·   Devredilen ${profil.devredilen}", 14, mavi))
             bosluk(8)
             profil.gecmis.forEach { s ->
                 ayir()
@@ -274,11 +297,15 @@ class AnaMenu(
         isVerticalScrollBarEnabled = false
         ana.apply {
             setPadding(dp(18), dp(24), dp(18), dp(25))
-            addView(etiket("KARAKUTU    /    v0.18.1", NANE))
+            addView(etiket("KARAKUTU    /    v0.19.0", NANE))
             bosluk(6)
             addView(yazi(sekme.ad, 30, beyaz, true))
             bosluk(20)
             if (sekme == Sekme.VAKALAR) vakalar() else profilBilgileri()
         }
+    }
+
+    private companion object {
+        const val BOLUM = 4
     }
 }
