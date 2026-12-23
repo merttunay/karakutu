@@ -29,7 +29,7 @@ import android.window.OnBackInvokedDispatcher
 
 // Alt çubuğun dışında açılan tam ekranlar. ANA: Oda, Vakalar veya Profil sekmesi.
 private enum class Ekran(val ag: AgBolumu? = null) {
-    ANA, TERMINAL, DOSYA, IKIZ(AgBolumu.IKIZ), ARACI(AgBolumu.ARACI)
+    ANA, TERMINAL, DOSYA, KAPI, IKIZ(AgBolumu.IKIZ), ARACI(AgBolumu.ARACI)
 }
 
 class MainActivity : Activity() {
@@ -134,6 +134,7 @@ class MainActivity : Activity() {
         val davet = AgBolumu.entries.firstOrNull { it.name == state?.getString("agDavet") }
         when {
             onceki == Ekran.DOSYA && sonIzHazir() -> dosyaAc()
+            onceki == Ekran.KAPI -> kapiAc()
             onceki.ag != null -> agAc(onceki.ag)
             mod != null && kariyer.devam(mod) != null -> vakaAc(mod)
             sayfa != null && sayfa != Sekme.ODA -> menu(sayfa)
@@ -289,6 +290,20 @@ class MainActivity : Activity() {
         })
     }
 
+    private fun kapiYukle() = KapiVakasi.yukle(depo.getString("kapi_v1", null))
+
+    private fun kapiAc() {
+        val oyun = kapiYukle()
+        var sonAdim = oyun.adim
+        tamEkran(Ekran.KAPI, KapiEkrani(this, oyun, ::geriDon) { vaka ->
+            if (vaka.adim > sonAdim) sesCal()
+            sonAdim = vaka.adim
+            val kayit = depo.edit().putString("kapi_v1", vaka.kayit())
+            if (vaka.bitti) kayit.putBoolean("tamam_KAPI", true)
+            kayit.apply()
+        })
+    }
+
     private fun agAc(bolum: AgBolumu) {
         val oyun = agYukle(bolum)
         if (oyun.bitti && !depo.getBoolean("tamam_${bolum.name}", false)) {
@@ -328,7 +343,8 @@ class MainActivity : Activity() {
         masa = null
         geriAyari()
         sayfa(AnaMenu(this, kariyer, ::vakaSec, secim, ::adiDuzenle,
-            ::agYukle, ::agAc, tamamlananAglar(), dosya, ::dosyaAc) { hikayeAc() }, secim)
+            ::agYukle, ::agAc, tamamlananAglar(), dosya, ::dosyaAc,
+            kapiYukle(), depo.getBoolean("tamam_KAPI", false), ::kapiAc) { hikayeAc() }, secim)
     }
 
     private fun bursAc() {

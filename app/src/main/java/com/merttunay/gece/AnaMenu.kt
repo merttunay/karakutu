@@ -28,6 +28,9 @@ class AnaMenu(
     private val tamamlananAglar: Set<AgBolumu>,
     private val dosya: DosyaAkisi,
     private val dosyaAc: () -> Unit,
+    private val kapi: KapiVakasi,
+    private val kapiTamam: Boolean,
+    private val kapiAc: () -> Unit,
     private val hikayeAc: () -> Unit
 ) : Sayfa(context) {
     private val siradaki = profil.siradaki(tamamlananAglar)
@@ -172,6 +175,19 @@ class AnaMenu(
         return vakaSatiri(ikon, bolum.baslik, tur, NANE, konu, durum, aktif) { agAc(bolum) }
     }
 
+    private fun kapiVakasi(): View {
+        val adet = KapiVakasi.ADIMLAR.size
+        val durum = when {
+            kapi.bitti -> "Çözüldü  ·  Sonucu gör"
+            kapiTamam -> "Çözüldü  ·  Tekrar denemesi  ${kapi.adim + 1}/$adet"
+            kapi.basladi -> "Devam et  ·  Adım ${kapi.adim + 1}/$adet"
+            else -> "Başla"
+        }
+        val konu = kapi.bilgi?.takeIf { kapi.basladi }?.hedef ?: "Biri Ece’nin şifresini deniyor. Saldırıyı bul, savunmayı kur."
+        return vakaSatiri(simge(R.drawable.kalkan).apply { setColorFilter(SARI) }, "Kapıdaki Deneme",
+            "00:54  •  Kali araçları", SARI, konu, durum, false, kapiAc)
+    }
+
     private fun LinearLayout.vakalar() {
         val tamam = listOf(profil.egitimTamam, profil.geceTamam).count { it } + tamamlananAglar.size
         val hazir = siradaki == NobetBolumu.SON_IZ
@@ -205,7 +221,12 @@ class AnaMenu(
         bolum("EK GÖREV")
         addView(sutun().apply {
             background = kutu(panel, cizgi)
-            addView(terminalVakasi(Mod.BURS))
+            addView(kapiVakasi())
+            // Yarım kalmış puanlı deneme varsa ona da dönülebilsin.
+            if (profil.devam(Mod.BURS) != null) {
+                ayir()
+                addView(terminalVakasi(Mod.BURS))
+            }
         })
         bosluk(10)
         addView(yazi("Her modun ilerlemesi bu cihazda ayrı kaydedilir.", 13, soluk))
@@ -226,6 +247,7 @@ class AnaMenu(
             setPadding(0, dp(6), 0, dp(12))
             addView(rozet("Eğitim", profil.egitimTamam), genis())
             addView(rozet("Ağ izcisi", tamamlananAglar.size == AgBolumu.entries.size), genis())
+            addView(rozet("Kalkan", kapiTamam), genis())
             addView(rozet("İlk vaka", profil.cozulen > 0), genis())
             addView(rozet("Tam puan", profil.rekor == 1000), genis())
         })
