@@ -1,4 +1,4 @@
-# Karakutu · v0.18.1
+# Karakutu · v0.19.0
 
 Karakutu, bir öğrenci yurdunda başlayan çevrimdışı siber güvenlik oyunu. Ece’nin ilettiği burs formunu incele, kampüs kafesindeki Wi-Fi bilmecesini çöz ve bir duyurunun yolda nasıl değiştiğini keşfet. Laboratuvardan gelen ihbarı araştırıp gecenin sonunda burs tuzağını kimin kurduğunu bul.
 
@@ -10,16 +10,16 @@ Karakutu, bir öğrenci yurdunda başlayan çevrimdışı siber güvenlik oyunu.
 
 Geçen dönem Ece tam karşında otururken onun hesabından şüpheli bir burs mesajı geldi. O geceden sonra kampüsteki öğrencilerin yardım isteyebileceği Karakutu’yu birlikte kurdunuz. Şimdi Ece turnuva finalinin yayınında, mesajlara bakma sırası sende.
 
-İlk açılışta bu hikâyeyi üç sayfalık bir çizgi roman anlatır. Kareleri **Devam et** ile veya sayfaya dokunarak aç, sonda **Nöbeti devral** ile başla. **Girişi atla** seni doğrudan odaya götürür. Kayıtlı oyuncular **Profil → Karakutu nasıl başladı?** ile üç sayfayı ilerlemelerini değiştirmeden tekrar görebilir.
+İlk açılışta bu hikâyeyi üç sayfalık bir çizgi roman anlatır. Kareler sırayla kendiliğinden açılır, dokunmak hızlandırır. Sayfayı **Devam et** ile sen çevirirsin. Sonda **Nöbeti devral** ile başla. **Girişi atla** seni doğrudan odaya götürür. Kayıtlı oyuncular **Profil → Karakutu nasıl başladı?** ile üç sayfayı ilerlemelerini değiştirmeden tekrar görebilir.
 
 ## Nöbet boyunca
 
 İlk kez oynarken odada **E-postayı aç** ile başla. **Vakalar** sekmesinde dört ana bölümü istediğin sırayla açabilirsin. Her bölümün ilerlemesi ayrı saklanır.
 
-1. **21:46 · Sahte Burs** — Ece’nin ilettiği e-postadaki adresi kontrol et. DNS kayıtlarına önce dokunarak bak, sonra komutu parçalarından kur. Terminaldeki kayıtları karşılaştırıp dışarı gönderilen belgeyi ve cihazı bul.
+1. **21:46 · Sahte Burs** — Ece’nin ilettiği e-postadaki adresi kontrol et. DNS kayıtlarına önce dokunarak bak, sonra komutu parçalarından kur. Geri tuşu bir önceki aşamaya döner, açtığın kartlar ve kurduğun komut korunur. Terminaldeki kayıtları karşılaştırıp dışarı gönderilen belgeyi ve cihazı bul.
 2. **22:37 · İkiz Sinyal** — Kafedeki iki bağlantının adı aynı. Kayıtlı okul profilini ve Ece’nin hangi ağa bağlandığını incele. Açılan sayfada kanıta dokun. Telefonda yaptığın müdahalenin bağlantıya ve otomatik katılıma etkisini izle.
 3. **23:15 · Aradaki Yabancı** — Haritada okul, aracı ve telefon noktalarına dokun. Duyurunun ilk hâlini ve telefona gelen kopyayı karşılaştır. Doğrulanmış HTTPS denemesinde aynı yolu yeniden incele. Son olarak Ece’ye bir tarayıcı uyarısında yardım et.
-4. **02:18 · Gece Oturumu** — Teknik ekip, kontrolünü tamamladığı cihazı 00:40’ta tekrar kullanıma açtı. Şimdi bir öğrencinin proje dosyası kayıp. Oturumun izini sür ve durumuna göre karar ver.
+4. **02:18 · Gece Oturumu** — Teknik ekip, kontrolünü tamamladığı cihazı 00:40’ta tekrar kullanıma açtı. Şimdi bir öğrencinin proje dosyası kayıp. Bu kez komutları sen kurarsın: hangi kayda bakacağına ve neyi arayacağına kendin karar ver. Oturumun izini sür ve durumuna göre müdahale et.
 
 İki ağ vakasında **İpucu** ve yeniden deneme ücretsiz. Ekrandan çıkarsan incelediğin noktalar dâhil ilerlemen korunur. **Tekrar oyna** seçtiğin ağ vakasını başa alır, rozeti korur. Dört ana bölümü çözdüğünde **Vakalar → 03:30 · Son İz** açılır.
 
@@ -53,7 +53,7 @@ Zarf, klasör, kilit, uyku ve kalp simgeleri [Twemoji](https://github.com/twitte
 | Sahte Burs · Eğitim | `lab` | Rehberle e-postadan şüpheli bilgisayara ve gönderilen belgeye ulaş. |
 | İkiz Sinyal | Dokunarak | Ağ profilini ve bağlantı sayfasını kontrol et. |
 | Aradaki Yabancı | Dokunarak | Mesajın yolunu ve sertifika uyarısını incele. |
-| Gece Oturumu | `gece` | Puanlı ve rehberli incelemede silinen dosyanın izini sür. |
+| Gece Oturumu | `gece` | Hazır komut olmadan, puanlı incelemede silinen dosyanın izini sür. |
 | Kapıdaki Deneme | Kendi terminali | Şifre saldırısını kayıtta bul, izinli test et, savunmayı kur. |
 | Sahte Burs · Puanlı | `yeni` | Yeni üretilen kayıtlarda ilk vakayı kendi komutlarını tamamlayarak çöz. Eğitimin sonundaki **Puanlı oyna** ile açılır, yarım kalırsa menüde görünür. |
 
@@ -61,8 +61,10 @@ Zarf, klasör, kilit, uyku ve kalp simgeleri [Twemoji](https://github.com/twitte
 
 ## Terminal ve bulgular
 
-- Turkuaz öneri komutu yazı alanına getirir, **Çalıştır** sonucu gösterir. Komutu elle yazabilir, düzenleyebilir veya **×** ile temizleyebilirsin.
+- Sahte Burs’ta turkuaz öneri komutu yazı alanına getirir, **Çalıştır** sonucu gösterir. Komutu elle yazabilir, düzenleyebilir veya **×** ile temizleyebilirsin.
+- Gece Oturumu’nda **cat**, **grep** ve **Dosyalar** düğmeleri yalnızca başlangıç verir, aranacak değeri sen yazarsın.
 - Sarı çerçeveli seçenekler bulgu veya müdahale kararıdır. Eğitimde hemen uygulanır, puanlı vakalarda **Onayla** veya **Vazgeç** seçersin.
+- Yanlış karar kırmızı kutuda açıklanır. İncelediğin kayıtlar ekranda kalır.
 - Her bulgu için `bulgu DEĞER` yazabilirsin. İlgili kanıtı görmeden yapılan doğru tahmin kabul edilmez.
 - **Bulgular** düğmesi kaydettiğin cevapları, gelen mesajları ve dayandıkları kayıt satırını gösterir. **Komuta ekle** değeri satıra aktarır. Gece Oturumu’nda aynı yerden zaman çizelgesi de açılır.
 - **Yardım** komut listesini ve ipucunu açar. Sağ üstteki **⋯** menüsünde son komutlar, komut ve dosya adı ekleme, `TAB` tamamlaması, `|` borusu ve **Vakayı baştan başlat** var.
@@ -74,7 +76,7 @@ Alt çubukta üç sekme var.
 
 - **Oda** seçili vakanın ihbarını gösterir. Açık bir vakada bulgu sayısını ve puanlı modlarda kalan puanı görürsün.
 - **Vakalar** bölümünde hikâyede eksik kalan ilk bölüm **Sıradaki** olarak işaretlenir. Daha önce çözdüğün bir bölümü tekrar açtığında ilerlemen korunur ve deneme **Tekrar denemesi** olarak ayrı gösterilir. Ağ vakaları kendi ekranlarında açılır; terminal vakalarında açık kayıt varsa terminale, yoksa odadaki ihbara geçersin.
-- **Profil** bölümünde adını düzenleyebilir, rozetlerine ve son sonuçlarına bakabilirsin. **Eğitim** rozeti eğitimi bitirince, **İlk vaka** puanlı bir vaka çözünce, **Tam puan** tek vakadan 1000 puan alınca, **Ağ izcisi** iki ağ vakasını, **Kalkan** Kapıdaki Deneme’yi çözünce açılır.
+- **Profil** bölümünde adını düzenleyebilir, hikâye ilerlemene, rozetlerine ve son sonuçlarına bakabilirsin. Rozete dokununca nasıl kazanıldığı yazar. **Eğitim** rozeti eğitimi bitirince, **İlk puanlı vaka** puanlı bir vaka çözünce, **Tam puan** tek vakadan 1000 puan alınca, **Ağ izcisi** iki ağ vakasını, **Kalkan** Kapıdaki Deneme’yi çözünce açılır.
 
 ### Kaldığın yerden devam et
 
@@ -92,7 +94,7 @@ Proje kökünde `./gradlew testDebugUnitTest` komutu kayıt, mod geçişi, puan 
 
 ## Puanlama
 
-İki puanlı modda da 1000 puanla başlarsın. Her adımda ilk ipucu 35 puan düşürür. Aynı ipucunu tekrar açmak ücretsizdir. Yanlış bulgu veya yanlış müdahale 150 puan düşürür. Üç hatada olay başka bir ekibe devredilir ve o denemeden profil puanı kazanamazsın. Yalnızca başarıyla tamamlanan puanlı vakaların puanı toplama eklenir. Komut yazım hataları puan düşürmez.
+İki puanlı modda da 1000 puanla başlarsın. Gece Oturumu’nda ipuçları ücretsizdir: ilki hangi kayda bakacağını, ikincisi nasıl arayacağını anlatır. Hazır komutu görmek 35 puan düşürür. Puanlı Sahte Burs’ta her adımın ilk ipucu 35 puandır. Ödediğin yardımı tekrar açmak ücretsizdir. Yanlış bulgu veya yanlış müdahale 150 puan düşürür. Üç hatada olay başka bir ekibe devredilir ve o denemeden profil puanı kazanamazsın. Yalnızca başarıyla tamamlanan puanlı vakaların puanı toplama eklenir. Komut yazım hataları puan düşürmez.
 
 ## Kodun sunumda anlatımı
 
@@ -101,9 +103,9 @@ Android kaynakları `app/src/main/java/com/merttunay/gece` dizinindedir.
 1. MainActivity.kt masa, menü ve terminal arasındaki geçişleri yönetir. Hangi tam ekranın açık olduğunu tek bir `Ekran` değerinde tutar. Profili ve açık vakaları SharedPreferences üzerinden saklar. Komut önerileri yazı alanına gelir. Puanlı bulgu ve müdahale kararlarında önce onay ister. Kullanıcı komutu çalıştırınca sonucu ve yeni hedefi gösterir.
 2. Vaka.kt kurgusal dosya içeriklerini üretir. Açık vaka yüklenince kayıtlı rastgele sayı tohumu kullanılarak aynı veriler yeniden üretilir.
 3. Kabuk.kt iki terminalin ortak kısmıdır. Komut satırını ayırır, `grep`, `awk`, `sort`, `uniq`, `head`, `tail` ve `wc` süzmelerini yapar. Komutlar.kt buna burs ve gece vakalarının komutlarını ekler. Örneğin `tshark -r dns.pcap | grep ders` komutunda ilk işlem metin satırları döndürür. İkinci işlem bu satırları süzer.
-4. Terminal.kt görülen kanıtları, bulguları, hata sayısını ve puanı tutar. Hangi adımın ve ipucunun gösterileceğini belirler. Bir bulgu kaydedilince dayandığı kaynakların incelenmiş olmasını da kontrol eder.
+4. Terminal.kt görülen kanıtları, bulguları, hata sayısını ve puanı tutar. Hangi adımın ve ipucunun gösterileceğini belirler. Gece Oturumu’nda önce ücretsiz ipuçlarını, sonra ücretli hazır komutu açar. Bir bulgu kaydedilince dayandığı kaynakların incelenmiş olmasını da kontrol eder.
 5. GeceOturumu.kt ihbarı ve günlükleri üretir. Ekranda hangi kanıtların göründüğünü, sıradaki görevi ve oturumun son durumuna göre doğru müdahaleyi belirler.
-6. AnaMenu.kt profil bilgilerini, vaka listesini ve son sonuçları gösterir.
+6. AnaMenu.kt profil bilgilerini, vaka listesini, hikâye ilerlemesini, rozetleri ve son sonuçları gösterir.
 7. Kariyer.kt her modun açık oturumunu ve sonuçları yönetir. Biten vakayı açık oturumlardan kaldırarak aynı sonucun iki kez sayılmasını önler.
 8. Masa.kt ihbarları ve vaka seçimini gösterir. Oyuncu masaya geçtiğinde monitörden terminale geçişi çizer.
 9. MasaEfektleri.kt monitördeki satırları, imleci, yağmur damlalarını ve fincandan yükselen buharı Android Canvas üzerinde çizer.

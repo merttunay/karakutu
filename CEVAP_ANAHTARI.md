@@ -1,6 +1,6 @@
 # Karakutu · Cevap anahtarı
 
-**v0.18.1** · **Vakalar** sekmesinden ilgili modu seç. Eğitimde **E-postayı aç**, puanlı yeni vakalarda **Masaya geç** düğmesini kullan. Puanlı kararları **Onayla** ile kesinleştir. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler. **Bulgular** düğmesinden hangi cevapları kaydettiğini kontrol edebilirsin.
+**v0.19.0** · **Vakalar** sekmesinden ilgili modu seç. Eğitimde **E-postayı aç**, puanlı yeni vakalarda **Masaya geç** düğmesini kullan. Puanlı kararları **Onayla** ile kesinleştir. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler. **Bulgular** düğmesinden hangi cevapları kaydettiğini kontrol edebilirsin.
 
 ## Sahte Burs · Eğitim
 
@@ -69,6 +69,8 @@ izole LAB-13
 
 ### Gece Oturumu
 
+Bu vakada hazır komut önerilmez. **cat**, **grep** ve **Dosyalar** düğmeleriyle satırı başlat, aradığın değeri kendin yaz. **Yardım** içindeki ilk iki ipucu ücretsiz, **Komutu göster** 35 puan.
+
 | Adım | Hangi kayda bakacaksın? | Hangi değeri gireceksin? |
 | --- | --- | --- |
 | 1. Şüpheli cihaz | `cat ihbar.txt` ile hesabı ve öğrencinin kendi cihazını öğren. `cat giris.log` içinde aynı hesabın 02.13’teki `OK` satırını bul. | Satırın sonundaki `LAB` kodunu `bulgu` ile kaydet. `FAIL` satırlarını ele. |
@@ -136,4 +138,4 @@ fail2ban-client status sshd
 
 - `gorev` ile kaydettiğin bulguları ve gelen mesajları kontrol edebilirsin. “Henüz bulunmadı” yazan satırlarda cevap ve mesaj gizli kalır.
 - “Önce ilgili kaynakları incele” uyarısı çıkarsa ilgili dosyayı tekrar aç. Filtre kullandıysan aradığın satırın çıktıda göründüğünden emin ol.
-- Puanlı vakayı hatasız ve ipucusuz kapatırsan **1000 puan** alırsın. Eğitim profil puanına eklenmez.
+- Puanlı vakayı hatasız ve ücretli yardım almadan kapatırsan **1000 puan** alırsın. Eğitim profil puanına eklenmez.
