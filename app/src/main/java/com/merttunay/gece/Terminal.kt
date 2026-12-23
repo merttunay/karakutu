@@ -67,8 +67,8 @@ class Terminal(val vaka: Vaka) {
         "Bir proje dosyası kayıp. Silme işlemini",
         "yapan oturumu bul ve durumunu kontrol et.",
         "",
-        "3 hata hakkın var. İpucu adım başına −35.",
-        "Öneriye dokun, sonra Çalıştır’a bas."
+        "3 hata hakkın var. İlk ipuçları ücretsiz.",
+        "Bu kez komutları sen kuruyorsun."
     ) else listOf(
         "VAKA #${vaka.no}   /   SAHTE BURS",
         "21:46  Öğrenciler sahte bir burs formu",
@@ -170,7 +170,7 @@ class Terminal(val vaka: Vaka) {
     fun komutOnerisi(girdi: String): KomutOnerisi? {
         val hedef = oneriler.singleOrNull() ?: return null
         if (hedef.substringBefore(' ') !in listOf("cat", "grep", "tshark", "exiftool")) return null
-        if (gece == null && adim == 0) return null
+        if (if (gece == null) adim == 0 else adim !in acilan) return null
         val metin = girdi.trim().split(Regex("\\s+")).joinToString(" ")
         if (metin == hedef) return KomutOnerisi("Komut hazır. Çalıştır’a dokun.", "✓  $hedef", null)
         val bas = komutTaslagi(hedef).trim()
@@ -220,22 +220,37 @@ class Terminal(val vaka: Vaka) {
     }
 
     private val acilan = mutableSetOf<Int>()
-    val ipucuBedeli get() = if (egitim || adim in acilan) 0 else 35
+    private var ipucuAdimi = -1
+    private var kademe = 0
+    private val acikKademe get() = if (ipucuAdimi == adim) kademe else 0
+
+    // Gece Oturumu'nda önce ücretsiz ipuçları açılır. Yalnızca hazır komut ücretlidir, kararların hazır cevabı yoktur.
+    private val komutSirasi get() = gece?.let { acikKademe >= it.ipuclari[adim].size } ?: true
+    val ipucuBedeli get() = if (egitim || adim in acilan || !komutSirasi || (gece != null && oneriler.size > 1)) 0 else 35
+    val ipucuVar get() = gece != null && !bitti && (!komutSirasi || (oneriler.size == 1 && adim !in acilan))
+    val ipucuDugmesi get() = when {
+        gece != null && komutSirasi && oneriler.size == 1 -> "Komutu göster" + if (ipucuBedeli == 0) "" else " (−35 puan)"
+        ipucuBedeli == 0 -> "Ücretsiz ipucu"
+        else -> "İpucu al (−35 puan)"
+    }
+
+    private fun geceIpucu(olay: GeceOturumu): List<String> {
+        val metinler = olay.ipuclari[adim]
+        if (!komutSirasi || oneriler.size > 1) {
+            kademe = minOf(acikKademe + 1, metinler.size)
+            ipucuAdimi = adim
+            return listOf("İpucu $kademe/${metinler.size}  •  Ücretsiz", metinler[kademe - 1])
+        }
+        val baslik = "Hazır komut" + if (ipucuBedeli == 0) "" else "  •  −35 puan"
+        acilan.add(adim)
+        return listOf(baslik, "→ ${oneriler.single()}")
+    }
 
     private fun ipucuVer(): List<String> {
+        gece?.let { return geceIpucu(it) }
         val bedel = ipucuBedeli
         acilan.add(adim)
         val baslik = "İpucu  •  " + if (bedel == 0) "Ücretsiz" else "−35 puan"
-        gece?.let {
-            val ornek = when (adim) {
-                2 -> "bulgu LAB-XX"
-                4 -> "bulgu S-XX"
-                6 -> "bulgu DOSYA"
-                8 -> "kapat S-XX veya rapor"
-                else -> oneriler.first()
-            }
-            return listOf(baslik, it.ipuclari[adim], "→ $ornek")
-        }
         val ornek = when (adim) {
             0 -> ".eml uzantısı e-posta dosyasını gösterir."
             1 -> "https:// ile sonraki / arasına bak. a.ada.test içeride, ada.test.x.test dışarıda."

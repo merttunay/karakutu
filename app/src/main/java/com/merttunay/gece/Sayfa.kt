@@ -30,11 +30,11 @@ abstract class Sayfa(context: Context) : ScrollView(context) {
 
     protected fun bilgi(baslik: String, metin: String) = context.bilgiPenceresi(baslik, metin)
 
-    protected fun ust(baslik: String, geri: () -> Unit, ipucu: (() -> Unit)?) {
+    protected fun ust(baslik: String, geri: () -> Unit, ipucu: (() -> Unit)?, geriAdi: String = "Vakalara dön") {
         ana.addView(satir().apply {
             addView(tus("‹", KREM, geri).apply {
                 textSize = 25f
-                contentDescription = "Vakalara dön"
+                contentDescription = geriAdi
             }, dp(48), -2)
             addView(yazi(baslik, 17, KREM, true).apply { gravity = Gravity.CENTER }, genis())
             if (ipucu != null) addView(tus("İpucu", SARI, ipucu))

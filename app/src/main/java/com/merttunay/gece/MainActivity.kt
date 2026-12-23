@@ -17,6 +17,7 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowInsets
@@ -59,6 +60,7 @@ class MainActivity : Activity() {
     private lateinit var hedef: TextView
     private lateinit var defter: TextView
     private lateinit var aciklama: TextView
+    private lateinit var uyari: TextView
     private lateinit var oneriler: LinearLayout
     private lateinit var yonerge: TextView
     private lateinit var yardim: TextView
@@ -417,6 +419,11 @@ class MainActivity : Activity() {
             }
             return odayaDon()
         }
+        (pano as? DnsAdimi)?.let { return it.geri() }
+        panoKapat()
+    }
+
+    private fun panoKapat() {
         kok.removeView(pano)
         pano = null
         terminal.visibility = View.VISIBLE
@@ -434,8 +441,8 @@ class MainActivity : Activity() {
         ekle(deger)
     })
 
-    private fun dnsAc() = ustuneAc(DnsAdimi(this, oyun.vaka, ::geriDon) { komut ->
-        geriDon()
+    private fun dnsAc() = ustuneAc(DnsAdimi(this, oyun.vaka, oturum.dns, ::panoKapat) { komut ->
+        panoKapat()
         gonder(komut)
     })
 
@@ -490,6 +497,13 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(2), dp(14), dp(8))
         }
         ana.addView(aciklama)
+        uyari = metin("", 14f, KREM).apply {
+            typeface = Typeface.DEFAULT
+            background = kutu(0xFF3A1A2B.toInt(), KIRMIZI, 11)
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        ana.addView(uyari, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(12), 0, dp(12), dp(6)) })
         arsiv = metin("", 13f, soluk).apply {
             setTextIsSelectable(true)
             setPadding(dp(14), dp(10), dp(12), 0)
@@ -653,13 +667,15 @@ class MainActivity : Activity() {
 
     private fun yardimAc() {
         klavyeyiGizle()
-        val ucret = if (oyun.ipucuBedeli == 0) "Ücretsiz ipucu" else "İpucu al (−35 puan)"
+        val aciklama = if (oyun.gece != null)
+            "Hangi kayda bakacağına ve neyi arayacağına sen karar verirsin. cat bir dosyayı açar, grep içinde arama yapar. Dosyalar düğmesi eldeki kayıtları listeler.\n\nYanlış komut puan düşürmez. Yanlış karar 150 puan götürür.\n\nTakılırsan önce ücretsiz ipuçlarını aç. Hazır komutu görmek 35 puan."
+        else "Turkuaz öneriler komutu hazırlar. Satırı düzenleyebilir veya kendin yazabilirsin. Çalıştır’a dokununca sonuç üstte görünür.\n\nSarı seçenekler karar içindir. Puanlı vakada onay vermeden kararın uygulanmaz.\n\nBulgular’dan eski kayıtlarına, sağ üstteki ⋯ menüsünden komut geçmişine ve dosyalara ulaşabilirsin."
         AlertDialog.Builder(this)
             .setTitle("Nasıl oynanır?")
-            .setMessage("Turkuaz öneriler komutu hazırlar. Satırı düzenleyebilir veya kendin yazabilirsin. Çalıştır’a dokununca sonuç üstte görünür.\n\nSarı seçenekler karar içindir. Puanlı vakada onay vermeden kararın uygulanmaz.\n\nBulgular’dan eski kayıtlarına, sağ üstteki ⋯ menüsünden komut geçmişine ve dosyalara ulaşabilirsin.")
+            .setMessage(aciklama)
             .setNeutralButton("Komutlar") { _, _ -> yardimMetni("help") }
             .setNegativeButton("Dön", null)
-            .setPositiveButton(ucret) { _, _ -> yardimMetni("ipucu") }
+            .setPositiveButton(oyun.ipucuDugmesi) { _, _ -> yardimMetni("ipucu") }
             .show()
     }
 
@@ -667,11 +683,13 @@ class MainActivity : Activity() {
         val satirlar = oyun.calistir(komut)
         if (komut == "ipucu") {
             kaydet()
-            if (!oyun.egitim) puan.text = "${oyun.puan} puan"
+            rehber()
         }
-        AlertDialog.Builder(this).setTitle(satirlar.first())
+        val pencere = AlertDialog.Builder(this).setTitle(satirlar.first())
             .setMessage(satirlar.drop(1).joinToString(if (komut == "ipucu") "\n\n" else "\n"))
-            .setPositiveButton("Terminale dön", null).show()
+            .setPositiveButton("Terminale dön", null)
+        if (komut == "ipucu" && oyun.ipucuVar) pencere.setNeutralButton(oyun.ipucuDugmesi) { _, _ -> yardimMetni("ipucu") }
+        pencere.show()
     }
 
     private fun postaKarti() {
@@ -747,6 +765,9 @@ class MainActivity : Activity() {
         taslagiYaz(oturum.taslak)
         klavyeyiGizle()
         goster()
+        if (oturum.uyari.isNotEmpty()) {
+            kok.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS)
+        }
         if (komut == "cat burs.eml" && oyun.gece == null) postaKarti()
     }
 
@@ -774,6 +795,8 @@ class MainActivity : Activity() {
         }
         if (!oyun.bitti) ciktiSatiri("▊", NANE)
         sira = oyun.gecmis.size
+        uyari.text = oturum.uyari
+        uyari.visibility = if (oturum.uyari.isEmpty()) View.GONE else View.VISIBLE
         rehber()
         ekran.text = kagit
         sonCiktiyiGoster()
@@ -857,6 +880,15 @@ class MainActivity : Activity() {
             return
         }
         taslagiGoster()
+        if (geceVaka && !kararMi(oyun.oneriler.first())) {
+            yonerge.setTextColor(NANE)
+            yonerge.text = "Komutu sen kur  •  Yanlış komut puan düşürmez"
+            oneriEkle("cat\nDosyayı oku") { taslagiYaz("cat ") }
+            oneriEkle("grep\nKayıtta ara", ::grepYaz)
+            oneriEkle("Dosyalar\nListeyi aç") { listedenSec("Dosyalar", oyun.vaka.dosyalar, ::ekle) }
+            for (i in 0 until oneriler.childCount) (oneriler.getChildAt(i) as TextView).textSize = 14f
+            return
+        }
         val posta = !geceVaka && oyun.adim == 0
         val secenekler = if (!oyun.rehberli && oyun.adim == 7) oyun.vaka.belgeler.sorted().map { "bulgu $it" } else oyun.oneriler
         val karar = kararMi(secenekler.first())
@@ -928,6 +960,12 @@ class MainActivity : Activity() {
         val onceki = giris.text.toString().trimEnd()
         val metin = if (onceki.isBlank()) s else "$onceki $s"
         taslagiYaz(metin.take(240))
+    }
+
+    // Satırda bir komut varsa onun çıktısını süzer, yoksa yeni bir arama başlatır.
+    private fun grepYaz() {
+        val satir = giris.text.toString().trim()
+        yaz(if (' ' in satir && !satir.endsWith("|")) "$satir | grep " else if (satir.endsWith("|")) "$satir grep " else "grep ")
     }
 
     private fun onceki(adim: Int) {

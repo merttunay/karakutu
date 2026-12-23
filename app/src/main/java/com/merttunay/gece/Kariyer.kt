@@ -6,7 +6,11 @@ import kotlin.math.roundToInt
 
 data class Sonuc(val mod: Mod, val no: Int, val puan: Int, val basarili: Boolean)
 
-class Oturum(val oyun: Terminal, var ekran: String, var taslak: String = "") {
+class Oturum(val oyun: Terminal, var ekran: String, var taslak: String = "", val dns: DnsDurumu = DnsDurumu()) {
+    // Reddedilen karar. Terminale yazılmaz, böylece incelenen kayıtlar ekranda kalır.
+    var uyari = ""
+        private set
+
     val sonMesaj: String?
         get() = oyun.vaka.mesajlar.firstOrNull { ekran.endsWith("→ $it\n") }
 
@@ -15,6 +19,9 @@ class Oturum(val oyun: Terminal, var ekran: String, var taslak: String = "") {
         val ilk = satirlar.firstOrNull().orEmpty()
         val duzelt = ilk.startsWith("!") || ilk.startsWith("Eşleşme yok") || ilk.startsWith("Kullanım")
         taslak = if (!kararMi(komut) && duzelt) komut.take(240) else ""
+        val ret = kararMi(komut) && ilk.startsWith("!") && !oyun.bitti
+        uyari = if (ret) satirlar.joinToString("\n").removePrefix("! ") else ""
+        if (ret) return
         if (komut == "clear") {
             ekran = ""
             return
@@ -123,7 +130,7 @@ class Kariyer {
         .put("devredilen", devredilen)
         .put("toplam", toplamPuan)
         .put("rekor", rekor)
-        .put("oturumlar", JSONArray(acik.values.map { it.oyun.kayit().put("ekran", it.ekran).put("taslak", it.taslak) }))
+        .put("oturumlar", JSONArray(acik.values.map { it.oyun.kayit().put("ekran", it.ekran).put("taslak", it.taslak).put("dns", it.dns.kayit()) }))
         .put("sonuclar", JSONArray(sonuclar.map {
             JSONObject().put("mod", it.mod.komut).put("no", it.no)
                 .put("puan", it.puan).put("basarili", it.basarili)
@@ -143,7 +150,8 @@ class Kariyer {
                 repeat(oturumlar.length()) {
                     val kayit = oturumlar.getJSONObject(it)
                     val oyun = Terminal.yukle(kayit)
-                    acik[oyun.vaka.mod] = Oturum(oyun, kayit.getString("ekran"), kayit.optString("taslak").take(240))
+                    acik[oyun.vaka.mod] = Oturum(oyun, kayit.getString("ekran"), kayit.optString("taslak").take(240),
+                        DnsDurumu.yukle(kayit.optJSONObject("dns")))
                 }
                 val liste = veri.getJSONArray("sonuclar")
                 repeat(liste.length()) {

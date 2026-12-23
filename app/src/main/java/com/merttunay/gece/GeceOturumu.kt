@@ -90,31 +90,38 @@ class GeceOturumu(kura: Random) {
     }
 
     val dersler = listOf(
-        "Öğrencinin ihbarını oku", "Giriş kayıtlarını süz", "Hangi giriş şüpheli?",
-        "Oturum tablosunu incele", "02:13’te hangi oturum açıldı?", "Oturumdaki işlemleri bul",
+        "Öğrencinin ihbarını oku", "Şüpheli girişi ara", "Hangi giriş şüpheli?",
+        "Bu girişin oturum kodunu ara", "02:13’te hangi oturum açıldı?", "Bu oturumda ne yapılmış?",
         "Hangi dosya silindi?", "Oturum hâlâ açık mı?", "Nasıl müdahale edersin?"
     )
     val anlatim = listOf(
-        "Bir öğrenci gece bir dosyasının kaybolduğunu bildirdi. Önce kendi kullandığı cihazı öğren.",
-        "grep ile $ad hesabının satırlarını bul. OK başarılı, FAIL başarısız giriş demek.",
-        "$normal öğrencinin kendi cihazı. Başka bir cihazdan yapılan başarılı girişi seç.",
-        "Cihazda iki farklı hesap var. Cihazın oturumlarını yan yana getir.",
+        "Bir öğrenci gece bir dosyasının kaybolduğunu bildirdi. Önce ne anlattığını öğren.",
+        "$ogrenci yalnızca $normal bilgisayarını kullandığını söylüyor. Hesabına başka bir bilgisayardan girilmiş olabilir mi?",
+        "$normal öğrencinin kendi cihazı. OK başarılı, FAIL başarısız giriş demek. Şüpheli girişin cihazını seç.",
+        "$cihaz cihazını aynı gece başka biri de kullanmış. Şüpheli girişe hangi kod verilmiş?",
         "Hesap ve saati kontrol et. Her oturumun S- ile başlayan ayrı bir kodu var.",
-        "Seçtiğin kodla işlem günlüğünü süz. Böylece başka kullanıcıların işlemlerini elersin.",
+        "Şüpheli oturumun kodu $oturum. O sırada dosyalara ne olduğunu bul.",
         "READ dosyanın okunduğunu, DELETE silindiğini gösterir. Silinen dosyayı seç.",
-        "Müdahale etmeden önce güncel durumu kontrol et. Öğrencinin kendi oturumunu açık bırak.",
+        "Müdahale etmeden önce $oturum oturumunun güncel durumunu öğren.",
         "ACTIVE açık, CLOSED kapalı demek. Yalnızca açık oturumu kapat. Zaten kapalıysa raporla."
     )
+
+    // Önce hangi kayda bakılacağı, sonra nasıl aranacağı. Karar adımlarında tek ipucu var.
     val ipuclari = listOf(
-        "cat bir metin dosyasını açar. Hesap adını ve LAB numarasını aklında tut.",
-        "grep sonrasında önce hesap adı, sonra dosya adı gelir. Saatler solda.",
-        "İki başarısız deneme dikkati dağıtıyor. 02:10 sonrasındaki OK satırına bak.",
-        "Virgülle ayrılmış sütunlar sırasıyla saat, hesap, cihaz ve oturum kodu.",
-        "02:13 satırının en sonundaki kodu seç. Diğer oturum başka bir kullanıcıya ait.",
-        "Aynı cihazda farklı hesaplar var. Oturum kodu tek bir girişi izler.",
-        "Sadece 02:15 satırındaki işlemi incele. Son sütun dosya adı.",
-        "Oturumun açıldığı saat, şu anda açık olup olmadığını söylemez.",
-        "Bulduğun kodun yanındaki durumu kontrol et. ACTIVE için kapat, CLOSED için rapor kullan."
+        listOf("Öğrencinin anlattıkları ihbar.txt dosyasında.",
+            "cat bir metin dosyasını açar. Bir boşluk bırakıp dosya adını ekle."),
+        listOf("Kimin, ne zaman, hangi cihazdan girdiği giris.log dosyasında yazar.",
+            "grep sonrasında önce aradığın değer, sonra dosya adı gelir. İhbardaki hesap adını arayabilirsin."),
+        listOf("İki başarısız deneme dikkati dağıtıyor. 02:10 sonrasındaki OK satırına bak."),
+        listOf("Her girişin kodu oturum.csv dosyasında. Sütunlar sırasıyla saat, hesap, cihaz ve oturum kodu.",
+            "Kaydettiğin cihaz adını ararsan o cihazda açılan oturumlar yan yana gelir."),
+        listOf("02:13 satırının en sonundaki kodu seç. Diğer oturum başka bir kullanıcıya ait."),
+        listOf("Dosyalarla yapılan işlemler islem.log dosyasında tutulur.",
+            "Aynı cihazda farklı hesaplar var. Oturum kodunu ararsan yalnızca o girişin işlemleri kalır."),
+        listOf("Sadece 02:15 satırındaki işlemi incele. Son sütun dosya adı."),
+        listOf("Oturumların son durumu durum.log dosyasında. Açıldığı saat, şu anda açık olup olmadığını söylemez.",
+            "Aynı oturum kodunu bu kez durum kaydında ara."),
+        listOf("Bulduğun kodun yanındaki durumu kontrol et. ACTIVE için oturumu kapat, CLOSED için olayı raporla.")
     )
 
     fun oneriler(adim: Int) = when (adim) {

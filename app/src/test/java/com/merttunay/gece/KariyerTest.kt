@@ -27,6 +27,13 @@ class KariyerTest {
                     check(oyun.komutOnerisi("") == null)
                     oyun.calistir(komut)
                 } else {
+                    if (mod == Mod.GECE) {
+                        // Hazır komut ancak istenince görünür. Test her adımda baştan başlar.
+                        check(oyun.komutOnerisi("") == null)
+                        oyun.calistir(komut)
+                        check(oyun.adim == adim + 1)
+                        continue
+                    }
                     var metin = ""
                     repeat(3) {
                         val oneri = checkNotNull(oyun.komutOnerisi(metin))
@@ -321,6 +328,78 @@ class KariyerTest {
             oyun.calistir("bulgu ${vaka.belge}")
             check(oyun.adim == 8)
         }
+    }
+
+    @Test fun geceYardimiOnceUcretsizSonraUcretli() {
+        repeat(10) { tohum ->
+            var oyun = Terminal(Vaka(Mod.GECE, tohum))
+            var bedel = 0
+            for (komut in cozum(oyun.vaka)) {
+                val karar = oyun.oneriler.size > 1
+                check(oyun.oneriler.none { it.substringBefore(' ') !in listOf("bulgu", "rapor") && it in oyun.anlatim })
+                if (karar) {
+                    // Kararın hazır cevabı yok, ipucu hep ücretsiz.
+                    repeat(3) { check(oyun.oneriler.none { o -> o != "rapor" && o in oyun.calistir("ipucu").joinToString() }) }
+                    check(!oyun.ipucuVar)
+                } else {
+                    val hazir = oyun.oneriler.single()
+                    repeat(2) {
+                        check(oyun.ipucuBedeli == 0 && hazir !in oyun.calistir("ipucu").joinToString())
+                        check(oyun.puan == 1000 - bedel && oyun.komutOnerisi("") == null)
+                    }
+                    check(oyun.ipucuVar && oyun.ipucuBedeli == 35)
+                    check(hazir in oyun.calistir("ipucu").joinToString())
+                    bedel += 35
+                    check(oyun.puan == 1000 - bedel && oyun.komutOnerisi("")?.yeniMetin == hazir)
+                    oyun = Terminal.yukle(oyun.kayit())
+                    repeat(4) { oyun.calistir("ipucu") }
+                    check(oyun.puan == 1000 - bedel && !oyun.ipucuVar)
+                }
+                oyun.calistir("grep yok")
+                oyun.calistir("nmap")
+                oyun.calistir(komut)
+                check(oyun.hata == 0)
+            }
+            check(oyun.bitti && bedel == 5 * 35)
+        }
+    }
+
+    @Test fun yanlisKararKanitlariEkrandanSilmez() {
+        for (mod in Mod.entries) {
+            val profil = Kariyer()
+            val k = profil.baslat(mod)
+            val komutlar = cozum(k.oyun.vaka)
+            val ilkKarar = komutlar.indexOfFirst { it.startsWith("bulgu") }
+            komutlar.take(ilkKarar).forEach { profil.calistir(k, it) }
+            val once = k.ekran
+            repeat(2) { profil.calistir(k, "bulgu yanlis") }
+            check(k.ekran == once && k.uyari.isNotEmpty() && !k.uyari.startsWith("!"))
+            if (mod == Mod.EGITIM) check(k.oyun.hata == 0)
+            else check(k.oyun.hata == 2 && "Kalan hata hakkı: 1" in k.uyari)
+            check(Kariyer.yukle(profil.kayit()).devam(mod)!!.oyun.hata == k.oyun.hata)
+            profil.calistir(k, komutlar[ilkKarar])
+            check(k.uyari.isEmpty() && k.oyun.sayi == 1 && k.ekran.startsWith(once))
+        }
+        val profil = Kariyer()
+        val k = profil.baslat(Mod.BURS)
+        repeat(3) { profil.calistir(k, "bulgu yanlis") }
+        check(k.uyari.isEmpty() && "Vaka devredildi" in k.ekran)
+    }
+
+    @Test fun dnsIlerlemesiOturumlaSaklanir() {
+        val profil = Kariyer()
+        val k = profil.baslat(Mod.EGITIM)
+        k.dns.asama = 2
+        k.dns.acilan.addAll(listOf("192.0.2.21", "192.0.2.27"))
+        k.dns.secili = "192.0.2.27"
+        k.dns.eklenen = 1
+        val yeni = Kariyer.yukle(profil.kayit())
+        val dns = yeni.baslat(Mod.EGITIM).dns
+        check(dns.asama == 2 && dns.acilan == k.dns.acilan && dns.secili == "192.0.2.27" && dns.eklenen == 1)
+        check(yeni.baslat(Mod.EGITIM, true).dns.acilan.isEmpty())
+        val eski = org.json.JSONObject(profil.kayit())
+        eski.getJSONArray("oturumlar").getJSONObject(0).remove("dns")
+        check(Kariyer.yukle(eski.toString()).devam(Mod.EGITIM)!!.dns.asama == 0)
     }
 
     @Test fun geceBasarisiEskiKayittanAlinirVeGecmisDolsaDaKorunur() {

@@ -4,7 +4,7 @@ import kotlin.random.Random
 
 enum class Mod(val komut: String, val baslik: String, val tur: String) {
     EGITIM("lab", "Sahte Burs", "Eğitim"),
-    GECE("gece", "Gece Oturumu", "Rehberli ve puanlı"),
+    GECE("gece", "Gece Oturumu", "Puanlı"),
     BURS("yeni", "Sahte Burs", "Puanlı")
 }
 

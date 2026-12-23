@@ -3,19 +3,38 @@ package com.merttunay.gece
 import android.content.Context
 import android.graphics.Typeface
 import android.view.View
+import org.json.JSONArray
+import org.json.JSONObject
+
+// Ekran kapansa da kaybolmaması gereken ilerleme. Oturumla birlikte kaydedilir.
+class DnsDurumu {
+    var asama = 0
+    val acilan = mutableSetOf<String>()
+    var secili = ""
+    var eklenen = 0
+
+    fun kayit(): JSONObject = JSONObject().put("asama", asama).put("acilan", JSONArray(acilan))
+        .put("secili", secili).put("eklenen", eklenen)
+
+    companion object {
+        fun yukle(veri: JSONObject?) = DnsDurumu().apply {
+            if (veri == null) return@apply
+            asama = veri.optInt("asama").coerceIn(0, 2)
+            veri.optJSONArray("acilan")?.let { liste -> repeat(liste.length()) { acilan.add(liste.optString(it)) } }
+            secili = veri.optString("secili")
+            eklenen = veri.optInt("eklenen").coerceIn(0, 3)
+        }
+    }
+}
 
 // Eğitimin DNS adımı: önce kayıtlara dokunarak bak, sonra aracı tanı ve komutu parçalarından kur.
 class DnsAdimi(
     context: Context,
     private val vaka: Vaka,
-    private val geri: () -> Unit,
+    private val durum: DnsDurumu,
+    private val kapat: () -> Unit,
     private val calistir: (String) -> Unit
 ) : Sayfa(context) {
-    private var asama = 0
-    private val acilan = mutableSetOf<String>()
-    private var secili = ""
-    private var eklenen = 0
-
     // Her kayıt "1  192.0.2.21 DNS A ders.ada.test" biçiminde. İkinci bölüm IP, sonuncusu sorulan adres.
     private val sorgular = vaka.paketler.map { it.substringAfter("  ").substringBefore(' ') to it.substringAfterLast(' ') }
     private val parcalar = listOf(
@@ -24,19 +43,22 @@ class DnsAdimi(
         "| grep ${vaka.alan}" to "| çıktıyı sonraki komuta aktarır. grep yalnızca bu adresin geçtiği satırları bırakır."
     )
 
+    // Önceki aşamaya döner. İlk aşamadaysa ekranı kapatır.
+    fun geri() = if (durum.asama > 0) gec(durum.asama - 1) else kapat()
+
     private fun kart(ip: String, adres: String) = sutun().apply {
-        val acik = ip in acilan
+        val acik = ip in durum.acilan
         val metin = if (acik) adres else "Dokun ve bak"
-        panel(12, 10, if (ip == secili) NANE else KENAR)
+        panel(12, 10, if (ip == durum.secili) NANE else KENAR)
         minimumHeight = dp(64)
         addView(yazi(ip, 15, KREM, true).apply { typeface = Typeface.MONOSPACE })
         addView(yazi(metin, 14, if (acik) NANE else SOLUK))
         isFocusable = true
-        isSelected = ip == secili
+        isSelected = ip == durum.secili
         contentDescription = "$ip. $metin"
         setOnClickListener {
-            acilan.add(ip)
-            secili = ip
+            durum.acilan.add(ip)
+            durum.secili = ip
             goster()
         }
     }
@@ -52,10 +74,10 @@ class DnsAdimi(
             ara(8)
         }
         eylem("Sahte adresi arayan bu") {
-            when (secili) {
+            when (durum.secili) {
                 "" -> bilgi("Bir bilgisayar seç", "Kartlara dokununca hangi adresi sorduğunu görürsün.")
                 vaka.ip -> gec(1)
-                else -> bilgi("Tekrar bak", "$secili okulun kendi adresini sormuş. Aradığın adres ${vaka.alan}.")
+                else -> bilgi("Tekrar bak", "${durum.secili} okulun kendi adresini sormuş. Aradığın adres ${vaka.alan}.")
             }
         }
     }
@@ -78,10 +100,10 @@ class DnsAdimi(
     }
 
     private fun kur() {
-        val hazir = eklenen == parcalar.size
+        val hazir = durum.eklenen == parcalar.size
         ana.addView(yazi("Az önce elle yaptığını şimdi komuta yaptır. Parçalara sırayla dokun. Önce araç, sonra dosya, en son aradığın adres.", 16, SOLUK))
         ara()
-        ana.addView(yazi("$ " + parcalar.take(eklenen).joinToString(" ") { it.first } + if (hazir) "" else " ▊", 17, NANE).apply {
+        ana.addView(yazi("$ " + parcalar.take(durum.eklenen).joinToString(" ") { it.first } + if (hazir) "" else " ▊", 17, NANE).apply {
             typeface = Typeface.MONOSPACE
             background = context.kutu(KONSOL, KENAR)
             setPadding(dp(14), dp(14), dp(14), dp(14))
@@ -90,11 +112,11 @@ class DnsAdimi(
         ara()
         for (i in listOf(2, 0, 1)) {
             val (parca, anlam) = parcalar[i]
-            if (i < eklenen) bilgiKarti(parca, anlam)
+            if (i < durum.eklenen) bilgiKarti(parca, anlam)
             else {
                 ana.addView(tus(parca) {
-                    if (i == eklenen) { eklenen++; goster() }
-                    else bilgi("Sıra bunda değil", if (eklenen == 0) "Komut her zaman aracın adıyla başlar." else "Önce tshark’a hangi dosyayı okuyacağını söyle.")
+                    if (i == durum.eklenen) { durum.eklenen++; goster() }
+                    else bilgi("Sıra bunda değil", if (durum.eklenen == 0) "Komut her zaman aracın adıyla başlar." else "Önce tshark’a hangi dosyayı okuyacağını söyle.")
                 }, -1, -2)
                 ara()
             }
@@ -103,15 +125,15 @@ class DnsAdimi(
     }
 
     private fun gec(yeni: Int) {
-        asama = yeni
+        durum.asama = yeni
         goster()
         scrollTo(0, 0)
     }
 
     private fun goster() {
         ana.removeAllViews()
-        ust(listOf("1/3   Kayıtlara bak", "2/3   Aracı tanı", "3/3   Komutu kur")[asama], geri, null)
-        when (asama) {
+        ust(listOf("1/3   Kayıtlara bak", "2/3   Aracı tanı", "3/3   Komutu kur")[durum.asama], ::geri, null, if (durum.asama > 0) "Önceki aşama" else "Terminale dön")
+        when (durum.asama) {
             0 -> bak()
             1 -> tani()
             else -> kur()
