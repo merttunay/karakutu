@@ -455,6 +455,7 @@ class MainActivity : Activity() {
         }.apply {
             orientation = LinearLayout.VERTICAL
             isFocusableInTouchMode = true
+            defaultFocusHighlightEnabled = false
         }
         baslik = metin("", 21f, KREM).apply { typeface = Typeface.create("sans-serif-black", Typeface.NORMAL) }
         puan = metin("", 16f, SARI).apply { typeface = Typeface.DEFAULT_BOLD }
@@ -833,12 +834,12 @@ class MainActivity : Activity() {
         if (oyun.bitti) {
             oneriler.addView(tus("Odaya dön", mavi) { geriDon() }, genis())
             if (!oyun.kayip) {
-                oneriler.addView(tus(siradaki().baslik, SARI, ::siradakiniAc).apply {
+                oneriler.addView(tus("Sıradaki\n${siradaki().baslik}  →", SARI, ::siradakiniAc).apply {
                     typeface = Typeface.DEFAULT_BOLD
                     minHeight = dp(52)
                     setPadding(dp(4), dp(6), dp(4), dp(6))
                     background = kutu(0xFF282237.toInt(), SARI, 11)
-                }, genis())
+                }, genis(1.4f))
             }
             oneriler.addView(tus(if (egitim) "Puanlı oyna" else "Tekrar oyna", NANE) {
                 masaAc(if (egitim) Mod.BURS else oyun.vaka.mod)
