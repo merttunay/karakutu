@@ -55,7 +55,6 @@ class MainActivity : Activity() {
     private val panel = Color.rgb(16, 25, 43)
     private val soluk = Color.rgb(152, 176, 208)
     private val mavi = Color.rgb(109, 170, 255)
-    private val kirmizi = Color.rgb(255, 123, 134)
     private lateinit var baslik: TextView
     private lateinit var hedef: TextView
     private lateinit var defter: TextView
@@ -92,7 +91,6 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    private fun dp(n: Int) = piksel(n)
 
     private fun metin(s: String, boy: Float, renk: Int) = yazi(s, boy.toInt(), renk).apply { typeface = Typeface.MONOSPACE }
 
@@ -460,7 +458,7 @@ class MainActivity : Activity() {
             isFocusableInTouchMode = true
             defaultFocusHighlightEnabled = false
         }
-        baslik = metin("", 21f, KREM).apply { typeface = Typeface.create("sans-serif-black", Typeface.NORMAL) }
+        baslik = metin("", 21f, KREM).apply { typeface = KALIN_YAZI }
         puan = metin("", 16f, SARI).apply { typeface = Typeface.DEFAULT_BOLD }
         ana.addView(satir().apply {
             addView(tus("‹", KREM) { geriDon() }.apply {
@@ -483,7 +481,7 @@ class MainActivity : Activity() {
         sahne = OlaySahnesi(this)
         ana.addView(sahne, LinearLayout.LayoutParams(-1, 0, 1.05f))
         hedef = metin("", 21f, KREM).apply {
-            typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+            typeface = KALIN_YAZI
             setPadding(dp(16), dp(3), dp(12), dp(3))
         }
         ana.addView(hedef)
@@ -520,7 +518,7 @@ class MainActivity : Activity() {
 
             override fun computeScrollDeltaToGetChildRectOnScreen(rect: android.graphics.Rect?) = 0
         }.apply {
-            background = kutu(0xFF090D20.toInt(), 0xFF8395C4.toInt())
+            background = kutu(KONSOL, 0xFF8395C4.toInt())
             addView(sutun().apply {
                 addView(arsiv)
                 addView(ekran)
@@ -622,27 +620,26 @@ class MainActivity : Activity() {
         kagit.setSpan(ForegroundColorSpan(c), bas, kagit.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
+    private fun listedenSec(baslik: String, liste: List<String>, sec: (String) -> Unit) {
+        AlertDialog.Builder(this).setTitle(baslik)
+            .setItems(liste.toTypedArray()) { _, i -> sec(liste[i]) }.show()
+    }
+
     private fun araclariAc() {
         klavyeyiGizle()
         val liste = mutableListOf<Pair<String, () -> Unit>>()
         fun arac(ad: String, bas: () -> Unit) { liste.add(ad to bas) }
         if (!oyun.bitti) {
             arac("Son komutlar") {
-                val gecmis = oyun.gecmis.asReversed().distinct().toTypedArray()
-                AlertDialog.Builder(this).setTitle("Komutu satıra getir")
-                    .setItems(gecmis) { _, i -> taslagiYaz(gecmis[i]) }.show()
+                val gecmis = oyun.gecmis.asReversed().distinct()
+                listedenSec("Komutu satıra getir", gecmis, ::taslagiYaz)
             }
             arac("Komut ekle") {
                 val komutlar = listOf("ls", "cat", "grep", "bulgu") +
                     if (oyun.gece == null) listOf("tshark -r", "exiftool", "izole") else listOf("kapat", "rapor")
-                AlertDialog.Builder(this).setTitle("Komut ekle")
-                    .setItems(komutlar.toTypedArray()) { _, i -> ekle(komutlar[i]) }.show()
+                listedenSec("Komut ekle", komutlar, ::ekle)
             }
-            arac("Dosya adı ekle") {
-                val adlar = oyun.vaka.dosyalar
-                AlertDialog.Builder(this).setTitle("Dosyalar")
-                    .setItems(adlar.toTypedArray()) { _, i -> ekle(adlar[i]) }.show()
-            }
+            arac("Dosya adı ekle") { listedenSec("Dosyalar", oyun.vaka.dosyalar, ::ekle) }
             arac("Yarım kelimeyi tamamla  ·  TAB") { yaz(oyun.tamamla(giris.text.toString())) }
             arac("Komutları bağla  ·  |") { ekle("|") }
             arac("Yardım ve ipucu") { yardimAc() }
@@ -738,11 +735,7 @@ class MainActivity : Activity() {
             if (!oyun.bitti && mod == oyun.vaka.mod) bastanSor() else vakaAc(mod)
             return
         }
-        val ad = komut.substringBefore(' ').lowercase()
-        if (!oyun.egitim && ad in listOf("bulgu", "izole", "kapat", "rapor")) {
-            return kararSor(komut)
-        }
-        uygula(komut)
+        if (!oyun.egitim && kararMi(komut)) kararSor(komut) else uygula(komut)
     }
 
     private fun uygula(komut: String) {
@@ -771,7 +764,7 @@ class MainActivity : Activity() {
         for (satr in cikti) {
             val c = when {
                 satr.startsWith("$ ") -> NANE
-                satr.startsWith("!") -> kirmizi
+                satr.startsWith("!") -> KIRMIZI
                 satr.startsWith("+") -> NANE
                 "GIZLI" in satr || satr.startsWith("VAKA") || satr.startsWith("İpucu") -> SARI
                 satr.startsWith("→") -> mavi
@@ -811,14 +804,8 @@ class MainActivity : Activity() {
             else -> "${oyun.puan} puan"
         }
         val tamam = if (oyun.kayip) 0 else oyun.adim
-        ilerleme.removeAllViews()
         ilerleme.contentDescription = if (oyun.kayip) "Vaka devredildi" else "9 adımın $tamam tanesi tamamlandı"
-        repeat(9) { i ->
-            val renk = if (oyun.kayip) kirmizi else if (i < tamam) NANE else 0xFF42496B.toInt()
-            ilerleme.addView(View(this).apply {
-                background = kutu(renk, renk, 6)
-            }, LinearLayout.LayoutParams(0, dp(11), 1f).apply { setMargins(dp(2), 0, dp(2), 0) })
-        }
+        ilerleme.adimCubugu(9, 11) { if (oyun.kayip) KIRMIZI else if (it < tamam) NANE else 0xFF42496B.toInt() }
         hedef.text = if (oyun.rehberli || oyun.bitti || !geceVaka) oyun.ders else oyun.gorev
         defter.text = "Bulgular ${oyun.sayi}/3"
         aciklama.text = when {
@@ -852,27 +839,19 @@ class MainActivity : Activity() {
         if (oyun.dnsAdimi) {
             yonerge.setTextColor(NANE)
             yonerge.text = "Önce kayıtlara bak, sonra komutu kur"
-            oneriler.addView(tus("Bilgisayarları incele  →", KREM, ::dnsAc).apply {
-                background = kutu(0xFF102937.toInt(), NANE, 11)
-                textSize = 16f
-                minHeight = dp(56)
-                typeface = Typeface.DEFAULT_BOLD
-            }, genis().apply { setMargins(dp(3), 0, dp(3), 0) })
+            oneriEkle("Bilgisayarları incele  →", ::dnsAc)
             taslagiGoster()
             return
         }
         if (oyun.komutOnerisi("") != null) {
-            oneriTusu = tus("", KREM) {
+            oneriTusu = oneriEkle("") {
                 val oneri = oyun.komutOnerisi(giris.text.toString())
                 oneri?.yeniMetin?.let { taslagiYaz(it) }
             }.apply {
-                background = kutu(0xFF102937.toInt(), NANE, 11)
                 textSize = 15f
                 minHeight = dp(50)
                 setPadding(dp(8), dp(6), dp(8), dp(6))
-                typeface = Typeface.DEFAULT_BOLD
             }
-            oneriler.addView(oneriTusu, genis().apply { setMargins(dp(3), 0, dp(3), 0) })
             yonerge.setTextColor(NANE)
             taslagiGoster()
             return
@@ -880,7 +859,7 @@ class MainActivity : Activity() {
         taslagiGoster()
         val posta = !geceVaka && oyun.adim == 0
         val secenekler = if (!oyun.rehberli && oyun.adim == 7) oyun.vaka.belgeler.sorted().map { "bulgu $it" } else oyun.oneriler
-        val karar = secenekler.first().substringBefore(' ') in listOf("bulgu", "izole", "kapat", "rapor")
+        val karar = kararMi(secenekler.first())
         yonerge.setTextColor(if (karar) SARI else NANE)
         yonerge.text = when {
             posta -> "Gelen kutusu  •  1 yeni mesaj"
@@ -898,21 +877,27 @@ class MainActivity : Activity() {
                 "rapor" -> "Olayı raporla"
                 else -> if (posta) "Postayı aç  •  burs.eml" else komut
             }
-            val dugme = tus(etiket, KREM) { gonder(komut) }.apply {
-                gravity = Gravity.CENTER
+            oneriEkle(etiket) { gonder(komut) }.apply {
                 setPadding(dp(4), dp(4), dp(4), dp(4))
-                minHeight = dp(56)
-                typeface = Typeface.DEFAULT_BOLD
                 textSize = when {
                     etiket.length <= 6 && secenekler.size == 2 -> 23f
                     etiket.length > 28 || secenekler.size > 2 -> 14f
                     else -> 16f
                 }
-                background = if (karar) kutu(0xFF282237.toInt(), SARI, 11)
-                             else kutu(0xFF102937.toInt(), NANE, 11)
+                if (karar) background = kutu(0xFF282237.toInt(), SARI, 11)
             }
-            oneriler.addView(dugme, genis().apply { setMargins(dp(3), 0, dp(3), 0) })
         }
+    }
+
+    private fun oneriEkle(ad: String, islem: () -> Unit): TextView {
+        val dugme = tus(ad, KREM, islem).apply {
+            background = kutu(0xFF102937.toInt(), NANE, 11)
+            textSize = 16f
+            minHeight = dp(56)
+            typeface = Typeface.DEFAULT_BOLD
+        }
+        oneriler.addView(dugme, genis().apply { setMargins(dp(3), 0, dp(3), 0) })
+        return dugme
     }
 
     private fun taslagiGoster() {

@@ -18,7 +18,6 @@ class GirisHikayesi(context: Context, baslangic: Int, private val tekrar: Boolea
     private lateinit var ana: LinearLayout
     private lateinit var dugme: Button
 
-    private fun dp(n: Int) = context.piksel(n)
 
     init {
         isFillViewport = true
@@ -132,7 +131,7 @@ class GirisHikayesi(context: Context, baslangic: Int, private val tekrar: Boolea
         })
         sira(62, kare("O mesajı kim attı?") {
             addView(context.yazi("O mesajı kim attı?", 23).apply {
-                typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+                typeface = KALIN_YAZI
                 gravity = Gravity.CENTER
                 setPadding(dp(10), dp(8), dp(10), dp(8))
             }, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))

@@ -27,8 +27,7 @@ class DnsAdimi(
     private fun kart(ip: String, adres: String) = sutun().apply {
         val acik = ip in acilan
         val metin = if (acik) adres else "Dokun ve bak"
-        background = context.kutu(PANEL, if (ip == secili) NANE else KENAR)
-        setPadding(dp(12), dp(10), dp(12), dp(10))
+        panel(12, 10, if (ip == secili) NANE else KENAR)
         minimumHeight = dp(64)
         addView(yazi(ip, 15, KREM, true).apply { typeface = Typeface.MONOSPACE })
         addView(yazi(metin, 14, if (acik) NANE else SOLUK))
@@ -63,8 +62,7 @@ class DnsAdimi(
 
     private fun bilgiKarti(ad: String, metin: String) {
         ana.addView(sutun().apply {
-            background = context.kutu(PANEL, KENAR)
-            setPadding(dp(14), dp(12), dp(14), dp(12))
+            panel(14, 12)
             addView(yazi(ad, 18, SARI, true))
             addView(yazi(metin))
         }, -1, -2)
@@ -85,7 +83,7 @@ class DnsAdimi(
         ara()
         ana.addView(yazi("$ " + parcalar.take(eklenen).joinToString(" ") { it.first } + if (hazir) "" else " ▊", 17, NANE).apply {
             typeface = Typeface.MONOSPACE
-            background = context.kutu(0xFF090D20.toInt(), KENAR)
+            background = context.kutu(KONSOL, KENAR)
             setPadding(dp(14), dp(14), dp(14), dp(14))
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }, -1, -2)

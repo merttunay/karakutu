@@ -1,5 +1,7 @@
 package com.merttunay.gece
 
+import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 
 enum class DosyaAdimi { PANO, KAMERA, YAKALANDI }
@@ -46,7 +48,7 @@ class DosyaAkisi {
     }
 
     fun kayit() = JSONObject().put("adim", adim.name)
-        .put("secimler", org.json.JSONArray(secimler)).toString()
+        .put("secimler", JSONArray(secimler)).toString()
 
     companion object {
         fun yukle(veri: String?): DosyaAkisi {
@@ -59,7 +61,7 @@ class DosyaAkisi {
                         repeat(liste.length()) { isaretle(liste.optInt(it, -1)) }
                     }
                 }
-            } catch (_: org.json.JSONException) { DosyaAkisi() }
+            } catch (_: JSONException) { DosyaAkisi() }
         }
     }
 }

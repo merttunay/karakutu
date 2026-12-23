@@ -33,7 +33,7 @@ class Kare(context: Context, private val kadraj: Kadraj?, zemin: Int, anlatim: S
     init {
         setWillNotDraw(false)
         setBackgroundColor(zemin)
-        foreground = GradientDrawable().apply { setStroke(context.piksel(3), KREM) }
+        foreground = GradientDrawable().apply { setStroke(context.dp(3), KREM) }
         contentDescription = anlatim
     }
 
@@ -72,8 +72,8 @@ enum class Kuyruk { SAG, UST }
 
 @SuppressLint("ViewConstructor")
 class Balon(context: Context, metin: String, private val kuyruk: Kuyruk) : TextView(context) {
-    private val uc = context.piksel(10)
-    private val kose = context.piksel(16).toFloat()
+    private val uc = context.dp(10)
+    private val kose = context.dp(16).toFloat()
     private val yol = Path()
     private val firca = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = KREM }
 
@@ -82,8 +82,8 @@ class Balon(context: Context, metin: String, private val kuyruk: Kuyruk) : TextV
         textSize = 15f
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         setTextColor(GECE)
-        val yan = context.piksel(12)
-        val dik = context.piksel(8)
+        val yan = context.dp(12)
+        val dik = context.dp(8)
         setPadding(yan, dik + if (kuyruk == Kuyruk.UST) uc else 0, yan + if (kuyruk == Kuyruk.SAG) uc else 0, dik)
     }
 

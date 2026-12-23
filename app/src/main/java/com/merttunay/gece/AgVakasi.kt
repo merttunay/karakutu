@@ -1,5 +1,7 @@
 package com.merttunay.gece
 
+import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 
 enum class AgBolumu(val baslik: String, val saat: String, val mesaj: String) {
@@ -95,7 +97,7 @@ class AgVakasi(val bolum: AgBolumu) {
     fun kayit() = JSONObject()
         .put("adim", adim).put("profil", profilGoruldu)
         .put("bagli", bagli).put("kayitli", kayitli)
-        .put("okunan", org.json.JSONArray(okunan)).toString()
+        .put("okunan", JSONArray(okunan)).toString()
 
     companion object {
         fun yukle(bolum: AgBolumu, veri: String?): AgVakasi {
@@ -109,7 +111,7 @@ class AgVakasi(val bolum: AgBolumu) {
                     bagli = kayitli && json.optBoolean("bagli", true)
                     json.optJSONArray("okunan")?.let { a -> repeat(a.length()) { incele(a.optInt(it, -1)) } }
                 }
-            } catch (_: org.json.JSONException) { AgVakasi(bolum) }
+            } catch (_: JSONException) { AgVakasi(bolum) }
         }
     }
 }

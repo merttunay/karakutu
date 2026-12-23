@@ -44,22 +44,12 @@ class KapiEkrani(
     private var dar = false
     private var tamBoy = 0
 
-    private fun dp(n: Int) = context.piksel(n)
     private fun yazi(metin: String, boy: Int = 15, renk: Int = KREM, kalin: Boolean = false) =
         context.yazi(metin, boy, renk, kalin).apply { setLineSpacing(dp(2).toFloat(), 1f) }
 
-    private fun tus(ad: String, renk: Int, bas: () -> Unit) = Button(context).apply {
-        text = ad
-        isAllCaps = false
-        textSize = 15f
-        typeface = Typeface.DEFAULT_BOLD
+    private fun tus(ad: String, renk: Int, bas: () -> Unit) = context.panelTusu(ad, renk, bas).apply {
         minWidth = 0
         minimumWidth = dp(48)
-        minHeight = dp(48)
-        setTextColor(renk)
-        setPadding(dp(10), 0, dp(10), 0)
-        background = context.kutu(PANEL, KENAR)
-        setOnClickListener { bas() }
     }
 
     // --- Ekranın bölümleri ---
@@ -93,7 +83,7 @@ class KapiEkrani(
     private fun terminalKur() {
         cikti.typeface = Typeface.MONOSPACE
         cikti.setPadding(dp(12), dp(10), dp(12), dp(10))
-        kaydir.background = context.kutu(0xFF090D20.toInt(), 0xFF8395C4.toInt())
+        kaydir.background = context.kutu(KONSOL, 0xFF8395C4.toInt())
         kaydir.addView(cikti)
         addView(kaydir, LayoutParams(-1, 0, 1f).apply { setMargins(dp(12), 0, dp(12), dp(6)) })
     }
@@ -185,12 +175,7 @@ class KapiEkrani(
     private fun goster() {
         val a = oyun.bilgi
         sayac.text = if (a == null) "Çözüldü" else "${oyun.adim + 1}/${KapiVakasi.ADIMLAR.size}"
-        ilerleme.removeAllViews()
-        repeat(KapiVakasi.ADIMLAR.size) { i ->
-            val renk = if (i < oyun.adim) NANE else 0xFF42496B.toInt()
-            ilerleme.addView(View(context).apply { background = context.kutu(renk, renk, 6) },
-                LayoutParams(0, dp(8), 1f).apply { setMargins(dp(2), 0, dp(2), 0) })
-        }
+        ilerleme.adimCubugu(KapiVakasi.ADIMLAR.size, 8) { if (it < oyun.adim) NANE else 0xFF42496B.toInt() }
         gorev.removeAllViews()
         val ece = a?.ece ?: true
         gorev.addView(context.satir().apply {
@@ -250,8 +235,7 @@ class KapiEkrani(
 
     private fun sonuGoster() {
         alt.addView(context.sutun().apply {
-            background = context.kutu(PANEL, KENAR)
-            setPadding(dp(14), dp(10), dp(14), dp(10))
+            panel(14, 10)
             addView(yazi("Aklında kalsın", 16, SARI, true))
             addView(yazi("Uzun ve benzersiz bir şifre, sınırlı deneme hakkı ve düzenli kayıt kontrolü birlikte korur. Bu araçlar gerçek. Yalnızca kendi sisteminde veya açık izin aldığın yerde kullan.", 14))
         }, -1, -2)
@@ -267,7 +251,7 @@ class KapiEkrani(
         for (s in metin.trimEnd().lines()) {
             val renk = when {
                 s.startsWith("giris# ") || s.startsWith("kali$ ") -> NANE
-                s.startsWith("!") || s.startsWith("[ERROR]") -> 0xFFFF7B86.toInt()
+                s.startsWith("!") || s.startsWith("[ERROR]") -> KIRMIZI
                 s.startsWith("→") || s.startsWith("[22]") -> SARI
                 else -> KREM
             }
@@ -344,13 +328,9 @@ class KapiEkrani(
 
     private fun sifreSec(sifre: String) {
         val neden = oyun.sifreSec(sifre)
-        if (neden.isNotEmpty()) return bilgi("Kolay tahmin edilir", neden)
+        if (neden.isNotEmpty()) return context.bilgiPenceresi("Kolay tahmin edilir", neden)
         kaydet(oyun)
         goster()
-    }
-
-    private fun bilgi(baslik: String, metin: String) {
-        AlertDialog.Builder(context).setTitle(baslik).setMessage(metin).setPositiveButton("Devam et", null).show()
     }
 
     private fun ipucu() {

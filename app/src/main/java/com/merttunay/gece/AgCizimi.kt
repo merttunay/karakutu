@@ -10,7 +10,7 @@ import android.view.View
 class Sinyal(context: Context, private val guc: Int = 3) : View(context) {
     private val kalem = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         strokeCap = Paint.Cap.ROUND
-        strokeWidth = context.piksel(3).toFloat()
+        strokeWidth = context.dp(3).toFloat()
     }
 
     override fun onDraw(c: Canvas) {

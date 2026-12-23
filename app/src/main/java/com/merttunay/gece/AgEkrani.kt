@@ -77,8 +77,7 @@ class AgEkrani(
             val durum = if (bagli) "Bağlı  •  $tur" else tur
             ara(7)
             ana.addView(satir().apply {
-                background = context.kutu(PANEL, if (bagli) NANE else KENAR)
-                setPadding(dp(14), dp(10), dp(14), dp(10))
+                panel(14, 10, if (bagli) NANE else KENAR)
                 addView(Sinyal(context, sinyal), dp(28), dp(28))
                 addView(sutun().apply {
                     setPadding(dp(16), 0, 0, 0)
@@ -109,8 +108,7 @@ class AgEkrani(
         mesaj("Bağlandığım ağ açıkmış. Bu sayfayı gösterdi. Henüz şifre girmedim.")
         baslik("Sayfa kime ait?", "Okul ada.test ve alt alanlarını kullanır. Okul dışına gittiğini gösteren kanıta dokun.")
         ana.addView(sutun().apply {
-            background = context.kutu(PANEL, KENAR)
-            setPadding(dp(14), dp(14), dp(14), dp(14))
+            panel(14, 14)
             addView(yazi("SAYFA ÖNİZLEMESİ   •   22:37", 13, SOLUK))
             addView(tus("https://ada-kayit.test/wifi") {
                 oyun.adresSec()
@@ -137,8 +135,7 @@ class AgEkrani(
         })
         baslik("Ece’nin telefonunu koru", "Şüpheli bağlantıyı sonlandır, tekrar bağlanmasını önle ve bulguyu bildir.")
         ana.addView(sutun().apply {
-            setPadding(dp(18), dp(16), dp(18), dp(16))
-            background = context.kutu(PANEL, KENAR)
+            panel(18, 16)
             addView(yazi("ADA-KAMPUS   /   Açık", 18, KREM, true))
             addView(yazi(if (oyun.bagli) "Bağlı" else "Bağlantı kesildi", 16, if (oyun.bagli) SARI else NANE))
             addView(yazi(if (oyun.kayitli) "Otomatik katılım açık" else "Profil unutuldu", 16, if (oyun.kayitli) SARI else NANE))
@@ -227,8 +224,7 @@ class AgEkrani(
         mesaj("Duyuruyu güvenli bağlantıda aynen aldım. Şimdi okulun sayfasını açarken bu uyarı çıktı. Devam edeyim mi?", true)
         baslik("Son karar", "Ece’nin ekranındaki uyarıyı incele.")
         ana.addView(sutun().apply {
-            background = context.kutu(PANEL, SARI)
-            setPadding(dp(16), dp(18), dp(16), dp(18))
+            panel(16, 18, SARI)
             addView(yazi("https://portal.ada.test", 15, SOLUK))
             addView(yazi("Bağlantı gizli değil", 22, SARI, true))
             addView(yazi("Tarayıcı bu sitenin kimliğini doğrulayamadı. Beklenen ad ile sunucunun sertifikası uyuşmuyor."))
@@ -257,8 +253,7 @@ class AgEkrani(
             NobetBolumu.SON_IZ -> "03:30   •   Ece\nDört bölümün kayıtları elimizde. Burs tuzağını kimin kurduğunu bulalım."
         }
         ana.addView(yazi(haber, 16).apply {
-            background = context.kutu(PANEL, KENAR)
-            setPadding(dp(16), dp(14), dp(16), dp(14))
+            panel(16, 14)
         })
         eylem("${hedef.baslik}  →", devam)
         ara()

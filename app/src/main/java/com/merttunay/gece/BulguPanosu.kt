@@ -15,14 +15,12 @@ class BulguPanosu(context: Context, private val oyun: Terminal, geri: () -> Unit
     private val kaynak = if (oyun.gece != null) listOf("giris.log", "oturum.csv", "islem.log")
         else listOf("burs.eml", "cihazlar.csv", "aktarim.log")
 
-    private fun dp(n: Int) = context.piksel(n)
     private fun yazi(metin: String, boy: Int, renk: Int) = context.yazi(metin, boy, renk).apply {
-        typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+        typeface = KALIN_YAZI
         includeFontPadding = false
     }
 
-    private fun kart(i: Int) = LinearLayout(context).apply {
-        orientation = VERTICAL
+    private fun kart(i: Int) = context.sutun().apply {
         gravity = Gravity.CENTER_VERTICAL
         val renk = if (i == 0) koyu else KREM
         val bulundu = oyun.bulundu[i]
@@ -59,8 +57,7 @@ class BulguPanosu(context: Context, private val oyun: Terminal, geri: () -> Unit
         orientation = VERTICAL
         setBackgroundColor(GECE)
         isClickable = true
-        addView(LinearLayout(context).apply {
-            gravity = Gravity.CENTER_VERTICAL
+        addView(context.satir().apply {
             setPadding(0, dp(4), dp(19), dp(4))
             addView(yazi("‹", 34, KREM).apply {
                 gravity = Gravity.CENTER
@@ -83,8 +80,7 @@ class BulguPanosu(context: Context, private val oyun: Terminal, geri: () -> Unit
                 }
             }, LayoutParams(-1, -2).apply { setMargins(dp(16), 0, dp(16), dp(6)) })
         }
-        val tahta = LinearLayout(context).apply {
-            orientation = VERTICAL
+        val tahta = context.sutun().apply {
             minimumHeight = dp((525 * resources.configuration.fontScale.coerceAtLeast(1f)).toInt())
             setBackgroundResource(R.drawable.pano)
             fun pay(agirlik: Float) = addView(View(context), LayoutParams(-1, 0, agirlik))

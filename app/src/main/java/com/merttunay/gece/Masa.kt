@@ -12,7 +12,6 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.SystemClock
-import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -43,7 +42,6 @@ class Masa(
     profilAc: () -> Unit,
     private val basla: (Mod) -> Unit
 ) : ScrollView(context) {
-    private val kalin = Typeface.create("sans-serif-black", Typeface.NORMAL)
     private val efekt = MasaEfektleri(cizimler.simgeler, cizimler.uyku, cizimler.kalp)
     private val boya = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val alan = RectF()
@@ -52,14 +50,13 @@ class Masa(
     private val bilgi = metin("", 15, NANE)
     private val ad = metin("", 35, KREM)
     private val ihbar = metin("", 16, 0xFFE1E2F2.toInt())
-    private val oyku = LinearLayout(context)
+    private val oyku = context.sutun()
     private val gir = context.altinDugme("") { gec() }
     private val masa = FrameLayout(context)
     private val kedi = View(context)
     private var gecis: ValueAnimator? = null
     private var oran = 0f
 
-    private fun dp(n: Int) = context.piksel(n)
 
     private fun metin(s: String, boy: Int, renk: Int) = context.yazi(s, boy, renk).apply { includeFontPadding = false }
 
@@ -209,12 +206,11 @@ class Masa(
         setBackgroundColor(GECE)
         val satir = Sahne()
         val kenar = dp(22)
-        satir.addView(LinearLayout(context).apply {
-            gravity = Gravity.CENTER_VERTICAL
+        satir.addView(context.satir().apply {
             setPadding(kenar, dp(6), dp(14), 0)
             addView(metin(">_ ", 26, NANE).apply { typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD) })
             addView(metin("KARAKUTU", 24, KREM).apply {
-                typeface = kalin
+                typeface = KALIN_YAZI
                 paint.textSkewX = -0.1f
                 letterSpacing = 0.07f
                 setShadowLayer(dp(4).toFloat(), 0f, 2f, 0xFF090A17.toInt())
@@ -236,14 +232,13 @@ class Masa(
         val masaBoyu = minOf(ekranEni * 9 / 10, (resources.configuration.screenHeightDp - 370).coerceAtLeast(218))
         satir.addView(masa, LinearLayout.LayoutParams(-1, dp(masaBoyu), 1f))
         oyku.apply {
-            orientation = LinearLayout.VERTICAL
             setPadding(kenar, 0, kenar, 0)
             bilgi.typeface = Typeface.MONOSPACE
             bilgi.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ay, 0, 0, 0)
             bilgi.compoundDrawableTintList = ColorStateList.valueOf(NANE)
             bilgi.compoundDrawablePadding = dp(8)
             addView(bilgi)
-            ad.typeface = kalin
+            ad.typeface = KALIN_YAZI
             ad.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             ad.setPadding(0, dp(7), 0, dp(8))
             addView(ad)

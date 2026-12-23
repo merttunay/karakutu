@@ -7,7 +7,6 @@ import android.widget.*
 
 class OlaySahnesi(context: Context) : FrameLayout(context) {
     private val sohbet = context.satir()
-    private fun dp(n: Int) = context.piksel(n)
 
     init {
         addView(ImageView(context).apply {

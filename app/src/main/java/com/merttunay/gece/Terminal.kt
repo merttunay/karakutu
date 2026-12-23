@@ -3,6 +3,10 @@ package com.merttunay.gece
 import org.json.JSONArray
 import org.json.JSONObject
 
+// Vakayı etkileyen komutlar. Puanlı modda önce onay istenir.
+private val KARARLAR = setOf("bulgu", "izole", "kapat", "rapor")
+fun kararMi(komut: String) = komut.trim().substringBefore(' ').lowercase() in KARARLAR
+
 data class KomutOnerisi(val aciklama: String, val etiket: String, val yeniMetin: String?)
 
 class Terminal(val vaka: Vaka) {
@@ -382,7 +386,7 @@ class Terminal(val vaka: Vaka) {
         if (satir.isEmpty()) return emptyList()
         if (satir.length > 240) return listOf("! Komut en fazla 240 karakter olabilir.")
         val komut = satir.substringBefore(' ').lowercase()
-        if (komut !in listOf("bulgu", "izole", "kapat", "rapor", "ipucu", "gorev", "help", "yardim", "lab", "yeni", "gece")) {
+        if (!kararMi(satir) && komut !in listOf("ipucu", "gorev", "help", "yardim") && Mod.entries.none { it.komut == komut }) {
             if (gecmis.size == 80) gecmis.removeAt(0)
             gecmis.add(satir)
         }

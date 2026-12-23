@@ -13,9 +13,8 @@ class Oturum(val oyun: Terminal, var ekran: String, var taslak: String = "") {
     fun isle(komut: String) {
         val satirlar = oyun.calistir(komut)
         val ilk = satirlar.firstOrNull().orEmpty()
-        val karar = komut.substringBefore(' ').lowercase() in listOf("bulgu", "izole", "kapat", "rapor")
         val duzelt = ilk.startsWith("!") || ilk.startsWith("Eşleşme yok") || ilk.startsWith("Kullanım")
-        taslak = if (!karar && duzelt) komut.take(240) else ""
+        taslak = if (!kararMi(komut) && duzelt) komut.take(240) else ""
         if (komut == "clear") {
             ekran = ""
             return
