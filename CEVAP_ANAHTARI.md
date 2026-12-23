@@ -1,6 +1,6 @@
 # Karakutu · Cevap anahtarı
 
-**v0.19.1** · **Vakalar** sekmesinden ilgili modu seç. Eğitimde **E-postayı aç**, puanlı yeni vakalarda **Masaya geç** düğmesini kullan. Puanlı kararları **Onayla** ile kesinleştir. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler. **Bulgular** düğmesinden hangi cevapları kaydettiğini kontrol edebilirsin.
+**v0.20.0** · **Vakalar** sekmesinden ilgili modu seç. Eğitimde **E-postayı aç**, puanlı yeni vakalarda **Masaya geç** düğmesini kullan. Puanlı kararları **Onayla** ile kesinleştir. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler. **Bulgular** düğmesinden hangi cevapları kaydettiğini kontrol edebilirsin.
 
 ## Sahte Burs · Eğitim
 
@@ -27,7 +27,7 @@ izole LAB-17
 | Sahte alan adı | `destek.ada.test` kurumun alt alanıdır. Formun adresi `ada-kayit.test` ise kurumun alanı dışında kalır. |
 | Kaynak cihaz | DNS kaydında sorgunun kaynağı `192.0.2.27`. Cihaz listesinde bu IP, `LAB-17` ile eşleşir. Bulgu olarak cihaz adını gir. |
 | Gizli belge | `LAB-17` iki dosya göndermiş. `kayit.pdf` gizli, `ek.pdf` genel. Diğer gizli dosya `form.pdf` ise `LAB-15` üzerinden gönderilmiş. |
-| Müdahale | `LAB-17` izole edilince yeni aktarımlar önlenir. Daha önce gönderilen dosya geri alınamaz. |
+| Müdahale | `LAB-17` izole edilince bağlantının koptuğunu gösteren kısa bir sahne açılır ve yeni aktarımlar önlenir. Daha önce gönderilen dosya geri alınamaz. |
 
 ## İkiz Sinyal · 22:37
 
@@ -78,11 +78,11 @@ Bu vakada hazır komut önerilmez. **cat**, **grep** ve **Dosyalar** düğmeleri
 | 3. Silinen dosya | `cat islem.log` içinde seçtiğin oturumun `DELETE` satırını bul. `READ` yalnızca okuma işlemidir. | Dosyanın tam adını `bulgu` ile kaydet. |
 | 4. Son karar | `cat durum.log` içinde yalnızca ikinci bulgudaki oturuma bak. | `ACTIVE` ise `kapat` ve oturum kodunu gir. `CLOSED` ise tek başına `rapor` yaz. |
 
-**Örnek A · Açık oturum** · Ece kendi cihazı olarak `LAB-15` bildirmiş. 02.13’te `LAB-12` üzerinden açılan `S-22` oturumu `rapor.pdf` dosyasını silmiş. Son durum `ACTIVE`.
+**Örnek A · Açık oturum** · Deniz kendi cihazı olarak `LAB-15` bildirmiş. 02.13’te `LAB-12` üzerinden açılan `S-22` oturumu `rapor.pdf` dosyasını silmiş. Son durum `ACTIVE`.
 
 ```text
 cat ihbar.txt
-grep ece giris.log
+grep deniz giris.log
 bulgu LAB-12
 grep LAB-12 oturum.csv
 bulgu S-22
@@ -112,7 +112,7 @@ Dört ana bölüm çözüldükten sonra **Vakalar → Son İz** yolunu izle.
 
 1. **Burs formu**, **Kafedeki Wi-Fi** ve **Değişen duyuru** kayıtlarını seç. Üçü de ada-kayit.test adresine çıkıyor. Kayıp proje kaydında yalnızca silme işlemi doğrulanmış. **İzleri birleştir** düğmesine dokun.
 2. Ağ ekibi cihazın etiketini K-41, ilk açılışını 22:31 olarak bildiriyor. Selin’in cihaz numarası, Can’ın saati farklı. **22:31 · Bora → Kaydı güvenliğe ilet** yolunu izle.
-3. Güvenlik Bora’yı yakalar. Sonradan gelen laboratuvar görüntüleri silme işlemini de doğrular. **Vakalara dön** ile kapat. Yakalanma sahnesini tekrar izleyebilirsin.
+3. Güvenlik Bora’yı yakalar. İfadesinde nedenini anlatır: Sahte formla şifre toplamış, rakip takımdan birinin hesabına girip turnuva projesini silmiş. Laboratuvar görüntüleri bunu doğrular. **Vakalara dön** ile kapat. Yakalanma sahnesini tekrar izleyebilirsin.
 
 **Hikâye 02 · Çifte Çekim** bu sürümde kilitlidir. Açmak için bir komut veya görev yoktur.
 

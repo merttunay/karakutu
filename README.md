@@ -1,4 +1,4 @@
-# Karakutu · v0.19.1
+# Karakutu · v0.20.0
 
 Karakutu, bir öğrenci yurdunda başlayan çevrimdışı siber güvenlik oyunu. Ece’nin ilettiği burs formunu incele, kampüs kafesindeki Wi-Fi bilmecesini çöz ve bir duyurunun yolda nasıl değiştiğini keşfet. Laboratuvardan gelen ihbarı araştırıp gecenin sonunda burs tuzağını kimin kurduğunu bul.
 
@@ -8,7 +8,7 @@ Karakutu, bir öğrenci yurdunda başlayan çevrimdışı siber güvenlik oyunu.
 
 ## İlk nöbetin
 
-Geçen dönem Ece tam karşında otururken onun hesabından şüpheli bir burs mesajı geldi. O geceden sonra kampüsteki öğrencilerin yardım isteyebileceği Karakutu’yu birlikte kurdunuz. Şimdi Ece turnuva finalinin yayınında, mesajlara bakma sırası sende.
+Geçen dönem Ece tam karşında otururken onun hesabından şüpheli bir burs mesajı geldi. O geceden sonra kampüsteki öğrencilerin yardım isteyebileceği Karakutu’yu birlikte kurdunuz. Şimdi Ece kampüsün yazılım turnuvasında finalde. Projeler sabah dokuzda teslim edilecek, bu gece mesajlara bakma sırası sende.
 
 İlk açılışta bu hikâyeyi üç sayfalık bir çizgi roman anlatır. Kareler sırayla kendiliğinden açılır, dokunmak hızlandırır. Sayfayı **Devam et** ile sen çevirirsin. Sonda **Nöbeti devral** ile başla. **Girişi atla** seni doğrudan odaya götürür. Kayıtlı oyuncular **Profil → Karakutu nasıl başladı?** ile üç sayfayı ilerlemelerini değiştirmeden tekrar görebilir.
 
@@ -19,13 +19,13 @@ Geçen dönem Ece tam karşında otururken onun hesabından şüpheli bir burs m
 1. **21:46 · Sahte Burs** — Ece’nin ilettiği e-postadaki adresi kontrol et. DNS kayıtlarına önce dokunarak bak, sonra komutu parçalarından kur. Geri tuşu bir önceki aşamaya döner, açtığın kartlar ve kurduğun komut korunur. Terminaldeki kayıtları karşılaştırıp dışarı gönderilen belgeyi ve cihazı bul.
 2. **22:37 · İkiz Sinyal** — Kafedeki iki bağlantının adı aynı. Kayıtlı okul profilini ve Ece’nin hangi ağa bağlandığını incele. Açılan sayfada kanıta dokun. Telefonda yaptığın müdahalenin bağlantıya ve otomatik katılıma etkisini izle.
 3. **23:15 · Aradaki Yabancı** — Haritada okul, aracı ve telefon noktalarına dokun. Duyurunun ilk hâlini ve telefona gelen kopyayı karşılaştır. Doğrulanmış HTTPS denemesinde aynı yolu yeniden incele. Son olarak Ece’ye bir tarayıcı uyarısında yardım et.
-4. **02:18 · Gece Oturumu** — Teknik ekip, kontrolünü tamamladığı cihazı 00:40’ta tekrar kullanıma açtı. Şimdi bir öğrencinin proje dosyası kayıp. Bu kez komutları sen kurarsın: hangi kayda bakacağına ve neyi arayacağına kendin karar ver. Oturumun izini sür ve durumuna göre müdahale et.
+4. **02:18 · Gece Oturumu** — Teknik ekip, kontrolünü tamamladığı cihazı 00:40’ta tekrar kullanıma açtı. Şimdi bir öğrencinin sabah teslim edeceği turnuva projesi kayıp. Bu kez komutları sen kurarsın: hangi kayda bakacağına ve neyi arayacağına kendin karar ver. Oturumun izini sür ve durumuna göre müdahale et.
 
 İki ağ vakasında **İpucu** ve yeniden deneme ücretsiz. Ekrandan çıkarsan incelediğin noktalar dâhil ilerlemen korunur. **Tekrar oyna** seçtiğin ağ vakasını başa alır, rozeti korur. Dört ana bölümü çözdüğünde **Vakalar → 03:30 · Son İz** açılır.
 
 ### Son İz
 
-İlk nöbetin kapanışında ortak adrese çıkan üç kaydı işaretle ve **İzleri birleştir** düğmesine bas. Ece’nin gönderdiği kamera kayıtlarını cihazın etiketi ve ilk açılış saatiyle karşılaştır. Seçimini **Kaydı güvenliğe ilet** ile doğrula. Yanlış eşleşmede ipucunu okuyup tekrar dene. Doğru kayıtta yakalanma sahnesi açılır ve dosya kapanır. Son sahneyi Vakalar menüsünden yeniden izleyebilirsin.
+İlk nöbetin kapanışında ortak adrese çıkan üç kaydı işaretle ve **İzleri birleştir** düğmesine bas. Ece’nin gönderdiği kamera kayıtlarını cihazın etiketi ve ilk açılış saatiyle karşılaştır. Seçimini **Kaydı güvenliğe ilet** ile doğrula. Yanlış eşleşmede ipucunu okuyup tekrar dene. Doğru kayıtta yakalanma sahnesi açılır, Bora burs tuzağını neden kurduğunu ve projeyi neden sildiğini anlatır, dosya kapanır. Son sahneyi Vakalar menüsünden yeniden izleyebilirsin.
 
 ### Ek görev · Kapıdaki Deneme
 
@@ -111,7 +111,7 @@ Android kaynakları `app/src/main/java/com/merttunay/gece` dizinindedir.
 9. MasaEfektleri.kt monitördeki satırları, imleci, yağmur damlalarını ve fincandan yükselen buharı Android Canvas üzerinde çizer.
 10. OlaySahnesi.kt konuşan kişinin portresini ve mesajını gösterir. BulguPanosu.kt üç kartın üzerine vaka bilgilerini yerleştirir. Gorsel.kt ortak renkleri, yazıları, kutuları, düğmeleri, adım çubuğunu ve portreleri oluşturur. Sayfa.kt menünün ve vaka ekranlarının ortak iskeletidir: üst çubuk, ipucu, mesaj ve ana düğme burada bir kez yazılır.
 11. AgVakasi.kt ağ vakalarındaki kararları ve kayıtları yönetir. Örneğin bağlantıyı kesince yalnızca bağlanma durumu değişir. Ağı unutunca kayıtlı profil de silinir.
-12. AgEkrani.kt oyuncunun seçimlerini işler. AgCizimi.kt sinyal simgesini ve hareketli paketleri Canvas ile çizer. Bunların tamamı kurgu. Uygulama gerçek ağları taramaz ve şifre almaz.
+12. AgEkrani.kt oyuncunun seçimlerini işler. AgCizimi.kt sinyal simgesini ve hareketli paketleri Canvas ile çizer. CihazAyirma.kt eğitimin ve puanlı Sahte Burs’un sonunda belge akışının nasıl kesildiğini gösterir. Bunların tamamı kurgu. Uygulama gerçek ağları taramaz ve şifre almaz.
 13. DnsAdimi.kt eğitimin DNS adımını üç sayfada anlatır: bilgisayarların sorduğu adreslere bakma, aracı tanıma, komutu kurma. Kurulan komut terminale aynen gönderilir ve elle yazılmış gibi çalışır.
 14. GirisHikayesi.kt nöbetin nasıl başladığını üç sayfalık çizgi romanla anlatır ve kareleri sırayla açar. CizgiRoman.kt tek bir kareyi ve konuşma balonunu çizer. Her kare, büyük bir çizimin hangi noktasını göstereceğini bilir; böylece aynı görsel farklı ekran boylarında doğru yerden kırpılır. NobetRaporu.kt bulguları ve yakalanma sahnesini gösterir. DosyaAkisi.kt işaretlenen kayıtları ve kamera seçimini kontrol eder, ilerlemeyi saklar.
 15. KapiVakasi.kt Kapıdaki Deneme’nin kayıtlarını üretir, Kabuk.kt’deki süzmelere `nmap`, `hydra`, `passwd` ve `fail2ban-client` komutlarını ekler. Savunma ayarı saklanır, bu yüzden aynı `hydra` komutu kuraldan önce ve sonra farklı sonuç verir. KapiEkrani.kt bu vakanın terminalini ve komut parçalarını gösterir.
@@ -122,7 +122,7 @@ Android kaynakları `app/src/main/java/com/merttunay/gece` dizinindedir.
 
 Kapıdaki Deneme’de `sort` olmadan say, aynı adresin parça parça sayıldığını göster. Sonra `sort` ekle. `hydra` komutunu savunmadan önce ve sonra çalıştırıp iki çıktıyı karşılaştır.
 
-Eğitimde **Bulgular 0/3** düğmesini açıp kapat. Önce `cat burs.eml`, ardından `bulgu ada-kayit.test` komutunu çalıştır. Burs Ofisi formu göndermediğini bildirir. `clear` yazıp **Bulgular 1/3** düğmesine dokun. İlk kartta adres görünür. Karta dokunup mesajı oku. İkinci kartta “Araştırılıyor” yazar. Diğer iki cevap gizli kalır.
+Eğitimde **Bulgular 0/3** düğmesini açıp kapat. Önce `cat burs.eml`, ardından `bulgu ada-kayit.test` komutunu çalıştır. Ece adresin Burs Ofisi’ne ait olmadığını öğrenip sana yazar. `clear` yazıp **Bulgular 1/3** düğmesine dokun. İlk kartta adres görünür. Karta dokunup mesajı oku. İkinci kartta “Araştırılıyor” yazar. Diğer iki cevap gizli kalır.
 
 “Her bulgunun bir mesajı var. İlk cevabı doğru kaydedince program listedeki ilk mesajı gösteriyor. Panoyu açtığımda bir döngüyle üç bulguyu kontrol ediyor ve sadece bulduklarımın mesajlarını gösteriyor.”
 
