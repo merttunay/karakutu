@@ -13,6 +13,13 @@ android {
         versionCode = 19
         versionName = "0.18.1"
     }
+
+    buildTypes {
+        release {
+            // Mağazaya yüklenmiyor. Aynı anahtar, kurulu deneme sürümünün üstüne güncellenebilmesini sağlıyor.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
 }
 
 dependencies {

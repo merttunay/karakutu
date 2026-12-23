@@ -4,7 +4,7 @@ Karakutu, bir öğrenci yurdunda başlayan çevrimdışı siber güvenlik oyunu.
 
 ## İndir ve oyna
 
-[**karakutu-v0.18.1.apk**](https://github.com/merttunay/karakutu/raw/main/apk/karakutu-v0.18.1.apk) dosyasını Android 8 veya üzeri bir telefona indirip aç. Telefon sorarsa tarayıcına bu kaynaktan yükleme izni ver. Bu bir deneme derlemesidir, Google Play’den gelmediği için Android uyarı gösterebilir. Uygulama hiçbir izin istemez ve internete bağlanmaz.
+[**karakutu-v0.18.1.apk**](https://github.com/merttunay/karakutu/raw/main/apk/karakutu-v0.18.1.apk) dosyasını Android 8 veya üzeri bir telefona indirip aç. Telefon sorarsa tarayıcına bu kaynaktan yükleme izni ver. Uygulama Google Play’den gelmediği için Android uyarı gösterebilir. Uygulama hiçbir izin istemez ve internete bağlanmaz.
 
 ## İlk nöbetin
 
