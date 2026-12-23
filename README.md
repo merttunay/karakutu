@@ -100,19 +100,19 @@ Android kaynakları `app/src/main/java/com/merttunay/gece` dizinindedir.
 
 1. MainActivity.kt masa, menü ve terminal arasındaki geçişleri yönetir. Hangi tam ekranın açık olduğunu tek bir `Ekran` değerinde tutar. Profili ve açık vakaları SharedPreferences üzerinden saklar. Komut önerileri yazı alanına gelir. Puanlı bulgu ve müdahale kararlarında önce onay ister. Kullanıcı komutu çalıştırınca sonucu ve yeni hedefi gösterir.
 2. Vaka.kt kurgusal dosya içeriklerini üretir. Açık vaka yüklenince kayıtlı rastgele sayı tohumu kullanılarak aynı veriler yeniden üretilir.
-3. Komutlar.kt komut satırını ayırır. Örneğin `tshark -r dns.pcap | grep ders` komutunda ilk işlem metin satırları döndürür. İkinci işlem bu satırları süzer.
+3. Kabuk.kt iki terminalin ortak kısmıdır. Komut satırını ayırır, `grep`, `awk`, `sort`, `uniq`, `head`, `tail` ve `wc` süzmelerini yapar. Komutlar.kt buna burs ve gece vakalarının komutlarını ekler. Örneğin `tshark -r dns.pcap | grep ders` komutunda ilk işlem metin satırları döndürür. İkinci işlem bu satırları süzer.
 4. Terminal.kt görülen kanıtları, bulguları, hata sayısını ve puanı tutar. Hangi adımın ve ipucunun gösterileceğini belirler. Bir bulgu kaydedilince dayandığı kaynakların incelenmiş olmasını da kontrol eder.
 5. GeceOturumu.kt ihbarı ve günlükleri üretir. Ekranda hangi kanıtların göründüğünü, sıradaki görevi ve oturumun son durumuna göre doğru müdahaleyi belirler.
 6. AnaMenu.kt profil bilgilerini, vaka listesini ve son sonuçları gösterir.
 7. Kariyer.kt her modun açık oturumunu ve sonuçları yönetir. Biten vakayı açık oturumlardan kaldırarak aynı sonucun iki kez sayılmasını önler.
 8. Masa.kt ihbarları ve vaka seçimini gösterir. Oyuncu masaya geçtiğinde monitörden terminale geçişi çizer.
 9. MasaEfektleri.kt monitördeki satırları, imleci, yağmur damlalarını ve fincandan yükselen buharı Android Canvas üzerinde çizer.
-10. OlaySahnesi.kt konuşan kişinin portresini ve mesajını gösterir. BulguPanosu.kt üç kartın üzerine vaka bilgilerini yerleştirir. Gorsel.kt ortak renkleri, yazıları, düğmeleri ve portreleri oluşturur. Sayfa.kt menünün ve vaka ekranlarının ortak iskeletidir: üst çubuk, ipucu, mesaj ve ana düğme burada bir kez yazılır.
+10. OlaySahnesi.kt konuşan kişinin portresini ve mesajını gösterir. BulguPanosu.kt üç kartın üzerine vaka bilgilerini yerleştirir. Gorsel.kt ortak renkleri, yazıları, kutuları, düğmeleri, adım çubuğunu ve portreleri oluşturur. Sayfa.kt menünün ve vaka ekranlarının ortak iskeletidir: üst çubuk, ipucu, mesaj ve ana düğme burada bir kez yazılır.
 11. AgVakasi.kt ağ vakalarındaki kararları ve kayıtları yönetir. Örneğin bağlantıyı kesince yalnızca bağlanma durumu değişir. Ağı unutunca kayıtlı profil de silinir.
 12. AgEkrani.kt oyuncunun seçimlerini işler. AgCizimi.kt sinyal simgesini ve hareketli paketleri Canvas ile çizer. Bunların tamamı kurgu. Uygulama gerçek ağları taramaz ve şifre almaz.
 13. DnsAdimi.kt eğitimin DNS adımını üç sayfada anlatır: bilgisayarların sorduğu adreslere bakma, aracı tanıma, komutu kurma. Kurulan komut terminale aynen gönderilir ve elle yazılmış gibi çalışır.
 14. GirisHikayesi.kt nöbetin nasıl başladığını üç sayfalık çizgi romanla anlatır ve kareleri sırayla açar. CizgiRoman.kt tek bir kareyi ve konuşma balonunu çizer. Her kare, büyük bir çizimin hangi noktasını göstereceğini bilir; böylece aynı görsel farklı ekran boylarında doğru yerden kırpılır. NobetRaporu.kt bulguları ve yakalanma sahnesini gösterir. DosyaAkisi.kt işaretlenen kayıtları ve kamera seçimini kontrol eder, ilerlemeyi saklar.
-15. KapiVakasi.kt Kapıdaki Deneme’nin kayıtlarını üretir ve komutlarını işler. Her komut önceki komutun satırlarını alıp yenilerini döndürür. Savunma ayarı saklanır, bu yüzden aynı `hydra` komutu kuraldan önce ve sonra farklı sonuç verir. KapiEkrani.kt bu vakanın terminalini ve komut parçalarını gösterir.
+15. KapiVakasi.kt Kapıdaki Deneme’nin kayıtlarını üretir, Kabuk.kt’deki süzmelere `nmap`, `hydra`, `passwd` ve `fail2ban-client` komutlarını ekler. Savunma ayarı saklanır, bu yüzden aynı `hydra` komutu kuraldan önce ve sonra farklı sonuç verir. KapiEkrani.kt bu vakanın terminalini ve komut parçalarını gösterir.
 
 **Sunum örneği**
 
