@@ -25,7 +25,7 @@ class OlaySahnesi(context: Context) : FrameLayout(context) {
         val guncel = oyun.bulundu.indexOfLast { it }
         val mesaj = when {
             oyun.kayip -> "Kampüs ekibi › Kayıtlar bizde. İstersen yeni bir ihbarla tekrar dene."
-            oyun.bitti && ogrenci != null -> "$ogrenci › Kendi oturumum açık kaldı. Şimdi projenin yedeğini arayacağım."
+            oyun.bitti && ogrenci != null -> "$ogrenci › İyi ki dün akşam bir yedek almışım. Hemen kontrol ediyorum."
             oyun.bitti -> "Burs Ofisi › Yeni gönderimler durdu. Etkilenen öğrencilere haber veriyoruz."
             sonMesaj != null -> sonMesaj
             guncel >= 0 -> oyun.vaka.mesajlar[guncel]

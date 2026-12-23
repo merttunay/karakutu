@@ -130,7 +130,7 @@ class AgEkrani(
     private fun koru() {
         mesaj(when {
             oyun.bagli -> "ada-kayit.test! Burs formundaki adresin aynısı. Sayfayı kapattım ama Wi-Fi simgesi hâlâ yanıyor."
-            oyun.kayitli -> "Bağlantı kesildi. Kafeye tekrar gelirsem telefonum bu ağa kendiliğinden katılır mı?"
+            oyun.kayitli -> "Bağlantı kesildi. İyi ki şifremi girmemişim. Kafeye tekrar gelirsem telefonum bu ağa kendiliğinden katılır mı?"
             else -> "Artık o ağ kayıtlı değil. Ekran görüntüsü bende. Kampüs ekibine haber verelim mi?"
         })
         baslik("Ece’nin telefonunu koru", "Şüpheli bağlantıyı sonlandır, tekrar bağlanmasını önle ve bulguyu bildir.")
