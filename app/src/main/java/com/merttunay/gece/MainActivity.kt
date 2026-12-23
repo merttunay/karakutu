@@ -29,7 +29,7 @@ import android.window.OnBackInvokedDispatcher
 
 // Alt çubuğun dışında açılan tam ekranlar. ANA: Oda, Vakalar veya Profil sekmesi.
 private enum class Ekran(val ag: AgBolumu? = null) {
-    ANA, TERMINAL, TURNUVA, DOSYA, IKIZ(AgBolumu.IKIZ), ARACI(AgBolumu.ARACI)
+    ANA, TERMINAL, DOSYA, IKIZ(AgBolumu.IKIZ), ARACI(AgBolumu.ARACI)
 }
 
 class MainActivity : Activity() {
@@ -47,7 +47,6 @@ class MainActivity : Activity() {
     private var acik = Ekran.ANA
     private val terminalAcik get() = acik == Ekran.TERMINAL
     private val dosya by lazy { DosyaAkisi.yukle(depo.getString("dosya_v1", null)) }
-    private val turnuva get() = Turnuva.yukle(depo.getString("turnuva_v1", null))
     private var geriKaldir: (() -> Unit)? = null
     private lateinit var sil: TextView
     private lateinit var calistir: TextView
@@ -136,7 +135,6 @@ class MainActivity : Activity() {
         when {
             onceki == Ekran.DOSYA && sonIzHazir() -> dosyaAc()
             onceki.ag != null -> agAc(onceki.ag)
-            onceki == Ekran.TURNUVA -> turnuvaAc()
             mod != null && kariyer.devam(mod) != null -> vakaAc(mod)
             sayfa != null && sayfa != Sekme.ODA -> menu(sayfa)
             state == null -> odayaDon()
@@ -144,7 +142,7 @@ class MainActivity : Activity() {
         }
         val hikayeSayfasi = state?.getInt("hikaye", -1) ?: -1
         if (hikayeSayfasi >= 0) hikayeAc(hikayeSayfasi)
-        else if (state == null && kayit == null && !depo.contains("turnuva_v1") &&
+        else if (state == null && kayit == null &&
             !depo.getBoolean("giris_izlendi", false)) hikayeAc()
     }
 
@@ -329,19 +327,8 @@ class MainActivity : Activity() {
         if (secim == Sekme.ODA) return odayaDon()
         masa = null
         geriAyari()
-        sayfa(AnaMenu(this, kariyer, ::vakaSec, secim, ::adiDuzenle, turnuva, ::turnuvaAc,
+        sayfa(AnaMenu(this, kariyer, ::vakaSec, secim, ::adiDuzenle,
             ::agYukle, ::agAc, tamamlananAglar(), dosya, ::dosyaAc) { hikayeAc() }, secim)
-    }
-
-    private fun turnuvaAc() {
-        val burs = when {
-            kariyer.devam(Mod.EGITIM) != null -> "Burs vakasına dön"
-            kariyer.egitimTamam -> "Burs eğitimini tekrar oyna"
-            else -> "E-postayı aç"
-        }
-        tamEkran(Ekran.TURNUVA, TurnuvaEkrani(this, turnuva, ::geriDon, burs, ::bursAc) { veri ->
-            depo.edit().putString("turnuva_v1", veri).apply()
-        })
     }
 
     private fun bursAc() {

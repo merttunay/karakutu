@@ -23,8 +23,6 @@ class AnaMenu(
     private val ac: (Mod) -> Unit,
     private val sekme: Sekme,
     private val duzenle: () -> Unit,
-    private val turnuva: Turnuva,
-    private val turnuvaAc: () -> Unit,
     private val agYukle: (AgBolumu) -> AgVakasi,
     private val agAc: (AgBolumu) -> Unit,
     private val tamamlananAglar: Set<AgBolumu>,
@@ -204,28 +202,7 @@ class AnaMenu(
         }
         bosluk(16)
         addView(context.kilitliHikaye(), -1, -2)
-        bolum("EK GÖREVLER")
-        val durum = when {
-            turnuva.asama == Asama.SON -> "Tamamlandı"
-            turnuva.asama == Asama.PANO && !turnuva.ziyaretci -> "Başla"
-            else -> "Devam et"
-        }
-        addView(satir().apply {
-            background = kutu(0xFF202440.toInt(), 0xFF646495.toInt())
-            setPadding(dp(14), dp(16), dp(14), dp(16))
-            addView(context.portre(R.drawable.ece, SARI), dp(52), dp(52))
-            addView(sutun().apply {
-                setPadding(dp(12), 0, dp(4), 0)
-                addView(etiket("İSTEĞE BAĞLI EĞİTİM", SARI))
-                bosluk(4)
-                addView(yazi("Gece Turnuvası", 19, beyaz, true))
-                addView(yazi("Bir izleyici görevlilerin yayın odasına nasıl girdi?", 14, beyaz))
-                bosluk(6)
-                addView(yazi("$durum  →", 15, NANE, true))
-            }, genis())
-            bagla("Gece Turnuvası. Puansız mini vaka. $durum", turnuvaAc)
-        })
-        bosluk(14)
+        bolum("EK GÖREV")
         addView(sutun().apply {
             background = kutu(panel, cizgi)
             addView(terminalVakasi(Mod.BURS))

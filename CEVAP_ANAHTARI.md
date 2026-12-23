@@ -114,12 +114,6 @@ Dört ana bölüm çözüldükten sonra **Vakalar → Son İz** yolunu izle.
 
 **Hikâye 02 · Çifte Çekim** bu sürümde kilitlidir. Açmak için bir komut veya görev yoktur.
 
-## Gece Turnuvası · Mini vaka
-
-1. **Vakalar → Gece Turnuvası → İzleyici** ile panoyu aç. Yayın odasının sarı ekip kartına dokun. Afişte maçın yeri ve saati, kartta kapının kodu var.
-2. **Final afişi** açık kalsın. **Ekip kartı** anahtarını kapat ve **Ayarları uygula** düğmesine dokun. İki paylaşımı da gizlemek izleyicileri duyurusuz bırakır.
-3. Önce **Geçişi dene** düğmesine dokun. Ekran görüntüsündeki **AY 07** hâlâ çalışır. **Ekip kodunu yenile** ile ekibe **MAVİ 24** gönder. Kapıyı herkese kilitlediysen kilidi aç. **Geçişi dene** ile kopyanın reddedildiğini ve Ece’nin geçebildiğini doğrula.
-
 ## Sunum öncesi kontrol
 
 - `gorev` ile kaydettiğin bulguları ve gelen mesajları kontrol edebilirsin. “Henüz bulunmadı” yazan satırlarda cevap ve mesaj gizli kalır.

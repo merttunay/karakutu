@@ -25,20 +25,6 @@ Geçen dönem Ece tam karşında otururken onun hesabından şüpheli bir burs m
 
 **Hikâye 02 · Çifte Çekim** gri kilitli bir tanıtım kartıdır. Üzerinde **Çok yakında** yazar. İlk hikâye tamamlandığında da oynanamaz.
 
-## Gece Turnuvası · Ek görev
-
-Kampüste bir oyun turnuvasının finali var. **Ekip**, Ece ve canlı yayını yöneten diğer görevlilerden oluşuyor. Yayın odasına girebilmeleri için kapıda bir kod okutuyorlar. **İzleyici**, maçı tribünden izlemeye gelen kişi. Maçın yerini ve saatini bilmesi yeterli. Peki bir izleyici yayın odasına nasıl girdi?
-
-**Vakalar → Ek görevler → Gece Turnuvası** yoluyla açılır. Ana hikâyeye devam etmek için turnuvayı çözmen gerekmez.
-
-1. **Pano** · Ekip ve İzleyici sekmeleri aynı dijital duyuru panosunu iki kişinin gözünden gösterir. İzleyicinin kapıda kullanmış olabileceği paylaşıma dokun.
-2. **Paylaşım** · Anahtarlarla izleyicilerin görebileceği bilgileri seç. Amacın finali duyururken yayın odasını korumak. **Ayarları uygula** ile devam et.
-3. **Kapı** · Önce **Geçişi dene** düğmesine bas. İzleyicinin kaydettiği ekran görüntüsü ile Ece’nin kartını karşılaştır. Ayarları değiştirip yeniden dene. İzleyicinin kopyası reddedildiğinde ve Ece içeri girebildiğinde vakayı çözersin.
-
-Vaka bitince Ece’nin ilettiği e-postayı açarak Sahte Burs eğitimine geçebilir veya yarım kalan eğitime dönebilirsin.
-
-Bu mini vakada komut yazman gerekmez. İpucu ücretsizdir, hatalı kararlarını düzeltebilirsin. Aşama ve anahtarların konumu telefonda ayrı kaydedilir. **Tekrar oyna** sadece bu vakayı sıfırlar. Profil puanın ve diğer vakaların değişmez. Pano, kişiler ve kart okuyucu tamamen kurgusaldır.
-
 ## Gece vardiyası
 
 Oyun, yağmurlu bir gecede kampüse bakan bir öğrenci odasında açılır. **Vakalar** sekmesinden bir terminal vakası seçip ihbarı oku. Sağ üstteki portre profilini açar. Analistin başının üzerindeki simge seçtiğin vakaya göre değişir. Monitöre veya **Masaya geç** düğmesine dokunduğunda seçtiğin vaka başlar. Kayıtlı bir vakada odada sıradaki görevi görür ve **Devam et** ile kaldığın adıma dönersin. İhbarlar arasında gezinmek veya kitapların üstünde uyuyan kediyi sevmek kayıtlarını değiştirmez.
@@ -53,7 +39,6 @@ Zarf, klasör, kilit, uyku ve kalp simgeleri [Twemoji](https://github.com/twitte
 | İkiz Sinyal | Dokunarak | Ağ profilini ve bağlantı sayfasını kontrol et. |
 | Aradaki Yabancı | Dokunarak | Mesajın yolunu ve sertifika uyarısını incele. |
 | Gece Oturumu | `gece` | Puanlı ve rehberli incelemede silinen dosyanın izini sür. |
-| Gece Turnuvası | Dokunarak | Ece’nin turnuva panosunu ve ekip kapısını koru. |
 | Sahte Burs · Puanlı | `yeni` | Yeni üretilen kayıtlarda ilk vakayı kendi komutlarını tamamlayarak çöz. |
 
 **Çözümler** · [Cevap anahtarında](CEVAP_ANAHTARI.md) ağ vakalarının adımları, eğitimin dokuz komutu ve puanlı vakaların örnek çözümleri yer alır.
@@ -72,7 +57,7 @@ Zarf, klasör, kilit, uyku ve kalp simgeleri [Twemoji](https://github.com/twitte
 Alt çubukta üç sekme var.
 
 - **Oda** seçili vakanın ihbarını gösterir. Açık bir vakada bulgu sayısını ve puanlı modlarda kalan puanı görürsün.
-- **Vakalar** bölümünde hikâyede eksik kalan ilk bölüm **Sıradaki** olarak işaretlenir. Daha önce çözdüğün bir bölümü tekrar açtığında ilerlemen korunur ve deneme **Tekrar denemesi** olarak ayrı gösterilir. Ağ vakaları ve Gece Turnuvası kendi ekranlarında açılır; terminal vakalarında açık kayıt varsa terminale, yoksa odadaki ihbara geçersin.
+- **Vakalar** bölümünde hikâyede eksik kalan ilk bölüm **Sıradaki** olarak işaretlenir. Daha önce çözdüğün bir bölümü tekrar açtığında ilerlemen korunur ve deneme **Tekrar denemesi** olarak ayrı gösterilir. Ağ vakaları kendi ekranlarında açılır; terminal vakalarında açık kayıt varsa terminale, yoksa odadaki ihbara geçersin.
 - **Profil** bölümünde adını düzenleyebilir, rozetlerine ve son sonuçlarına bakabilirsin. **Eğitim** rozeti eğitimi bitirince, **İlk vaka** puanlı bir vaka çözünce, **Tam puan** tek vakadan 1000 puan alınca, **Ağ izcisi** iki ağ vakasını çözünce açılır.
 
 ### Kaldığın yerden devam et
@@ -107,11 +92,10 @@ Android kaynakları `app/src/main/java/com/merttunay/gece` dizinindedir.
 8. Masa.kt ihbarları ve vaka seçimini gösterir. Oyuncu masaya geçtiğinde monitörden terminale geçişi çizer.
 9. MasaEfektleri.kt monitördeki satırları, imleci, yağmur damlalarını ve fincandan yükselen buharı Android Canvas üzerinde çizer.
 10. OlaySahnesi.kt konuşan kişinin portresini ve mesajını gösterir. BulguPanosu.kt üç kartın üzerine vaka bilgilerini yerleştirir. Gorsel.kt ortak renkleri, yazıları, düğmeleri ve portreleri oluşturur. Sayfa.kt menünün ve vaka ekranlarının ortak iskeletidir: üst çubuk, ipucu, mesaj ve ana düğme burada bir kez yazılır.
-11. Turnuva.kt paylaşım ve kapı kurallarını tutar. TurnuvaEkrani.kt aynı durumu pano, izleyici önizlemesi ve kart okuyucu olarak gösterir.
-12. AgVakasi.kt ağ vakalarındaki kararları ve kayıtları yönetir. Örneğin bağlantıyı kesince yalnızca bağlanma durumu değişir. Ağı unutunca kayıtlı profil de silinir.
-13. AgEkrani.kt oyuncunun seçimlerini işler. AgCizimi.kt sinyal simgesini ve hareketli paketleri Canvas ile çizer. Bunların tamamı kurgu. Uygulama gerçek ağları taramaz ve şifre almaz.
-14. DnsAdimi.kt eğitimin DNS adımını üç sayfada anlatır: bilgisayarların sorduğu adreslere bakma, aracı tanıma, komutu kurma. Kurulan komut terminale aynen gönderilir ve elle yazılmış gibi çalışır.
-15. GirisHikayesi.kt nöbetin nasıl başladığını üç sayfalık çizgi romanla anlatır ve kareleri sırayla açar. CizgiRoman.kt tek bir kareyi ve konuşma balonunu çizer. Her kare, büyük bir çizimin hangi noktasını göstereceğini bilir; böylece aynı görsel farklı ekran boylarında doğru yerden kırpılır. NobetRaporu.kt bulguları ve yakalanma sahnesini gösterir. DosyaAkisi.kt işaretlenen kayıtları ve kamera seçimini kontrol eder, ilerlemeyi saklar.
+11. AgVakasi.kt ağ vakalarındaki kararları ve kayıtları yönetir. Örneğin bağlantıyı kesince yalnızca bağlanma durumu değişir. Ağı unutunca kayıtlı profil de silinir.
+12. AgEkrani.kt oyuncunun seçimlerini işler. AgCizimi.kt sinyal simgesini ve hareketli paketleri Canvas ile çizer. Bunların tamamı kurgu. Uygulama gerçek ağları taramaz ve şifre almaz.
+13. DnsAdimi.kt eğitimin DNS adımını üç sayfada anlatır: bilgisayarların sorduğu adreslere bakma, aracı tanıma, komutu kurma. Kurulan komut terminale aynen gönderilir ve elle yazılmış gibi çalışır.
+14. GirisHikayesi.kt nöbetin nasıl başladığını üç sayfalık çizgi romanla anlatır ve kareleri sırayla açar. CizgiRoman.kt tek bir kareyi ve konuşma balonunu çizer. Her kare, büyük bir çizimin hangi noktasını göstereceğini bilir; böylece aynı görsel farklı ekran boylarında doğru yerden kırpılır. NobetRaporu.kt bulguları ve yakalanma sahnesini gösterir. DosyaAkisi.kt işaretlenen kayıtları ve kamera seçimini kontrol eder, ilerlemeyi saklar.
 
 **Sunum örneği**
 
