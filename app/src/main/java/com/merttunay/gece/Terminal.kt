@@ -130,7 +130,7 @@ class Terminal(val vaka: Vaka) {
         4 -> "Cihazın adını kaydet"
         5 -> "Gönderilen belgeleri bul"
         6 -> "Belgelerin gizlilik etiketini oku"
-        7 -> "Hangi gizli belge gönderildi?"
+        7 -> "${vaka.cihaz} hangi gizli belgeyi gönderdi?"
         8 -> "İlgili cihazı ağdan ayır"
         else -> if (kayip) "Vaka devredildi" else "Vaka kapandı"
     }

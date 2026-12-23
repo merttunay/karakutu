@@ -15,6 +15,11 @@ class GeceOturumu(kura: Random) {
     private val acik = kura.nextBoolean()
     private val durum = if (acik) "ACTIVE" else "CLOSED"
 
+    // Kalabalık kayıtlar için iki oturum daha. Ayrı kura, eski kayıtlardaki vakanın cevaplarını değiştirmez.
+    private val ekKura = Random(kodlar.joinToString().hashCode())
+    private val ekKodlar = (21..89).map { "S-$it" }.filter { it !in kodlar }.shuffled(ekKura).take(2)
+    private val ekLablar = (11..18).map { "LAB-$it" }.filter { it !in lablar }.shuffled(ekKura).take(2)
+
     val ogrenci = ad.replaceFirstChar { it.uppercase() }
     val cevaplar = listOf(cihaz, oturum, silinen)
     val basliklar = listOf("Şüpheli cihaz", "Oturum kodu", "Silinen dosya")
@@ -27,6 +32,8 @@ class GeceOturumu(kura: Random) {
         "ihbar.txt" to listOf("Hesap: $ad", "Yalnızca $normal cihazını kullandım.", "02:10'da projeyi kaydettim. Sonra dosyam kayboldu."),
         "giris.log" to listOf(
             "01:48 $ad OK $normal",
+            "01:52 kerem OK ${ekLablar[0]}",
+            "02:04 zeynep OK ${ekLablar[1]}",
             "02:05 elif OK $cihaz",
             "02:11 $ad FAIL $ret",
             "02:13 $ad OK $cihaz",
@@ -35,16 +42,27 @@ class GeceOturumu(kura: Random) {
         "oturum.csv" to listOf(
             "saat,hesap,cihaz,kod",
             "01:48,$ad,$normal,${kodlar[2]}",
+            "01:52,kerem,${ekLablar[0]},${ekKodlar[0]}",
+            "02:04,zeynep,${ekLablar[1]},${ekKodlar[1]}",
             "02:05,elif,$cihaz,${kodlar[1]}",
             "02:13,$ad,$cihaz,$oturum"
         ),
         "islem.log" to listOf(
+            "01:50 ${kodlar[2]} READ ${belgeler[1]}",
+            "01:56 ${ekKodlar[0]} READ odev.docx",
+            "02:03 ${ekKodlar[0]} DELETE odev.docx",
             "02:06 ${kodlar[1]} DELETE ${belgeler[2]}",
+            "02:08 ${ekKodlar[1]} READ poster.png",
+            "02:09 ${kodlar[1]} READ notlar.txt",
             "02:12 ${kodlar[2]} READ $silinen",
+            "02:13 ${ekKodlar[1]} DELETE poster.png",
             "02:14 $oturum READ ${belgeler[1]}",
-            "02:15 $oturum DELETE $silinen"
+            "02:15 $oturum DELETE $silinen",
+            "02:15 ${ekKodlar[0]} READ veri.csv",
+            "02:16 ${ekKodlar[1]} DELETE eski.zip"
         ),
-        "durum.log" to listOf("${kodlar[1]} CLOSED", "${kodlar[2]} ACTIVE", "$oturum $durum").shuffled(kura)
+        "durum.log" to listOf("${kodlar[1]} CLOSED", "${kodlar[2]} ACTIVE", "$oturum $durum").shuffled(kura) +
+            listOf("${ekKodlar[0]} ACTIVE", "${ekKodlar[1]} CLOSED")
     )
 
     private val kanitlar = listOf(
@@ -92,7 +110,7 @@ class GeceOturumu(kura: Random) {
     val dersler = listOf(
         "Öğrencinin ihbarını oku", "Şüpheli girişi ara", "Hangi giriş şüpheli?",
         "Bu girişin oturum kodunu ara", "02:13’te hangi oturum açıldı?", "Bu oturumda ne yapılmış?",
-        "Hangi dosya silindi?", "Oturum hâlâ açık mı?", "Nasıl müdahale edersin?"
+        "Şüpheli oturumda hangi dosya silindi?", "Oturum hâlâ açık mı?", "Nasıl müdahale edersin?"
     )
     val anlatim = listOf(
         "Bir öğrenci gece bir dosyasının kaybolduğunu bildirdi. Önce ne anlattığını öğren.",
@@ -100,8 +118,8 @@ class GeceOturumu(kura: Random) {
         "$normal öğrencinin kendi cihazı. OK başarılı, FAIL başarısız giriş demek. Şüpheli girişin cihazını seç.",
         "$cihaz cihazını aynı gece başka biri de kullanmış. Şüpheli girişe hangi kod verilmiş?",
         "Hesap ve saati kontrol et. Her oturumun S- ile başlayan ayrı bir kodu var.",
-        "Şüpheli oturumun kodu $oturum. O sırada dosyalara ne olduğunu bul.",
-        "READ dosyanın okunduğunu, DELETE silindiğini gösterir. Silinen dosyayı seç.",
+        "Şüpheli oturumun kodu $oturum. Bu oturumda dosyalara ne olmuş? Kayıt uzun, hepsini okumak zorunda değilsin.",
+        "READ dosyanın okunduğunu, DELETE silindiğini gösterir. Yalnızca $oturum satırlarına bak.",
         "Müdahale etmeden önce $oturum oturumunun güncel durumunu öğren.",
         "ACTIVE açık, CLOSED kapalı demek. Yalnızca açık oturumu kapat. Zaten kapalıysa raporla."
     )
@@ -118,7 +136,7 @@ class GeceOturumu(kura: Random) {
         listOf("02:13 satırının en sonundaki kodu seç. Diğer oturum başka bir kullanıcıya ait."),
         listOf("Dosyalarla yapılan işlemler islem.log dosyasında tutulur.",
             "Aynı cihazda farklı hesaplar var. Oturum kodunu ararsan yalnızca o girişin işlemleri kalır."),
-        listOf("Sadece 02:15 satırındaki işlemi incele. Son sütun dosya adı."),
+        listOf("Şüpheli oturumun DELETE satırını bul. Son sütun dosya adı."),
         listOf("Oturumların son durumu durum.log dosyasında. Açıldığı saat, şu anda açık olup olmadığını söylemez.",
             "Aynı oturum kodunu bu kez durum kaydında ara."),
         listOf("Bulduğun kodun yanındaki durumu kontrol et. ACTIVE için oturumu kapat, CLOSED için olayı raporla.")
@@ -142,6 +160,8 @@ class GeceOturumu(kura: Random) {
         kodlar[1].lowercase() -> "Bu oturum başka bir kullanıcıya ait. Hesap adını kontrol et."
         kodlar[2].lowercase() -> "Bu, öğrencinin kendi bilgisayarındaki oturum."
         belgeler[1] -> "Bu oturumda dosya yalnızca okundu. DELETE satırına bak."
+        "odev.docx", "poster.png", "eski.zip" -> "Bu dosyayı başka bir oturum sildi. Şüpheli oturumun koduna bak."
+        in ekKodlar.map { it.lowercase() }, in ekLablar.map { it.lowercase() } -> "Bu, olayla ilgisi olmayan başka bir kullanıcı."
         belgeler[2] -> "02:06’daki silme başka bir oturuma ait. Oturum kodlarını karşılaştır."
         else -> "Kayıtlarla eşleşmedi. İpucu ile kontrol et."
     }

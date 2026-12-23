@@ -158,7 +158,7 @@ class KariyerTest {
         val vaka = Vaka(Mod.GECE)
         val oyun = Terminal(vaka)
         for (komut in cozum(vaka).take(6)) oyun.calistir(komut)
-        val dosya = vaka.metinler.getValue("islem.log").first().substringAfter("DELETE ")
+        val dosya = vaka.metinler.getValue("islem.log").first { it.startsWith("02:06") }.substringAfter("DELETE ")
         val sonuc = oyun.calistir("bulgu $dosya")
         check("başka bir oturuma ait" in sonuc.first())
         check(oyun.sayi == 2 && oyun.hata == 1 && oyun.puan == 850)
@@ -361,6 +361,26 @@ class KariyerTest {
                 check(oyun.hata == 0)
             }
             check(oyun.bitti && bedel == 5 * 35)
+        }
+    }
+
+    @Test fun uzunKayittaAramaTekSilmeyiBirakir() {
+        repeat(200) { tohum ->
+            val vaka = Vaka(Mod.GECE, tohum)
+            val (cihaz, kod, dosya) = vaka.cevaplar
+            val kayit = vaka.metinler.getValue("islem.log")
+            check(kayit.size == 12 && kayit == kayit.sortedBy { it.take(5) })
+            check(kayit.count { "DELETE" in it } == 5)
+            val oyun = Terminal(vaka)
+            check(oyun.calistir("grep $kod islem.log").filter { "DELETE" in it } == listOf("02:15 $kod DELETE $dosya"))
+            check(oyun.calistir("grep $cihaz oturum.csv").size == 2)
+            check(vaka.metinler.getValue("durum.log").size == 5)
+            val hesap = vaka.metinler.getValue("ihbar.txt").first().substringAfter(": ")
+            check(oyun.calistir("grep $hesap giris.log").size == 4)
+            // Diğer oturumların sildiği her dosya için yanıtın nedeni açıklanır.
+            kayit.filter { "DELETE" in it && kod !in it }.forEach {
+                check("başka bir oturum" in vaka.gece!!.hata(it.substringAfter("DELETE ")))
+            }
         }
     }
 
