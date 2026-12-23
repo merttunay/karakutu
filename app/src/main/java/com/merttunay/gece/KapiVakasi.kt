@@ -48,63 +48,24 @@ class KapiVakasi {
         "liste.txt" to LISTE
     )
 
-    // --- Süzme komutları ---
+    private val kabuk = object : Kabuk() {
+        override fun metin(ad: String) = dosyalar[ad.removePrefix("./").removePrefix("/var/log/")]
+            ?: hata("Dosya yok: $ad. ls ile dosyalara bak, boşluklu metni tırnak içine al.")
+
+        override fun calis(ad: String, args: List<String>) = when (ad) {
+            "ls" -> dosyalar.keys.toList()
+            "whoami" -> listOf("analist")
+            "history" -> gecmis.mapIndexed { i, s -> "${i + 1}  $s" }
+            "nmap" -> nmap(args)
+            "hydra" -> hydra(args)
+            "fail2ban-client" -> fail2ban(args)
+            "passwd" -> passwd(args)
+            "help" -> YARDIM
+            else -> hata("$ad: komut bulunamadı. help yaz.")
+        }
+    }
 
     private fun hata(metin: String): Nothing = throw IllegalArgumentException(metin)
-
-    private fun oku(adlar: List<String>, giris: List<String>?): List<String> {
-        if (adlar.isEmpty()) return giris ?: hata("Dosya adı ekle veya önceki komutun çıktısını | ile aktar.")
-        return adlar.flatMap { dosyalar[it.removePrefix("./").removePrefix("/var/log/")] ?: hata("Dosya yok: $it. ls ile dosyalara bak.") }
-    }
-
-    private fun grep(args: List<String>, giris: List<String>?): List<String> {
-        val bayrak = args.takeWhile { it.startsWith("-") }.joinToString("") { it.drop(1) }
-        if (bayrak.any { it !in "ivcnF" }) hata("grep: -i -v -c -n -F desteklenir.")
-        val kalan = args.dropWhile { it.startsWith("-") }
-        val aranan = kalan.firstOrNull() ?: hata("grep’ten sonra aradığın metni ve dosyayı ekle.")
-        if (kalan.size > 2) hata("Boşluk içeren metni tırnak içine al: grep \"Failed password\" auth.log")
-        val sonuc = oku(kalan.drop(1), giris).withIndex()
-            .filter { it.value.contains(aranan, 'i' in bayrak) != ('v' in bayrak) }
-            .map { if ('n' in bayrak) "${it.index + 1}:${it.value}" else it.value }
-        return if ('c' in bayrak) listOf("${sonuc.size}") else sonuc
-    }
-
-    private fun awk(args: List<String>, giris: List<String>?): List<String> {
-        val sutun = args.firstOrNull()?.let { Regex("""\{\s*print \$(\d{1,2}|NF)\s*\}""").matchEntire(it.trim()) }
-            ?: hata("Bu vakada awk '{print \$11}' biçimi desteklenir. Tırnakları unutma.")
-        return oku(args.drop(1), giris).map { satir ->
-            val alanlar = satir.trim().split(Regex("\\s+"))
-            val no = sutun.groupValues[1]
-            if (no == "0") satir else if (no == "NF") alanlar.last() else alanlar.getOrNull(no.toInt() - 1).orEmpty()
-        }
-    }
-
-    private fun sort(args: List<String>, giris: List<String>?): List<String> {
-        val bayrak = args.filter { it.startsWith("-") }.joinToString("") { it.drop(1) }
-        if (bayrak.any { it !in "nr" }) hata("sort: -n ve -r desteklenir.")
-        val satirlar = oku(args.filterNot { it.startsWith("-") }, giris)
-        val sirali = if ('n' in bayrak) satirlar.sortedWith(compareBy({ sayi(it) }, { it })) else satirlar.sorted()
-        return if ('r' in bayrak) sirali.reversed() else sirali
-    }
-
-    private fun sayi(s: String) = s.trim().takeWhile { it.isDigit() }.toLongOrNull() ?: 0L
-
-    private fun uniq(args: List<String>, giris: List<String>?): List<String> {
-        val say = args.firstOrNull() == "-c"
-        val gruplar = mutableListOf<Pair<String, Int>>()
-        for (s in oku(if (say) args.drop(1) else args, giris)) {
-            val son = gruplar.lastOrNull()
-            if (son?.first == s) gruplar[gruplar.lastIndex] = s to son.second + 1 else gruplar.add(s to 1)
-        }
-        return gruplar.map { (s, n) -> if (say) "${n.toString().padStart(7)} $s" else s }
-    }
-
-    private fun kes(ad: String, args: List<String>, giris: List<String>?): List<String> {
-        val sayili = args.firstOrNull() == "-n"
-        val adet = if (sayili) args.getOrNull(1)?.toIntOrNull()?.takeIf { it >= 0 } ?: hata("$ad -n SAYI DOSYA") else 10
-        val satirlar = oku(if (sayili) args.drop(2) else args, giris)
-        return if (ad == "head") satirlar.take(adet) else satirlar.takeLast(adet)
-    }
 
     // --- Ağ ve savunma araçları ---
 
@@ -241,30 +202,6 @@ class KapiVakasi {
 
     // --- Çalıştırma ---
 
-    private fun calis(ad: String, args: List<String>, giris: List<String>?): List<String> = when (ad) {
-        "grep" -> grep(args, giris)
-        "awk" -> awk(args, giris)
-        "sort" -> sort(args, giris)
-        "uniq" -> uniq(args, giris)
-        "head", "tail" -> kes(ad, args, giris)
-        "cat" -> oku(args, giris)
-        "wc" -> if (args.firstOrNull() == "-l") listOf("${oku(args.drop(1), giris).size}") else hata("wc -l DOSYA")
-        else -> {
-            if (giris != null) hata("$ad borudan sonra kullanılamaz. grep, awk, sort, uniq, head, tail veya wc dene.")
-            when (ad) {
-                "ls" -> dosyalar.keys.toList()
-                "whoami" -> listOf("analist")
-                "history" -> gecmis.mapIndexed { i, s -> "${i + 1}  $s" }
-                "nmap" -> nmap(args)
-                "hydra" -> hydra(args)
-                "fail2ban-client" -> fail2ban(args)
-                "passwd" -> passwd(args)
-                "help" -> YARDIM
-                else -> hata("$ad: komut bulunamadı. help yaz.")
-            }
-        }
-    }
-
     private fun incele(satir: String, sonuc: List<String>): List<String> {
         if (adim == 0) {
             if (sonuc.size > 40 && sonuc.all { "Failed password" in it }) adim++
@@ -301,13 +238,7 @@ class KapiVakasi {
         gecmis.add(satir.take(240))
         val sonuc = try {
             if (satir.length > 240) hata("Komut en fazla 240 karakter olabilir.")
-            var onceki: List<String>? = null
-            for (bolum in satir.split('|')) {
-                val kelimeler = Regex("""'[^']*'|"[^"]*"|[^\s'"]+""").findAll(bolum).map { it.value.trim('\'', '"') }.toList()
-                val ad = kelimeler.firstOrNull() ?: hata("| işaretinin iki yanında da komut olmalı.")
-                onceki = calis(if (ad == "sudo") kelimeler.getOrNull(1).orEmpty() else ad, kelimeler.drop(if (ad == "sudo") 2 else 1), onceki)
-            }
-            incele(satir, onceki.orEmpty()).ifEmpty { listOf("→ Eşleşme yok. Aradığın metni kontrol et.") }
+            incele(satir, kabuk.isle(satir)).ifEmpty { listOf("→ Eşleşme yok. Aradığın metni kontrol et.") }
         } catch (e: IllegalArgumentException) {
             listOf("! ${e.message}")
         }
