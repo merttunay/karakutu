@@ -278,7 +278,7 @@ class AnaMenu(
         if (profil.gecmis.isEmpty()) {
             addView(yazi("Puanlı bir vakayı bitirdiğinde sonucunu burada göreceksin.", 14, soluk))
         } else {
-            addView(yazi("Rekor ${profil.rekor} puan   ·   Başarı %${profil.basari ?: 0}   ·   Devredilen ${profil.devredilen}", 14, mavi))
+            addView(yazi("Rekor ${profil.rekor} puan   ·   Çözme oranı %${profil.basari ?: 0}   ·   Devredilen ${profil.devredilen}", 14, mavi))
             bosluk(8)
             profil.gecmis.forEach { s ->
                 ayir()
@@ -297,7 +297,7 @@ class AnaMenu(
         isVerticalScrollBarEnabled = false
         ana.apply {
             setPadding(dp(18), dp(24), dp(18), dp(25))
-            addView(etiket("KARAKUTU    /    v0.19.0", NANE))
+            addView(etiket("KARAKUTU    /    v0.19.1", NANE))
             bosluk(6)
             addView(yazi(sekme.ad, 30, beyaz, true))
             bosluk(20)

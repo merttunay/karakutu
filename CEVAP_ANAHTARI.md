@@ -1,6 +1,6 @@
 # Karakutu · Cevap anahtarı
 
-**v0.19.0** · **Vakalar** sekmesinden ilgili modu seç. Eğitimde **E-postayı aç**, puanlı yeni vakalarda **Masaya geç** düğmesini kullan. Puanlı kararları **Onayla** ile kesinleştir. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler. **Bulgular** düğmesinden hangi cevapları kaydettiğini kontrol edebilirsin.
+**v0.19.1** · **Vakalar** sekmesinden ilgili modu seç. Eğitimde **E-postayı aç**, puanlı yeni vakalarda **Masaya geç** düğmesini kullan. Puanlı kararları **Onayla** ile kesinleştir. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler. **Bulgular** düğmesinden hangi cevapları kaydettiğini kontrol edebilirsin.
 
 ## Sahte Burs · Eğitim
 

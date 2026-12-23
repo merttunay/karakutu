@@ -1,4 +1,4 @@
-# Karakutu · v0.19.0
+# Karakutu · v0.19.1
 
 Karakutu, bir öğrenci yurdunda başlayan çevrimdışı siber güvenlik oyunu. Ece’nin ilettiği burs formunu incele, kampüs kafesindeki Wi-Fi bilmecesini çöz ve bir duyurunun yolda nasıl değiştiğini keşfet. Laboratuvardan gelen ihbarı araştırıp gecenin sonunda burs tuzağını kimin kurduğunu bul.
 
@@ -83,7 +83,7 @@ Alt çubukta üç sekme var.
 - Her komutun ardından ilerleme cihazda otomatik kaydedilir. Aynı vakaya dönünce kayıtlar, bulgular, ipuçları, hatalar, yarım bıraktığın komut ve son terminal çıktıları korunur.
 - **‹** ile masaya dön. Vaka değiştirmek için terminalde `lab`, `gece` veya `yeni` de yazabilirsin.
 - **Vakayı baştan başlat** onay ister ve yalnızca seçtiğin modun o anki denemesini sıfırlar.
-- Profilde son beş puanlı sonuç, çözülen ve devredilen vaka sayıları, toplam puan ve rekor görünür. Başarı oranı, çözülen vakaların sonuçlanan puanlı vakalara oranıdır. Eğitim ve yarım kalan denemeler hesaba girmez.
+- Profilde son beş puanlı sonuç, çözülen ve devredilen vaka sayıları, toplam puan ve rekor görünür. Çözme oranı, çözülen vakaların sonuçlanan puanlı vakalara oranıdır. Eğitim ve yarım kalan denemeler hesaba girmez.
 - Kayıtlar uygulamanın yerel verilerinde tutulur. Uygulamanın verilerini temizlersen veya uygulamayı kaldırırsan kayıtlar silinir.
 
 ## Android Studio
