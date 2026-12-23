@@ -137,6 +137,15 @@ class Kariyer {
         })).toString()
 
     companion object {
+        // 0.19.1 ve öncesinde Gece Oturumu'nun öğrencisi Ece olabiliyordu. Yarım kalan vakada yerini Deniz alır.
+        private fun eceyiDegistir(kayit: JSONObject): JSONObject {
+            if (kayit.getString("mod") != Mod.GECE.komut) return kayit
+            fun cevir(s: String) = s.replace(Regex("\\bece\\b"), "deniz").replace(Regex("\\bEce\\b"), "Deniz")
+            val gecmis = kayit.getJSONArray("gecmis")
+            return kayit.put("ekran", cevir(kayit.getString("ekran"))).put("taslak", cevir(kayit.optString("taslak")))
+                .put("gecmis", JSONArray((0 until gecmis.length()).map { cevir(gecmis.getString(it)) }))
+        }
+
         fun yukle(metin: String): Kariyer {
             val veri = JSONObject(metin)
             return Kariyer().apply {
@@ -148,7 +157,7 @@ class Kariyer {
                 rekor = veri.getInt("rekor")
                 val oturumlar = veri.getJSONArray("oturumlar")
                 repeat(oturumlar.length()) {
-                    val kayit = oturumlar.getJSONObject(it)
+                    val kayit = eceyiDegistir(oturumlar.getJSONObject(it))
                     val oyun = Terminal.yukle(kayit)
                     acik[oyun.vaka.mod] = Oturum(oyun, kayit.getString("ekran"), kayit.optString("taslak").take(240),
                         DnsDurumu.yukle(kayit.optJSONObject("dns")))

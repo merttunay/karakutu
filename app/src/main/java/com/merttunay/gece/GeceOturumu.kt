@@ -3,7 +3,8 @@ package com.merttunay.gece
 import kotlin.random.Random
 
 class GeceOturumu(kura: Random) {
-    private val ad = listOf("deniz", "ece", "arda", "mert").random(kura)
+    // Liste dört kişilik kalır, böylece eski kayıtlardaki öğrenciler değişmez. İkinci sırada önceden Ece vardı.
+    private val ad = listOf("deniz", "deniz", "arda", "mert").random(kura)
     private val lablar = (11..18).shuffled(kura).take(3).map { "LAB-$it" }
     private val normal = lablar[0]
     private val cihaz = lablar[1]
@@ -26,10 +27,10 @@ class GeceOturumu(kura: Random) {
     val mesajlar = listOf(
         "$ogrenci › $cihaz mı? Ben $normal başındaydım.",
         "Laboratuvar › Aynı cihazda iki farklı hesap var. 02:13’te açılan oturumun kodu $oturum.",
-        "$ogrenci › Evet, kaybolan dosya $silinen. Hesabım hâlâ orada açık mı?"
+        "$ogrenci › Evet, kaybolan dosya $silinen. Üç haftadır üzerinde çalışıyorduk. Hesabım hâlâ orada açık mı?"
     )
     val dosyalar = mapOf(
-        "ihbar.txt" to listOf("Hesap: $ad", "Yalnızca $normal cihazını kullandım.", "02:10'da projeyi kaydettim. Sonra dosyam kayboldu."),
+        "ihbar.txt" to listOf("Hesap: $ad", "Yalnızca $normal cihazını kullandım.", "02:10'da projeyi kaydettim. Sonra dosyam kayboldu.", "Turnuva projemizdi. Teslim sabah 09:00'da."),
         "giris.log" to listOf(
             "01:48 $ad OK $normal",
             "01:52 kerem OK ${ekLablar[0]}",
@@ -175,6 +176,6 @@ class GeceOturumu(kura: Random) {
         "Öğrencinin kendi oturumu korundu.",
         "Kayıtlar oturumu gösteriyor. Klavyeyi kimin kullandığı belirsiz.",
         "Kurtarma için yedekleri kontrol et.",
-        "Burs olayıyla bağlantı gösteren bir kayıt yok."
+        "Şifrenin nasıl ele geçtiği henüz bilinmiyor."
     )
 }

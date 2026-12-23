@@ -179,8 +179,8 @@ class GirisHikayesi(context: Context, baslangic: Int, private val tekrar: Boolea
         sira(350, kare("Bu gece, yurt odan. Saat 21:30.", Kadraj(R.drawable.masa, 0.5f, 0.478f, 0.89f)) {
             kutucuk("Bu gece. Yurt odan. 21:30")
         })
-        sira(100, kare("Ece: Bu akşam turnuva finalindeyim. Karakutu’ya sen bakar mısın?", zemin = MOR) {
-            bildirim(R.drawable.ece, "Ece", "Bu akşam turnuva finalindeyim. Karakutu’ya sen bakar mısın?")
+        sira(100, kare("Ece: $FINAL", zemin = MOR) {
+            bildirim(R.drawable.ece, "Ece", FINAL)
         })
         fun adim(ad: String, x: Float, y: Float) = kare(ad, Kadraj(R.drawable.pano, x, y, 0.273f)) {
             kutucuk(ad, Gravity.BOTTOM, -1)
@@ -240,6 +240,7 @@ class GirisHikayesi(context: Context, baslangic: Int, private val tekrar: Boolea
 
     private companion object {
         const val SON = 2
+        const val FINAL = "Kampüsün yazılım turnuvasında finaldeyiz. Projeler sabah dokuzda teslim edilecek. Bu gece Karakutu’ya sen bakar mısın?"
         const val ARALIK = 1300L
         const val MOR = 0xFF2A2150.toInt()
     }

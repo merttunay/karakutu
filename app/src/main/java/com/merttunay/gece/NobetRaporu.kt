@@ -80,8 +80,9 @@ class NobetRaporu(
         }, -1, -2)
         ara(15)
         not("Güvenlik ekibi gönderdiğin görüntüden Bora’yı tanıdı. Saat 03:45’te cihazı almaya döndüğünde onu kafede yakaladı.", KREM)
-        kart("04:10   •   Yeni kanıt", "Bora burs tuzağını kurduğunu itiraf etti. Laboratuvar görüntüleri de 02:15’te dosyayı silen kişinin Bora olduğunu doğruladı.")
-        not("Ece  •  “Sahte sayfa kapandı. Projeyi de yedekten kurtardık. Bu kez yetiştik!”", NANE)
+        kart("Bora’nın ifadesi", "“Turnuvada rakip takımı geçemeyecektik. Burs formunu şifre toplamak için kurdum. Kafedeki ağ ile değişen duyuru da insanları o forma çekiyordu. Rakip takımdan biri şifresini yazınca hesabına girdim ve sabah teslim edecekleri projeyi sildim.”")
+        kart("Güvenlik notu", "Formdan toplanan şifreler Bora’nın bilgisayarında bulundu. Laboratuvar görüntüleri de 02:15’te dosyayı silenin o olduğunu doğruladı.")
+        not("Ece  •  “Sahte sayfa kapandı, formu dolduranlar şifrelerini değiştiriyor. Projeyi yedekten kurtardık, sabahki teslime hazır. Bu kez yetiştik!”", NANE)
         eylem("Vakalara dön  →", geri)
     }
 

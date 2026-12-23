@@ -377,6 +377,8 @@ class KariyerTest {
             check(vaka.metinler.getValue("durum.log").size == 5)
             val hesap = vaka.metinler.getValue("ihbar.txt").first().substringAfter(": ")
             check(oyun.calistir("grep $hesap giris.log").size == 4)
+            // Ece formu açmadığını söylüyor, bu yüzden hesabı çalınan öğrenci o olamaz.
+            check(hesap != "ece" && vaka.gece!!.ogrenci != "Ece")
             // Diğer oturumların sildiği her dosya için yanıtın nedeni açıklanır.
             kayit.filter { "DELETE" in it && kod !in it }.forEach {
                 check("başka bir oturum" in vaka.gece!!.hata(it.substringAfter("DELETE ")))
@@ -446,6 +448,26 @@ class KariyerTest {
         check("Dosya eksik" in oyun.calistir("grep ada-kayit.test").single())
         check("grep" !in oyun.calistir("sort").single())
         check(oyun.hata == 0)
+    }
+
+    // Eski sürümde öğrenci listesi deniz, ece, arda, mert sırasındaydı.
+    @Test fun eskiGeceKaydindaAdlarCelismez() {
+        for ((sira, beklenen) in listOf("deniz", "deniz", "arda", "mert").withIndex()) {
+            val eskiAd = listOf("deniz", "ece", "arda", "mert")[sira]
+            val tohum = (0..999).first { kotlin.random.Random(it).nextInt(4) == sira }
+            val profil = Kariyer()
+            profil.baslat(Mod.GECE)
+            val veri = org.json.JSONObject(profil.kayit())
+            veri.getJSONArray("oturumlar").getJSONObject(0).put("tohum", tohum)
+                .put("ekran", "$ cat ihbar.txt\nHesap: $eskiAd\n01:48,$eskiAd,LAB-12\nGece Oturumu\n")
+                .put("taslak", "grep $eskiAd giris.log")
+                .put("gecmis", org.json.JSONArray(listOf("grep $eskiAd giris.log")))
+            val oturum = Kariyer.yukle(veri.toString()).devam(Mod.GECE)!!
+            check(oturum.oyun.gece!!.ogrenci.lowercase() == beklenen)
+            check(oturum.ekran == "$ cat ihbar.txt\nHesap: $beklenen\n01:48,$beklenen,LAB-12\nGece Oturumu\n")
+            check(oturum.taslak == "grep $beklenen giris.log" && oturum.oyun.gecmis == listOf(oturum.taslak))
+            check(oturum.oyun.calistir(oturum.taslak).size == 4)
+        }
     }
 
     @Test fun gecmisVeEkranSinirli() {

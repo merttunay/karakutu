@@ -91,7 +91,7 @@ class Masa(
             "${oyun.sayi}/3 bulgu$puan\nSırada  ·  ${oyun.ders}"
         } else when (mod) {
             Mod.EGITIM -> "“Geçen dönemki mesajı hatırlıyor musun? Turnuva grubuna yine bir burs formu geldi. Okul mu göndermiş?”"
-            Mod.GECE -> "“Saat 02:10’da projemi kaydettim. Sekiz dakika sonra klasörü açtığımda dosyam yoktu.”"
+            Mod.GECE -> "“Saat 02:10’da turnuva projemizi kaydettim. Sekiz dakika sonra klasörü açtığımda dosya yoktu.”"
             Mod.BURS -> "Aynı burs mesajı yine kampüste dolaşıyor. Bu kez laboratuvardan gizli bir belge gönderilmiş."
         }
         gir.text = when {
