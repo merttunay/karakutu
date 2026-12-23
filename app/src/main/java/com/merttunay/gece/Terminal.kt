@@ -3,6 +3,8 @@ package com.merttunay.gece
 import org.json.JSONArray
 import org.json.JSONObject
 
+data class KomutOnerisi(val aciklama: String, val etiket: String, val yeniMetin: String?)
+
 class Terminal(val vaka: Vaka) {
     val gecmis = mutableListOf<String>()
     val bulundu = BooleanArray(3)
@@ -55,6 +57,8 @@ class Terminal(val vaka: Vaka) {
 
     fun acilis() = if (gece != null) listOf(
         "VAKA #${vaka.no}   /   GECE OTURUMU",
+        "00:40  Teknik ekip kontrolü bitirdi.",
+        "Laboratuvar cihazları tekrar kullanımda.",
         "02:18  Kampüs laboratuvarı",
         "Bir proje dosyası kayıp. Silme işlemini",
         "yapan oturumu bul ve durumunu kontrol et.",
@@ -96,6 +100,7 @@ class Terminal(val vaka: Vaka) {
     )
 
     val egitim get() = vaka.mod == Mod.EGITIM
+    val dnsAdimi get() = egitim && adim == 2
     val adim: Int get() {
         if (bitti) return 9
         return gece?.adim(bulundu, kanit) ?: bursAdimi()
@@ -127,18 +132,19 @@ class Terminal(val vaka: Vaka) {
     }
 
     val anlatim: String get() = gece?.anlatim?.getOrNull(adim) ?: when (adim) {
-        0 -> "cat bir dosyanın içini gösterir. Aşağıdaki komuta dokun, sonra Çalıştır’a bas."
-        1 -> "Kurumun adresi ada.test. Yalnızca bu adres ve .ada.test ile biten adresler kuruma ait. Şüpheli olanı seç."
-        2 -> "DNS kaydı, hangi cihazın hangi adresi sorduğunu gösterir. tshark kayıtları okur, grep eşleşen satırı seçer."
+        0 -> "Postayı aç veya cat burs.eml yazıp Çalıştır’a bas. cat dosyanın içini gösterir."
+        1 -> "Okul ada.test ve .ada.test ile biten adresleri kullanıyor. Şüpheli adresi seç."
+        2 -> if (egitim) "Okuldaki bilgisayarların hangi adresleri sorduğuna bak. Sahte adresi arayanı bul." else "DNS kayıtları hangi cihazın hangi adresi aradığını gösterir. tshark kayıtları okur, grep ilgili satırı seçer."
         3 -> "192 ile başlayan sayı, sorguyu yapan cihazın IP adresi. grep ile cihaz listesinde bu sayıyı ara."
         4 -> "Virgülden önce IP adresi, sonra cihaz adı yazıyor. Cihazın adını seçerek bulgu olarak kaydet."
-        5 -> "Bir siteyi sorgulamak dosya göndermek demek değil. Aktarım günlüğünde bu cihazın satırlarına bak."
-        6 -> "POST satırlarındaki iki dosya adını aklında tut. exiftool ile PDF’lerin Subject etiketini karşılaştır."
-        7 -> "İki PDF gizli. Hem bu cihazın gönderdiği hem de GIZLI etiketi taşıyan belgeyi seç."
-        8 -> "izole komutu seçtiğin cihazın bağlantısını oyunda keser. Cihaz adını kontrol edip çalıştır."
+        5 -> "Aktarım kaydında ${vaka.cihaz} cihazını ara. Bu günlükte PDF gönderimleri POST olarak işaretli."
+        6 -> "exiftool ile tüm PDF’lerin etiketlerini oku. Subject satırı bu oyunda belgenin gizlilik düzeyini gösterir."
+        7 -> "${vaka.cihaz} gönderdi → ${vaka.gonderilen.sorted().joinToString(" ve ")}\nBu iki dosyanın Subject satırına bak. GIZLI olanı seç."
+        8 -> "Ağdan ayırmak yeni gönderimleri durdurur. Önce bulgu panosundan cihazı doğrula."
         else -> when {
             kayip -> "Üç hata yaptın. Yeni bir vaka açıp tekrar deneyebilirsin."
-            egitim -> "Eğitimi bitirdin. Şimdi aynı türde bir vakayı yardımsız çözebilirsin."
+            egitim -> "SOC analisti denen güvenlik izleme uzmanları da böyle çalışır: mesajı inceler, izi kayıtlarda sürer, cihazı ayırır.\n\nEce kafeden yazdı. Aynı burs adresi şimdi Wi-Fi ekranında karşısına çıkmış."
+            gece != null -> "Adli bilişim uzmanları da olayı böyle kayıtlardan kurar. Profiline $puan puan eklendi."
             else -> "Profiline $puan puan eklendi. Sonuçlarını Profil sekmesinde görebilirsin."
         }
     }
@@ -146,6 +152,55 @@ class Terminal(val vaka: Vaka) {
     val oneriler: List<String> get() {
         if (bitti) return emptyList()
         return gece?.oneriler(adim) ?: bursOnerileri()
+    }
+
+    fun komutTaslagi(komut: String): String {
+        if (rehberli) return komut
+        return when (komut.substringBefore(' ')) {
+            "tshark" -> "tshark -r dns.pcap | grep "
+            "exiftool" -> "exiftool -Subject "
+            else -> komut.substringBefore(' ') + " "
+        }
+    }
+
+    fun komutOnerisi(girdi: String): KomutOnerisi? {
+        val hedef = oneriler.singleOrNull() ?: return null
+        if (hedef.substringBefore(' ') !in listOf("cat", "grep", "tshark", "exiftool")) return null
+        if (gece == null && adim == 0) return null
+        val metin = girdi.trim().split(Regex("\\s+")).joinToString(" ")
+        if (metin == hedef) return KomutOnerisi("Komut hazır. Çalıştır’a dokun.", "✓  $hedef", null)
+        val bas = komutTaslagi(hedef).trim()
+        if (metin.isEmpty()) {
+            val bilgi = if (rehberli) "Öneriye dokun veya komutu kendin yaz." else "Komutu adım adım oluştur veya kendin yaz."
+            return KomutOnerisi(bilgi, "＋  $bas", komutTaslagi(hedef))
+        }
+        if (!rehberli && bas.startsWith("$metin ")) {
+            return KomutOnerisi("Komutun ilk kısmını tamamla.", "＋  ${bas.removePrefix(metin).trim()}", komutTaslagi(hedef))
+        }
+        if (!rehberli && hedef.startsWith("$metin ")) {
+            val parca = hedef.removePrefix(metin).trim().substringBefore(' ')
+            val bilgi = when (parca) {
+                vaka.alan -> "Bulduğun alan adını ekle."
+                vaka.ip -> "DNS kaydındaki IP adresini ekle."
+                vaka.cihaz -> "Kaydettiğin cihaz adını ekle."
+                "*.pdf" -> "Tüm PDF’leri karşılaştırmak için ekle."
+                else -> "Şimdi arama yapılacak dosyayı ekle."
+            }
+            val yeni = "$metin $parca"
+            return KomutOnerisi(bilgi, "＋  $parca", if (yeni == hedef) yeni else "$yeni ")
+        }
+        return KomutOnerisi("Satırı düzenle veya öneriye dön.", "Öneriyi kullan  ·  $bas", komutTaslagi(hedef))
+    }
+
+    fun kanitSatiri(i: Int): String {
+        if (!bulundu[i]) return ""
+        return gece?.kanitSatiri(i) ?: when (i) {
+            0 -> vaka.posta.first { it.startsWith("Form:") }
+            1 -> vaka.paketler.first { it.endsWith(" " + vaka.alan) } + "\n" +
+                vaka.cihazlar.first { it.endsWith("," + vaka.cihaz) }
+            else -> vaka.aktarim.first { "/${vaka.belge} " in it } +
+                "\n${vaka.belge}  •  ${vaka.meta(vaka.belge)["Subject"]}"
+        }
     }
 
     private fun bursOnerileri() = when (adim) {
@@ -157,8 +212,7 @@ class Terminal(val vaka: Vaka) {
         5 -> listOf("grep ${vaka.cihaz} aktarim.log")
         6 -> listOf("exiftool -Subject *.pdf")
         7 -> vaka.belgeler.sorted().filter { vaka.meta(it)["Subject"] == "GIZLI" }.map { "bulgu $it" }
-        8 -> listOf("izole ${vaka.cihaz}")
-        else -> listOf("lab", "yeni")
+        else -> listOf("izole ${vaka.cihaz}")
     }
 
     private val acilan = mutableSetOf<Int>()
@@ -184,9 +238,12 @@ class Terminal(val vaka: Vaka) {
             2 -> "Dikey çizgi | ilk komutun çıktısını ikinci komuta aktarır. IP, DNS yazısının solunda."
             3 -> "cihazlar.csv bir eşleştirme tablosu. Her satırda bir IP ve bir cihaz adı var."
             4 -> "LAB ile başlayan kısmı tire ve numarasıyla birlikte kullan."
-            5 -> "POST veri gönderimini, sondaki 200 ise bu kayıtta gönderimin kabul edildiğini gösterir."
+            5 -> "Bu günlükte POST satırının sonundaki PDF adına bak. 200, isteğin başarılı olduğunu gösterir."
             6 -> "Subject dosyanın konu alanı. Bu vakada GIZLI veya GENEL yazıyor. *.pdf tüm PDF’leri seçer."
-            7 -> "Önceki POST satırlarına dön. Başka bir cihazdan gönderilen gizli dosyayı ele."
+            7 -> "GIZLI etiketli iki dosyadan birini başka bir cihaz gönderdi.\n" +
+                "1. grep ${vaka.cihaz} aktarim.log ile gönderilen iki PDF’yi bul.\n" +
+                "2. exiftool -Subject *.pdf ile etiketleri oku.\n" +
+                "3. Bu iki dosyadan Subject satırında GIZLI yazanı seç. GENEL olanı ele."
             else -> "Ağdan ayırmak yeni aktarımı önler. Gönderilmiş belgeyi geri getirmez."
         }
         val komut = if (oneriler.size == 1) oneriler.first() else "bulgu " + when (adim) {
@@ -236,13 +293,15 @@ class Terminal(val vaka: Vaka) {
             val neden = when {
                 deger == "destek.ada.test" -> "Bu adres .ada.test ile bitiyor. Kurumun kendi alt alanı."
                 deger == vaka.ip -> "Bu bir IP adresi. Virgülün sağındaki cihaz adını kullan."
-                deger in vaka.belgeler && adim == 7 -> "Gizlilik tek başına yetmez. Dosya bu cihazın POST satırlarında da yer almalı."
+                deger in vaka.gonderilen && adim == 7 -> "${vaka.cihaz} bu dosyayı gönderdi ama etiketi GENEL. GIZLI etiketini ara."
+                deger in vaka.belgeler && adim == 7 -> "Bu dosyayı başka bir cihaz gönderdi. ${vaka.cihaz} cihazının gönderdiği iki PDF’yi karşılaştır."
                 deger.contains("://") -> "Sadece alan adını yaz. https:// ve devamındaki /onay kısmını çıkar."
                 else -> "Bu değer kanıtlarla eşleşmiyor. İpucu ile kontrol et."
             }
             return hata(neden)
         }
         if (bulundu[id]) return listOf("Bu bulgu zaten kayıtlı.")
+        if (id != siradakiBulgu) return listOf("! Önce sıradaki bulguyu kaydet.", gorev)
         val gerekli = listOf(listOf("posta"), listOf("dns","cihaz"), listOf("log","pdf"))
         if (!kanit.containsAll(gerekli[id])) {
             return listOf("! Önce ilgili kaynakları incele.", listOf("burs.eml", "dns.pcap + cihazlar.csv", "aktarim.log + PDF üst verisi")[id])
@@ -277,7 +336,7 @@ class Terminal(val vaka: Vaka) {
         bitti = true
         return listOf("+ ${vaka.cihaz} simülasyonda izole edildi.", if (egitim) "+ EĞİTİM TAMAMLANDI" else "+ VAKA KAPANDI   /   $puan puan",
             "Alan  ${vaka.alan}", "Cihaz ${vaka.ip} • ${vaka.cihaz}", "Belge ${vaka.belge}",
-            "Önceki aktarım geri alınamadı.")
+            "+ Yeni gönderimler durdu.", "! Önceden gönderilen belge hâlâ dışarıda.")
     }
 
     fun tamamla(s: String): String {
@@ -322,9 +381,11 @@ class Terminal(val vaka: Vaka) {
         val satir = girdi.trim()
         if (satir.isEmpty()) return emptyList()
         if (satir.length > 240) return listOf("! Komut en fazla 240 karakter olabilir.")
-        if (gecmis.size == 80) gecmis.removeAt(0)
-        gecmis.add(satir)
         val komut = satir.substringBefore(' ').lowercase()
+        if (komut !in listOf("bulgu", "izole", "kapat", "rapor", "ipucu", "gorev", "help", "yardim", "lab", "yeni", "gece")) {
+            if (gecmis.size == 80) gecmis.removeAt(0)
+            gecmis.add(satir)
+        }
         val deger = satir.substringAfter(' ', "").trim()
         if (satir == "clear") return emptyList()
         if (satir == "help" || satir == "yardim") return yardim()

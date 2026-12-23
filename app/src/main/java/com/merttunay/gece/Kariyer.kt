@@ -6,20 +6,43 @@ import kotlin.math.roundToInt
 
 data class Sonuc(val mod: Mod, val no: Int, val puan: Int, val basarili: Boolean)
 
-class Oturum(val oyun: Terminal, var ekran: String) {
+class Oturum(val oyun: Terminal, var ekran: String, var taslak: String = "") {
     val sonMesaj: String?
         get() = oyun.vaka.mesajlar.firstOrNull { ekran.endsWith("→ $it\n") }
 
     fun isle(komut: String) {
         val satirlar = oyun.calistir(komut)
+        val ilk = satirlar.firstOrNull().orEmpty()
+        val karar = komut.substringBefore(' ').lowercase() in listOf("bulgu", "izole", "kapat", "rapor")
+        val duzelt = ilk.startsWith("!") || ilk.startsWith("Eşleşme yok") || ilk.startsWith("Kullanım")
+        taslak = if (!karar && duzelt) komut.take(240) else ""
         if (komut == "clear") {
             ekran = ""
             return
         }
-        val istem = "\n┌──(analist@kali)─[~/vaka-${oyun.vaka.no}]\n└─$ $komut\n"
+        val deger = komut.substringAfter(" ", "")
+        val islem = when (komut.substringBefore(" ")) {
+            "bulgu" -> "Bulgu seç: $deger"
+            "izole" -> "Cihazı izole et: $deger"
+            "kapat" -> "Oturumu kapat: $deger"
+            "rapor" -> "Rapor"
+            "ipucu" -> "İpucu"
+            "gorev" -> "Görev"
+            "help", "yardim" -> "Yardım"
+            else -> null
+        }
+        val istem = if (islem != null) "\n[Oyun] $islem\n" else "\n\$ $komut\n"
         ekran += istem + satirlar.joinToString("\n", postfix = "\n")
         if (ekran.length > 20000) ekran = ekran.takeLast(15000).substringAfter('\n')
     }
+}
+
+enum class NobetBolumu(val baslik: String) {
+    BURS(Mod.EGITIM.baslik),
+    IKIZ(AgBolumu.IKIZ.baslik),
+    ARACI(AgBolumu.ARACI.baslik),
+    GECE(Mod.GECE.baslik),
+    SON_IZ("Son İz")
 }
 
 class Kariyer {
@@ -30,6 +53,8 @@ class Kariyer {
     var ad = "Analist"
         private set
     var egitimTamam = false
+        private set
+    var geceTamam = false
         private set
     var cozulen = 0
         private set
@@ -46,6 +71,14 @@ class Kariyer {
         val temiz = yeni.trim()
         require(temiz.length in 1..18 && temiz.none { it.isISOControl() })
         ad = temiz
+    }
+
+    fun siradaki(tamamlananAglar: Set<AgBolumu>) = when {
+        !egitimTamam -> NobetBolumu.BURS
+        AgBolumu.IKIZ !in tamamlananAglar -> NobetBolumu.IKIZ
+        AgBolumu.ARACI !in tamamlananAglar -> NobetBolumu.ARACI
+        !geceTamam -> NobetBolumu.GECE
+        else -> NobetBolumu.SON_IZ
     }
 
     fun devam(mod: Mod) = acik[mod]
@@ -74,6 +107,7 @@ class Kariyer {
         if (oyun.kayip) {
             devredilen++
         } else {
+            if (mod == Mod.GECE) geceTamam = true
             cozulen++
             toplamPuan += oyun.puan
             rekor = maxOf(rekor, oyun.puan)
@@ -85,11 +119,12 @@ class Kariyer {
     fun kayit(): String = JSONObject()
         .put("ad", ad)
         .put("egitim", egitimTamam)
+        .put("geceTamam", geceTamam)
         .put("cozulen", cozulen)
         .put("devredilen", devredilen)
         .put("toplam", toplamPuan)
         .put("rekor", rekor)
-        .put("oturumlar", JSONArray(acik.values.map { it.oyun.kayit().put("ekran", it.ekran) }))
+        .put("oturumlar", JSONArray(acik.values.map { it.oyun.kayit().put("ekran", it.ekran).put("taslak", it.taslak) }))
         .put("sonuclar", JSONArray(sonuclar.map {
             JSONObject().put("mod", it.mod.komut).put("no", it.no)
                 .put("puan", it.puan).put("basarili", it.basarili)
@@ -109,7 +144,7 @@ class Kariyer {
                 repeat(oturumlar.length()) {
                     val kayit = oturumlar.getJSONObject(it)
                     val oyun = Terminal.yukle(kayit)
-                    acik[oyun.vaka.mod] = Oturum(oyun, kayit.getString("ekran"))
+                    acik[oyun.vaka.mod] = Oturum(oyun, kayit.getString("ekran"), kayit.optString("taslak").take(240))
                 }
                 val liste = veri.getJSONArray("sonuclar")
                 repeat(liste.length()) {
@@ -117,6 +152,7 @@ class Kariyer {
                     val mod = Mod.entries.first { m -> m.komut == s.getString("mod") }
                     sonuclar.add(Sonuc(mod, s.getInt("no"), s.getInt("puan"), s.getBoolean("basarili")))
                 }
+                geceTamam = veri.optBoolean("geceTamam", sonuclar.any { it.mod == Mod.GECE && it.basarili })
             }
         }
     }

@@ -17,6 +17,98 @@ class KariyerTest {
         )
     }
 
+    @Test fun onerilerSorguyuHazirlarKarariOyuncuyaBirakir() {
+        for (mod in Mod.entries) repeat(10) { tohum ->
+            val oyun = Terminal(Vaka(mod, tohum))
+            for ((adim, komut) in cozum(oyun.vaka).withIndex()) {
+                val once = oyun.kayit().toString()
+                val karar = komut.substringBefore(' ') in listOf("bulgu", "izole", "kapat", "rapor")
+                if (karar || komut == "cat burs.eml") {
+                    check(oyun.komutOnerisi("") == null)
+                    oyun.calistir(komut)
+                } else {
+                    var metin = ""
+                    repeat(3) {
+                        val oneri = checkNotNull(oyun.komutOnerisi(metin))
+                        metin = oneri.yeniMetin ?: metin
+                    }
+                    check(oyun.komutOnerisi(metin)?.yeniMetin == null)
+                    check(metin == oyun.oneriler.single())
+                    check(oyun.kayit().toString() == once)
+                    oyun.calistir(metin)
+                }
+                check(oyun.adim == adim + 1)
+            }
+            check(oyun.bitti && oyun.puan == 1000 && oyun.komutOnerisi("") == null)
+        }
+    }
+
+    @Test fun gorselDnsAdimiYalnizcaEgitimdeAcilir() {
+        for (mod in listOf(Mod.EGITIM, Mod.BURS)) {
+            val oyun = Terminal(Vaka(mod))
+            val komutlar = cozum(oyun.vaka)
+            check(!oyun.dnsAdimi)
+            komutlar.take(2).forEach { oyun.calistir(it) }
+            check(oyun.dnsAdimi == (mod == Mod.EGITIM))
+            oyun.calistir(komutlar[2])
+            check(!oyun.dnsAdimi && oyun.adim == 3)
+        }
+    }
+
+    @Test fun eksikKomutDuzeltilebilirVeOneriSiraylaIlerler() {
+        val profil = Kariyer()
+        val k = profil.baslat(Mod.BURS)
+        val v = k.oyun.vaka
+        cozum(v).take(3).forEach { profil.calistir(k, it) }
+        for (komut in listOf("grep", "grep ${v.ip}", "grep yok cihazlar.csv", "grepp ${v.ip}")) {
+            profil.calistir(k, komut)
+            check(k.taslak == komut && k.oyun.hata == 0 && k.oyun.adim == 3)
+        }
+        val ip = k.oyun.komutOnerisi("  grep ")!!.yeniMetin!!
+        check(ip.trim() == "grep ${v.ip}")
+        val komut = k.oyun.komutOnerisi(ip)!!.yeniMetin!!
+        check(komut == "grep ${v.ip} cihazlar.csv")
+        profil.calistir(k, komut)
+        check(k.taslak.isEmpty() && k.oyun.adim == 4)
+        profil.calistir(k, "bulgu ${v.ip}")
+        check(k.taslak.isEmpty() && k.oyun.hata == 1)
+    }
+
+    @Test fun taslaklarAyriSaklanirVeEskiKayitAcilir() {
+        val profil = Kariyer()
+        val burs = profil.baslat(Mod.BURS)
+        burs.taslak = "grep "
+        profil.baslat(Mod.GECE).taslak = "cat ih"
+        val yeni = Kariyer.yukle(profil.kayit())
+        check(yeni.baslat(Mod.BURS).taslak == "grep ")
+        check(yeni.baslat(Mod.GECE).taslak == "cat ih")
+        check(yeni.baslat(Mod.GECE, true).taslak.isEmpty())
+        val eski = org.json.JSONObject(profil.kayit())
+        eski.getJSONArray("oturumlar").getJSONObject(0).remove("taslak")
+        val devam = Kariyer.yukle(eski.toString()).baslat(Mod.BURS)
+        check(devam.taslak.isEmpty() && devam.ekran == burs.ekran && devam.oyun.vaka.no == burs.oyun.vaka.no)
+    }
+
+    @Test fun bolumSirasiTekrarDenemelerindenEtkilenmez() {
+        val profil = Kariyer()
+        fun coz(mod: Mod) {
+            val k = profil.baslat(mod)
+            cozum(k.oyun.vaka).forEach { profil.calistir(k, it) }
+        }
+        val tumu = AgBolumu.entries.toSet()
+        coz(Mod.BURS)
+        check(profil.siradaki(tumu) == NobetBolumu.BURS)
+        coz(Mod.EGITIM)
+        check(profil.siradaki(tumu) == NobetBolumu.GECE)
+        coz(Mod.GECE)
+        profil.baslat(Mod.GECE)
+        profil.baslat(Mod.EGITIM)
+        val devam = Kariyer.yukle(profil.kayit())
+        check(devam.siradaki(setOf(AgBolumu.ARACI)) == NobetBolumu.IKIZ)
+        check(devam.siradaki(setOf(AgBolumu.IKIZ)) == NobetBolumu.ARACI)
+        check(devam.siradaki(tumu) == NobetBolumu.SON_IZ)
+    }
+
     @Test fun defterSadeceKaydedilenBulgulariGosterir() {
         for (mod in Mod.entries) {
             val profil = Kariyer()
@@ -166,6 +258,97 @@ class KariyerTest {
         check(son.sonMod == null)
     }
 
+    @Test fun terminalYalnizcaVakaVerisiniSorgular() {
+        val oyun = Terminal(Vaka(Mod.EGITIM))
+        val satir = oyun.calistir("grep -F 192.0.2.27 cihazlar.csv")
+        check(satir.single().contains("LAB-17"))
+        check(oyun.calistir("cat cihazlar.csv | grep -i lab-17") == satir)
+        check(oyun.calistir("grep -F 192x0x2x27 cihazlar.csv").single().startsWith("Eşleşme yok"))
+        for (komut in listOf("cat ../olmayan.txt", "grep .*.* cihazlar.csv", "baglan kampus.test")) {
+            check(oyun.calistir(komut).single().startsWith("!"))
+        }
+        check(oyun.sayi == 0 && oyun.hata == 0)
+    }
+
+    @Test fun panoYalnizcaKaydedilenKanitlariGosterir() {
+        for (mod in Mod.entries) repeat(20) { tohum ->
+            val vaka = Vaka(mod, tohum)
+            var oyun = Terminal(vaka)
+            for (komut in cozum(vaka)) {
+                oyun.calistir(komut)
+                oyun = Terminal.yukle(oyun.kayit())
+                for (i in 0..2) {
+                    val satir = oyun.kanitSatiri(i)
+                    if (oyun.bulundu[i]) check(vaka.cevaplar[i] in satir)
+                    else check(satir.isEmpty())
+                }
+                vaka.gece?.let { gece ->
+                    val olay = gece.zamanCizelgesi(oyun.sayi).joinToString()
+                    check((vaka.cevaplar[1] in olay) == oyun.bulundu[1])
+                    check((vaka.cevaplar[2] in olay) == oyun.bulundu[2])
+                }
+            }
+        }
+    }
+
+    @Test fun taslakVeYardimKarariOyuncuyaBirakir() {
+        val oyun = Terminal(Vaka(Mod.BURS))
+        val dns = "tshark -r dns.pcap | grep ${oyun.vaka.alan}"
+        check(oyun.komutTaslagi(dns) == "tshark -r dns.pcap | grep ")
+        check(oyun.komutTaslagi("grep ${oyun.vaka.ip} cihazlar.csv") == "grep ")
+        check(Terminal(Vaka(Mod.EGITIM)).komutTaslagi(dns) == dns)
+        oyun.calistir("help")
+        check(oyun.puan == 1000 && oyun.ipucu == 0 && oyun.adim == 0)
+        repeat(2) { oyun.calistir("ipucu") }
+        check(oyun.puan == 965 && oyun.ipucu == 1)
+    }
+
+    @Test fun belgeSecimiCihazinGonderdigiIkiDosyayiHatirlatir() {
+        for (mod in listOf(Mod.BURS, Mod.EGITIM)) repeat(20) { tohum ->
+            val vaka = Vaka(mod, tohum)
+            val oyun = Terminal(vaka)
+            cozum(vaka).take(7).forEach { oyun.calistir(it) }
+            val giden = vaka.aktarim.filter { vaka.cihaz in it }
+                .map { it.substringAfterLast('/').substringBefore(' ') }.sorted()
+            check(oyun.adim == 7 && vaka.cihaz in oyun.anlatim)
+            check(giden.size == 2 && giden.joinToString(" ve ") in oyun.anlatim)
+            check(vaka.belgeler.filterNot { it in giden }.none { it in oyun.anlatim })
+            check(oyun.puan == 1000 && oyun.ipucu == 0)
+            val diger = vaka.belgeler.first { it !in giden && vaka.meta(it)["Subject"] == "GIZLI" }
+            check("başka bir cihaz" in oyun.calistir("bulgu $diger").first())
+            val genel = giden.first { vaka.meta(it)["Subject"] == "GENEL" }
+            check("GENEL" in oyun.calistir("bulgu $genel").first())
+            oyun.calistir("bulgu ${vaka.belge}")
+            check(oyun.adim == 8)
+        }
+    }
+
+    @Test fun geceBasarisiEskiKayittanAlinirVeGecmisDolsaDaKorunur() {
+        val profil = Kariyer()
+        val gece = profil.baslat(Mod.GECE)
+        cozum(gece.oyun.vaka).forEach { profil.calistir(gece, it) }
+        val eski = org.json.JSONObject(profil.kayit())
+        eski.remove("geceTamam")
+        val devam = Kariyer.yukle(eski.toString())
+        check(devam.geceTamam && !devam.egitimTamam)
+        repeat(6) {
+            val burs = devam.baslat(Mod.BURS)
+            repeat(3) { devam.calistir(burs, "bulgu yanlis") }
+        }
+        check(devam.gecmis.none { it.mod == Mod.GECE })
+        check(Kariyer.yukle(devam.kayit()).geceTamam)
+        check(!Kariyer().geceTamam)
+    }
+
+    @Test fun eksikDosyaYardimiKomutaUygun() {
+        val oyun = Terminal(Vaka(Mod.EGITIM))
+        check("dosya adını ekle" in oyun.calistir("grep").single())
+        check("dosya adını" !in oyun.calistir("cat burs.eml | grep").single())
+        check("Dosya eksik" in oyun.calistir("grep ada-kayit.test").single())
+        check("grep" !in oyun.calistir("sort").single())
+        check(oyun.hata == 0)
+    }
+
     @Test fun gecmisVeEkranSinirli() {
         val profil = Kariyer()
         repeat(7) {
@@ -175,7 +358,10 @@ class KariyerTest {
         val kayit = Kariyer.yukle(profil.kayit())
         check(kayit.gecmis.size == 5 && kayit.devredilen == 7 && kayit.basari == 0)
         val oturum = kayit.baslat(Mod.GECE)
+        val onceki = oturum.oyun.gecmis.toList()
         repeat(100) { kayit.calistir(oturum, "help") }
+        check(oturum.oyun.gecmis == onceki)
+        repeat(100) { kayit.calistir(oturum, "ls") }
         check(oturum.ekran.length <= 20000 && oturum.oyun.gecmis.size == 80)
         kayit.calistir(oturum, "clear")
         check(Kariyer.yukle(kayit.kayit()).devam(Mod.GECE)!!.ekran.isEmpty())

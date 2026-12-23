@@ -19,17 +19,29 @@ class Komutlar(private val vaka: Vaka, private val gecmis: List<String>) {
             kaynak.clear()
             return adlar.flatMap { metin(it) }
         }
-        return girdi ?: throw IllegalArgumentException("Dosya veya boru girdisi gerekli.")
+        return girdi ?: throw IllegalArgumentException("Dosya adı ekle veya önceki komutun çıktısını | ile aktar.")
     }
 
     private fun grep(args: List<String>, giris: List<String>?): List<String> {
         val bayrak = args.takeWhile { it.startsWith("-") }.joinToString("")
         require(bayrak.all { it in "-invFc" }) { "grep: -i -n -v -F -c desteklenir." }
         val liste = args.dropWhile { it.startsWith("-") }
-        require(liste.isNotEmpty()) { "grep [-invc] METİN [DOSYA]" }
+        require(liste.isNotEmpty()) {
+            if (giris == null) "grep’ten sonra aradığın değeri ve dosya adını ekle."
+            else "grep’ten sonra aradığın değeri ekle."
+        }
+        require(liste.size > 1 || giris != null) {
+            "Dosya eksik. Aradığın değerden sonra dosya adını ekle."
+        }
         val eslesme = liste.first()
-        val sonuc = oku(giris,liste.drop(1)).mapIndexedNotNull { i, s ->
-            val buldu = s.contains(eslesme, ignoreCase='i' in bayrak)
+        val duz = 'F' in bayrak
+        require(duz || (eslesme.none { it in "\\[]+?()|{}" } && eslesme.count { it == '*' } <= 1)) {
+            "grep: bu desen desteklenmiyor. Düz metin için -F kullan."
+        }
+        val secenek = if ('i' in bayrak) setOf(RegexOption.IGNORE_CASE) else emptySet()
+        val desen = Regex(if (duz) Regex.escape(eslesme) else eslesme, secenek)
+        val sonuc = oku(giris, liste.drop(1)).mapIndexedNotNull { i, s ->
+            val buldu = desen.containsMatchIn(s)
             if (buldu == ('v' in bayrak)) null else if ('n' in bayrak) "${i+1}:$s" else s
         }
         return if ('c' in bayrak) listOf(sonuc.size.toString()) else sonuc

@@ -20,11 +20,11 @@ class GeceOturumu(kura: Random) {
     val basliklar = listOf("Şüpheli cihaz", "Oturum kodu", "Silinen dosya")
     val mesajlar = listOf(
         "$ogrenci › $cihaz mı? Ben $normal başındaydım.",
-        "Laboratuvar › Aynı bilgisayarı iki kişi kullanmış. 02:13’teki girişin kodu $oturum.",
+        "Laboratuvar › Aynı cihazda iki farklı hesap var. 02:13’te açılan oturumun kodu $oturum.",
         "$ogrenci › Evet, kaybolan dosya $silinen. Hesabım hâlâ orada açık mı?"
     )
     val dosyalar = mapOf(
-        "ihbar.txt" to listOf("Hesap: $ad", "Yalnızca $normal cihazını kullandım.", "02:10'dan sonra bir dosyam kayboldu."),
+        "ihbar.txt" to listOf("Hesap: $ad", "Yalnızca $normal cihazını kullandım.", "02:10'da projeyi kaydettim. Sonra dosyam kayboldu."),
         "giris.log" to listOf(
             "01:48 $ad OK $normal",
             "02:05 elif OK $cihaz",
@@ -42,8 +42,7 @@ class GeceOturumu(kura: Random) {
             "02:06 ${kodlar[1]} DELETE ${belgeler[2]}",
             "02:12 ${kodlar[2]} READ $silinen",
             "02:14 $oturum READ ${belgeler[1]}",
-            "02:15 $oturum DELETE $silinen",
-            "02:16 $oturum READ ${belgeler[2]}"
+            "02:15 $oturum DELETE $silinen"
         ),
         "durum.log" to listOf("${kodlar[1]} CLOSED", "${kodlar[2]} ACTIVE", "$oturum $durum").shuffled(kura)
     )
@@ -55,6 +54,22 @@ class GeceOturumu(kura: Random) {
         "islem.log" to "$oturum DELETE $silinen",
         "durum.log" to "$oturum $durum"
     )
+
+    fun kanitSatiri(i: Int) = when (i) {
+        0 -> dosyalar.getValue("giris.log").first { "$ad OK $cihaz" in it }
+        1 -> dosyalar.getValue("oturum.csv").first { it.endsWith(",$oturum") }
+        else -> dosyalar.getValue("islem.log").first { "$oturum DELETE" in it }
+    }
+
+    fun zamanCizelgesi(bulgu: Int) = buildList {
+        if (bulgu >= 1) {
+            add("02.05   elif hesabıyla $cihaz üzerinden giriş yapıldı.")
+            add("02.10   $ogrenci projeyi kaydettiğini bildirdi.")
+            add("02.13   $ad hesabıyla aynı bilgisayarda yeni bir giriş var.")
+        }
+        if (bulgu >= 2) add("02.13   Bu girişe $oturum kodu verildi.")
+        if (bulgu >= 3) add("02.15   $oturum oturumunda $silinen silindi.")
+    }
 
     fun incele(satirlar: List<String>, kaynak: List<String>, kanit: MutableSet<String>) {
         kanitlar.forEach { (dosya, iz) ->
@@ -74,22 +89,16 @@ class GeceOturumu(kura: Random) {
         else -> 8
     }
 
-    private val kime = when (ad) {
-        "ece" -> "Ece’ye"
-        "arda" -> "Arda’ya"
-        else -> "$ogrenci’e"
-    }
-
     val dersler = listOf(
         "Öğrencinin ihbarını oku", "Giriş kayıtlarını süz", "Hangi giriş şüpheli?",
-        "Oturum tablosunu incele", "Hangi oturum $kime ait?", "Oturumdaki işlemleri bul",
+        "Oturum tablosunu incele", "02:13’te hangi oturum açıldı?", "Oturumdaki işlemleri bul",
         "Hangi dosya silindi?", "Oturum hâlâ açık mı?", "Nasıl müdahale edersin?"
     )
     val anlatim = listOf(
         "Bir öğrenci gece bir dosyasının kaybolduğunu bildirdi. Önce kendi kullandığı cihazı öğren.",
         "grep ile $ad hesabının satırlarını bul. OK başarılı, FAIL başarısız giriş demek.",
         "$normal öğrencinin kendi cihazı. Başka bir cihazdan yapılan başarılı girişi seç.",
-        "Aynı bilgisayarı birkaç kişi kullanmış. Cihazın oturumlarını yan yana getir.",
+        "Cihazda iki farklı hesap var. Cihazın oturumlarını yan yana getir.",
         "Hesap ve saati kontrol et. Her oturumun S- ile başlayan ayrı bir kodu var.",
         "Seçtiğin kodla işlem günlüğünü süz. Böylece başka kullanıcıların işlemlerini elersin.",
         "READ dosyanın okunduğunu, DELETE silindiğini gösterir. Silinen dosyayı seç.",
@@ -102,7 +111,7 @@ class GeceOturumu(kura: Random) {
         "İki başarısız deneme dikkati dağıtıyor. 02:10 sonrasındaki OK satırına bak.",
         "Virgülle ayrılmış sütunlar sırasıyla saat, hesap, cihaz ve oturum kodu.",
         "02:13 satırının en sonundaki kodu seç. Diğer oturum başka bir kullanıcıya ait.",
-        "Cihazı başka kişiler de kullanıyor. Oturum kodu tek bir girişi izler.",
+        "Aynı cihazda farklı hesaplar var. Oturum kodu tek bir girişi izler.",
         "Sadece 02:15 satırındaki işlemi incele. Son sütun dosya adı.",
         "Oturumun açıldığı saat, şu anda açık olup olmadığını söylemez.",
         "Bulduğun kodun yanındaki durumu kontrol et. ACTIVE için kapat, CLOSED için rapor kullan."
@@ -137,6 +146,8 @@ class GeceOturumu(kura: Random) {
         "02:15  $silinen silindi.",
         if (acik) "+ $oturum kapatıldı." else "+ $oturum zaten kapalıydı. Olay raporlandı.",
         "Öğrencinin kendi oturumu korundu.",
-        "Dosyayı kurtarmak için yedek gerekli."
+        "Kayıtlar oturumu gösteriyor. Klavyeyi kimin kullandığı belirsiz.",
+        "Kurtarma için yedekleri kontrol et.",
+        "Burs olayıyla bağlantı gösteren bir kayıt yok."
     )
 }

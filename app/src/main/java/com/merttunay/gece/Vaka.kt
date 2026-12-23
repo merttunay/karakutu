@@ -42,12 +42,11 @@ class Vaka(val mod: Mod, val tohum: Int = if (mod == Mod.EGITIM) 2026 else Rando
         val hedefAlan = if (i == hedef) alan else listOf("posta.ada.test", "ders.ada.test", "destek.ada.test").random(kura)
         "$adres DNS A $hedefAlan"
     }.shuffled(kura).mapIndexed { i, satir -> "${i+1}  $satir" }
-    val aktarim = listOf(
-        cihaz to belge,
-        cihaz to belgeler[1],
+    val gonderilen = belgeler.take(2)
+    val aktarim = (gonderilen.map { cihaz to it } + listOf(
         makineler[(hedef+1)%8] to belgeler[2],
         makineler[(hedef+3)%8] to belgeler[3]
-    ).shuffled(kura).mapIndexed { i, kayit ->
+    )).shuffled(kura).mapIndexed { i, kayit ->
         val sunucu = if (kayit.first == cihaz) alan else "ders.ada.test"
         "21:4${i+2}:10 ${kayit.first} POST $sunucu/${kayit.second} 200"
     }
