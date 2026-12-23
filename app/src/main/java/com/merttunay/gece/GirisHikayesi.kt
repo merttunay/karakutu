@@ -1,15 +1,16 @@
 package com.merttunay.gece
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
-import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityManager
 import android.widget.*
 
-// Üç sayfalık çizgi roman açılışı. Kareler dokundukça sırayla açılır.
+// Üç sayfalık çizgi roman açılışı. Kareler sırayla kendiliğinden açılır, dokunmak hızlandırır.
 @SuppressLint("ViewConstructor")
 class GirisHikayesi(context: Context, baslangic: Int, private val tekrar: Boolean, private val bitir: () -> Unit) : ScrollView(context) {
     var sayfa = baslangic.coerceIn(0, SON)
@@ -17,7 +18,7 @@ class GirisHikayesi(context: Context, baslangic: Int, private val tekrar: Boolea
     private val gizli = ArrayDeque<View>()
     private lateinit var ana: LinearLayout
     private lateinit var dugme: Button
-
+    private val otomatik = Runnable { ac() }
 
     init {
         isFillViewport = true
@@ -33,7 +34,7 @@ class GirisHikayesi(context: Context, baslangic: Int, private val tekrar: Boolea
 
     private fun ilerle() {
         when {
-            gizli.isNotEmpty() -> ac()
+            gizli.isNotEmpty() -> while (gizli.isNotEmpty()) ac()
             sayfa < SON -> {
                 sayfa++
                 goster()
@@ -42,17 +43,27 @@ class GirisHikayesi(context: Context, baslangic: Int, private val tekrar: Boolea
         }
     }
 
+    // Sıradaki kareyi gösterir ve bir sonrakini zamanlar. Dokunmak beklemeyi kısaltır.
     private fun ac() {
+        removeCallbacks(otomatik)
         val siradaki = gizli.removeFirstOrNull() ?: return
         siradaki.visibility = View.VISIBLE
         siradaki.alpha = 0f
         siradaki.translationY = dp(14).toFloat()
         siradaki.animate().alpha(1f).translationY(0f).setDuration(260).start()
         siradaki.requestRectangleOnScreen(Rect(0, 0, siradaki.width, siradaki.height))
-        val okunacak = if (siradaki is Kare) siradaki else (siradaki as LinearLayout).getChildAt(0)
-        okunacak.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
         dugmeYaz()
+        if (gizli.isNotEmpty()) postDelayed(otomatik, ARALIK)
     }
+
+    override fun onDetachedFromWindow() {
+        removeCallbacks(otomatik)
+        super.onDetachedFromWindow()
+    }
+
+    // Animasyonlar kapalıysa veya ekran okuyucu açıksa kareler beklemeden görünür.
+    private fun beklemesiz() = !ValueAnimator.areAnimatorsEnabled() ||
+        context.getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
 
     private fun dugmeYaz() {
         dugme.text = when {
@@ -63,6 +74,7 @@ class GirisHikayesi(context: Context, baslangic: Int, private val tekrar: Boolea
     }
 
     private fun goster(hepsi: Boolean = false) {
+        removeCallbacks(otomatik)
         gizli.clear()
         ana = context.sutun().apply {
             setPadding(dp(12), 0, dp(12), dp(14))
@@ -75,7 +87,7 @@ class GirisHikayesi(context: Context, baslangic: Int, private val tekrar: Boolea
             1 -> karakutuSayfasi()
             else -> nobetSayfasi()
         }
-        if (hepsi) {
+        if (hepsi || beklemesiz()) {
             gizli.forEach { it.visibility = View.VISIBLE }
             gizli.clear()
         }
@@ -87,6 +99,7 @@ class GirisHikayesi(context: Context, baslangic: Int, private val tekrar: Boolea
         scrollTo(0, 0)
         ana.alpha = 0.4f
         ana.animate().alpha(1f).setDuration(260).start()
+        if (gizli.isNotEmpty()) postDelayed(otomatik, ARALIK)
     }
 
     private fun ust() {
@@ -227,6 +240,7 @@ class GirisHikayesi(context: Context, baslangic: Int, private val tekrar: Boolea
 
     private companion object {
         const val SON = 2
+        const val ARALIK = 1300L
         const val MOR = 0xFF2A2150.toInt()
     }
 }
