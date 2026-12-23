@@ -774,6 +774,7 @@ class MainActivity : Activity() {
             kok.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS)
         }
         if (komut == "cat burs.eml" && oyun.gece == null) postaKarti()
+        if (oyun.bitti && !oyun.kayip && oyun.gece == null) ustuneAc(CihazAyirma(this, oyun.vaka, ::geriDon))
     }
 
     private fun goster(konumuKoru: Boolean = false) {
