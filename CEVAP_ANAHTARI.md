@@ -1,6 +1,6 @@
 # Karakutu · Cevap anahtarı
 
-**v0.17.0** · **Vakalar** sekmesinden ilgili modu seç. Eğitimde **E-postayı aç**, puanlı yeni vakalarda **Masaya geç** düğmesini kullan. Puanlı kararları **Onayla** ile kesinleştir. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler. **Bulgular** düğmesinden hangi cevapları kaydettiğini kontrol edebilirsin.
+**v0.18.0** · **Vakalar** sekmesinden ilgili modu seç. Eğitimde **E-postayı aç**, puanlı yeni vakalarda **Masaya geç** düğmesini kullan. Puanlı kararları **Onayla** ile kesinleştir. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler. **Bulgular** düğmesinden hangi cevapları kaydettiğini kontrol edebilirsin.
 
 ## Sahte Burs · Eğitim
 
@@ -113,6 +113,24 @@ Dört ana bölüm çözüldükten sonra **Vakalar → Son İz** yolunu izle.
 3. Güvenlik Bora’yı yakalar. Sonradan gelen laboratuvar görüntüleri silme işlemini de doğrular. **Vakalara dön** ile kapat. Yakalanma sahnesini tekrar izleyebilirsin.
 
 **Hikâye 02 · Çifte Çekim** bu sürümde kilitlidir. Açmak için bir komut veya görev yoktur.
+
+## Kapıdaki Deneme · 00:54
+
+**Vakalar → Ek görev** altından aç. Ana hikâyeden bağımsızdır, istediğin zaman oynayabilirsin.
+
+```text
+grep "Failed password" auth.log
+grep "Failed password" auth.log | awk '{print $11}' | sort | uniq -c
+fail2ban-client set sshd banip 203.0.113.50
+nmap -sV 192.0.2.10
+hydra -V -l ece -P liste.txt ssh://192.0.2.10
+passwd ece
+fail2ban-client set sshd maxretry 5
+hydra -V -l ece -P liste.txt ssh://192.0.2.10
+fail2ban-client status sshd
+```
+
+İlk `hydra` komutunda **Testi başlat** seç. `passwd` sonrasında **yagmur-kedi-saat-lamba** şifresini öner. `maxretry` için 3 ile 10 arasındaki sayılar kabul edilir.
 
 ## Sunum öncesi kontrol
 

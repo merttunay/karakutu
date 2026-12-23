@@ -1,6 +1,10 @@
-# Karakutu · v0.17.0
+# Karakutu · v0.18.0
 
 Karakutu, bir öğrenci yurdunda başlayan çevrimdışı siber güvenlik oyunu. Ece’nin ilettiği burs formunu incele, kampüs kafesindeki Wi-Fi bilmecesini çöz ve bir duyurunun yolda nasıl değiştiğini keşfet. Laboratuvardan gelen ihbarı araştırıp gecenin sonunda burs tuzağını kimin kurduğunu bul.
+
+## İndir ve oyna
+
+[**karakutu-v0.18.0.apk**](https://github.com/merttunay/karakutu/raw/main/apk/karakutu-v0.18.0.apk) dosyasını Android 8 veya üzeri bir telefona indirip aç. Telefon sorarsa tarayıcına bu kaynaktan yükleme izni ver. Bu bir deneme derlemesidir, Google Play’den gelmediği için Android uyarı gösterebilir. Uygulama hiçbir izin istemez ve internete bağlanmaz.
 
 ## İlk nöbetin
 
@@ -23,6 +27,17 @@ Geçen dönem Ece tam karşında otururken onun hesabından şüpheli bir burs m
 
 İlk nöbetin kapanışında ortak adrese çıkan üç kaydı işaretle ve **İzleri birleştir** düğmesine bas. Ece’nin gönderdiği kamera kayıtlarını cihazın etiketi ve ilk açılış saatiyle karşılaştır. Seçimini **Kaydı güvenliğe ilet** ile doğrula. Yanlış eşleşmede ipucunu okuyup tekrar dene. Doğru kayıtta yakalanma sahnesi açılır ve dosya kapanır. Son sahneyi Vakalar menüsünden yeniden izleyebilirsin.
 
+### Ek görev · Kapıdaki Deneme
+
+**00:54** · Ece’nin telefonuna giriş uyarıları yağıyor. **Vakalar → Ek görev** altından aç. Dokuz adımda gerçek araçların komutlarını kullanırsın:
+
+1. `grep`, `awk`, `sort` ve `uniq` ile giriş kayıtlarında saldıran adresi bul.
+2. `fail2ban-client` ile adresi engelle, `nmap` ile sunucunun açık kapılarına bak.
+3. İzinli testte `hydra` ile Ece’nin şifresini dene, sonra `passwd` ile değiştir.
+4. Yanlış deneme hakkını sınırla, aynı `hydra` komutunu tekrar çalıştır ve savunmanın onu yarıda kesmesini izle.
+
+Komutu elle yazabilir veya açıklamalı parçalara dokunarak kurabilirsin. Her adımda işe yaramayan parçalar da vardır. Yanlış komut puan düşürmez, nedenini açıklar. İpucu ücretsizdir. Vakayı çözünce **Kalkan** rozeti açılır.
+
 **Hikâye 02 · Çifte Çekim** gri kilitli bir tanıtım kartıdır. Üzerinde **Çok yakında** yazar. İlk hikâye tamamlandığında da oynanamaz.
 
 ## Gece vardiyası
@@ -39,7 +54,8 @@ Zarf, klasör, kilit, uyku ve kalp simgeleri [Twemoji](https://github.com/twitte
 | İkiz Sinyal | Dokunarak | Ağ profilini ve bağlantı sayfasını kontrol et. |
 | Aradaki Yabancı | Dokunarak | Mesajın yolunu ve sertifika uyarısını incele. |
 | Gece Oturumu | `gece` | Puanlı ve rehberli incelemede silinen dosyanın izini sür. |
-| Sahte Burs · Puanlı | `yeni` | Yeni üretilen kayıtlarda ilk vakayı kendi komutlarını tamamlayarak çöz. |
+| Kapıdaki Deneme | Kendi terminali | Şifre saldırısını kayıtta bul, izinli test et, savunmayı kur. |
+| Sahte Burs · Puanlı | `yeni` | Yeni üretilen kayıtlarda ilk vakayı kendi komutlarını tamamlayarak çöz. Eğitimin sonundaki **Puanlı oyna** ile açılır, yarım kalırsa menüde görünür. |
 
 **Çözümler** · [Cevap anahtarında](CEVAP_ANAHTARI.md) ağ vakalarının adımları, eğitimin dokuz komutu ve puanlı vakaların örnek çözümleri yer alır.
 
@@ -58,7 +74,7 @@ Alt çubukta üç sekme var.
 
 - **Oda** seçili vakanın ihbarını gösterir. Açık bir vakada bulgu sayısını ve puanlı modlarda kalan puanı görürsün.
 - **Vakalar** bölümünde hikâyede eksik kalan ilk bölüm **Sıradaki** olarak işaretlenir. Daha önce çözdüğün bir bölümü tekrar açtığında ilerlemen korunur ve deneme **Tekrar denemesi** olarak ayrı gösterilir. Ağ vakaları kendi ekranlarında açılır; terminal vakalarında açık kayıt varsa terminale, yoksa odadaki ihbara geçersin.
-- **Profil** bölümünde adını düzenleyebilir, rozetlerine ve son sonuçlarına bakabilirsin. **Eğitim** rozeti eğitimi bitirince, **İlk vaka** puanlı bir vaka çözünce, **Tam puan** tek vakadan 1000 puan alınca, **Ağ izcisi** iki ağ vakasını çözünce açılır.
+- **Profil** bölümünde adını düzenleyebilir, rozetlerine ve son sonuçlarına bakabilirsin. **Eğitim** rozeti eğitimi bitirince, **İlk vaka** puanlı bir vaka çözünce, **Tam puan** tek vakadan 1000 puan alınca, **Ağ izcisi** iki ağ vakasını, **Kalkan** Kapıdaki Deneme’yi çözünce açılır.
 
 ### Kaldığın yerden devam et
 
@@ -96,10 +112,13 @@ Android kaynakları `app/src/main/java/com/merttunay/gece` dizinindedir.
 12. AgEkrani.kt oyuncunun seçimlerini işler. AgCizimi.kt sinyal simgesini ve hareketli paketleri Canvas ile çizer. Bunların tamamı kurgu. Uygulama gerçek ağları taramaz ve şifre almaz.
 13. DnsAdimi.kt eğitimin DNS adımını üç sayfada anlatır: bilgisayarların sorduğu adreslere bakma, aracı tanıma, komutu kurma. Kurulan komut terminale aynen gönderilir ve elle yazılmış gibi çalışır.
 14. GirisHikayesi.kt nöbetin nasıl başladığını üç sayfalık çizgi romanla anlatır ve kareleri sırayla açar. CizgiRoman.kt tek bir kareyi ve konuşma balonunu çizer. Her kare, büyük bir çizimin hangi noktasını göstereceğini bilir; böylece aynı görsel farklı ekran boylarında doğru yerden kırpılır. NobetRaporu.kt bulguları ve yakalanma sahnesini gösterir. DosyaAkisi.kt işaretlenen kayıtları ve kamera seçimini kontrol eder, ilerlemeyi saklar.
+15. KapiVakasi.kt Kapıdaki Deneme’nin kayıtlarını üretir ve komutlarını işler. Her komut önceki komutun satırlarını alıp yenilerini döndürür. Savunma ayarı saklanır, bu yüzden aynı `hydra` komutu kuraldan önce ve sonra farklı sonuç verir. KapiEkrani.kt bu vakanın terminalini ve komut parçalarını gösterir.
 
 **Sunum örneği**
 
 İkiz Sinyal’de bağlantıyı kes ve otomatik katılımın hâlâ açık olduğunu göster. Ağı unutunca hangi iki bilginin değiştiğini anlat. Aradaki Yabancı’da aynı duyurunun iki aktarımındaki orta noktayı karşılaştır.
+
+Kapıdaki Deneme’de `sort` olmadan say, aynı adresin parça parça sayıldığını göster. Sonra `sort` ekle. `hydra` komutunu savunmadan önce ve sonra çalıştırıp iki çıktıyı karşılaştır.
 
 Eğitimde **Bulgular 0/3** düğmesini açıp kapat. Önce `cat burs.eml`, ardından `bulgu ada-kayit.test` komutunu çalıştır. Burs Ofisi formu göndermediğini bildirir. `clear` yazıp **Bulgular 1/3** düğmesine dokun. İlk kartta adres görünür. Karta dokunup mesajı oku. İkinci kartta “Araştırılıyor” yazar. Diğer iki cevap gizli kalır.
 
@@ -111,7 +130,9 @@ Eğitimde **Bulgular 0/3** düğmesini açıp kapat. Önce `cat burs.eml`, ardı
 
 Android uygulaması Kotlin ve Android görünüm bileşenlerini kullanır. Komutlar uygulamanın ürettiği kurgusal kayıtlar üzerinde uygulanır. İşletim sistemi komutu çalıştırılmaz. Uygulama ağ izni istemez, gerçek dosyalarınızı okumaz. `gece`, `kapat`, `rapor`, `lab`, `bulgu`, `izole`, `ipucu`, `gorev` ve `yeni` oyun komutlarıdır.
 
-TShark ve ExifTool seçeneklerinin bir kısmı eğitim için sadeleştirilmiştir. Gerçek araçların çıktısında ek alanlar ve farklı biçimlendirme görebilirsin.
+TShark, ExifTool, Nmap, Hydra ve Fail2ban seçeneklerinin bir kısmı eğitim için sadeleştirilmiştir. Gerçek araçların çıktısında ek alanlar ve farklı biçimlendirme görebilirsin.
 
 - [TShark komut kılavuzu](https://www.wireshark.org/docs/man-pages/tshark.html)
+- [Kali Linux araç kataloğunda Nmap](https://www.kali.org/tools/nmap/)
+- [Kali Linux araç kataloğunda Hydra](https://www.kali.org/tools/hydra/)
 - [Kali Linux araç kataloğunda ExifTool](https://www.kali.org/tools/libimage-exiftool-perl/)
