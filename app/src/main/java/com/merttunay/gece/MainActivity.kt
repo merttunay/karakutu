@@ -73,6 +73,8 @@ class MainActivity : Activity() {
     private lateinit var ekran: TextView
     private lateinit var kaydir: ScrollView
     private var sonaKaydir = false
+    // Yanlış karardan önce görünen alanın üst ve alt sınırı. Yeni yerleşimde aynı satırlar yerinde kalır.
+    private var gorunen: IntRange? = null
     private lateinit var giris: EditText
     private lateinit var komutSatiri: LinearLayout
     private var sira = 0
@@ -528,6 +530,9 @@ class MainActivity : Activity() {
                     sonaKaydir = false
                     scrollTo(0, ekran.top)
                 }
+                // Uyarı kutusu terminali üstten kısaltır. Alt sınırı korumak satırları ekranda kıpırdatmaz.
+                gorunen?.let { scrollTo(0, maxOf(it.first, it.last - height)) }
+                gorunen = null
             }
 
             override fun computeScrollDeltaToGetChildRectOnScreen(rect: android.graphics.Rect?) = 0
@@ -764,14 +769,15 @@ class MainActivity : Activity() {
         oneriTusu = null
         taslagiYaz(oturum.taslak)
         klavyeyiGizle()
-        goster()
+        goster(konumuKoru = oturum.uyari.isNotEmpty())
         if (oturum.uyari.isNotEmpty()) {
             kok.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS)
         }
         if (komut == "cat burs.eml" && oyun.gece == null) postaKarti()
     }
 
-    private fun goster() {
+    private fun goster(konumuKoru: Boolean = false) {
+        if (konumuKoru) gorunen = kaydir.scrollY..(kaydir.scrollY + kaydir.height)
         kagit.clear()
         kagit.clearSpans()
         val metin = oturum.ekran.removeSuffix("\n")
@@ -799,7 +805,7 @@ class MainActivity : Activity() {
         uyari.visibility = if (oturum.uyari.isEmpty()) View.GONE else View.VISIBLE
         rehber()
         ekran.text = kagit
-        sonCiktiyiGoster()
+        if (konumuKoru) kaydir.requestLayout() else sonCiktiyiGoster()
     }
 
     private fun sonCiktiyiGoster() {
