@@ -1,10 +1,10 @@
-# Karakutu · v0.18.0
+# Karakutu · v0.18.1
 
 Karakutu, bir öğrenci yurdunda başlayan çevrimdışı siber güvenlik oyunu. Ece’nin ilettiği burs formunu incele, kampüs kafesindeki Wi-Fi bilmecesini çöz ve bir duyurunun yolda nasıl değiştiğini keşfet. Laboratuvardan gelen ihbarı araştırıp gecenin sonunda burs tuzağını kimin kurduğunu bul.
 
 ## İndir ve oyna
 
-[**karakutu-v0.18.0.apk**](https://github.com/merttunay/karakutu/raw/main/apk/karakutu-v0.18.0.apk) dosyasını Android 8 veya üzeri bir telefona indirip aç. Telefon sorarsa tarayıcına bu kaynaktan yükleme izni ver. Bu bir deneme derlemesidir, Google Play’den gelmediği için Android uyarı gösterebilir. Uygulama hiçbir izin istemez ve internete bağlanmaz.
+[**karakutu-v0.18.1.apk**](https://github.com/merttunay/karakutu/raw/main/apk/karakutu-v0.18.1.apk) dosyasını Android 8 veya üzeri bir telefona indirip aç. Telefon sorarsa tarayıcına bu kaynaktan yükleme izni ver. Bu bir deneme derlemesidir, Google Play’den gelmediği için Android uyarı gösterebilir. Uygulama hiçbir izin istemez ve internete bağlanmaz.
 
 ## İlk nöbetin
 
