@@ -7,19 +7,16 @@ import android.view.Gravity
 import android.view.View
 import android.widget.*
 
-class BulguPanosu(context: Context, private val oyun: Terminal, geri: () -> Unit) : LinearLayout(context) {
+class BulguPanosu(context: Context, private val oyun: Terminal, geri: () -> Unit,
+                  ekle: (String) -> Unit) : LinearLayout(context) {
     private val vaka = oyun.vaka
-    private val krem = 0xFFFFF5DF.toInt()
     private val koyu = 0xFF13142A.toInt()
     private val altin = 0xFFFFC45F.toInt()
     private val kaynak = if (oyun.gece != null) listOf("giris.log", "oturum.csv", "islem.log")
         else listOf("burs.eml", "cihazlar.csv", "aktarim.log")
 
     private fun dp(n: Int) = context.piksel(n)
-    private fun yazi(metin: String, boy: Int, renk: Int) = TextView(context).apply {
-        text = metin
-        setTextColor(renk)
-        textSize = boy.toFloat()
+    private fun yazi(metin: String, boy: Int, renk: Int) = context.yazi(metin, boy, renk).apply {
         typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
         includeFontPadding = false
     }
@@ -27,7 +24,7 @@ class BulguPanosu(context: Context, private val oyun: Terminal, geri: () -> Unit
     private fun kart(i: Int) = LinearLayout(context).apply {
         orientation = VERTICAL
         gravity = Gravity.CENTER_VERTICAL
-        val renk = if (i == 0) koyu else krem
+        val renk = if (i == 0) koyu else KREM
         val bulundu = oyun.bulundu[i]
         val aktif = i == oyun.siradakiBulgu
         val metin = if (bulundu) vaka.cevaplar[i] else oyun.bulguDurumu(i)
@@ -53,21 +50,39 @@ class BulguPanosu(context: Context, private val oyun: Terminal, geri: () -> Unit
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
 
+    private fun detay(i: Int): String {
+        if (!oyun.bulundu[i]) return oyun.gorev
+        return "${vaka.mesajlar[i]}\n\nKanıt  •  ${kaynak[i]}\n${oyun.kanitSatiri(i)}"
+    }
+
     init {
         orientation = VERTICAL
-        setBackgroundColor(0xFF101228.toInt())
+        setBackgroundColor(GECE)
         isClickable = true
         addView(LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(4), dp(19), dp(4))
-            addView(yazi("‹", 34, krem).apply {
+            addView(yazi("‹", 34, KREM).apply {
                 gravity = Gravity.CENTER
                 contentDescription = "Terminale dön"
                 setOnClickListener { geri() }
             }, dp(48), dp(50))
-            addView(yazi("Bulgu panosu", 22, krem), LayoutParams(0, -2, 1f))
-            addView(yazi("${oyun.sayi}/3", 19, krem))
+            addView(yazi("Bulgu panosu", 22, KREM), LayoutParams(0, -2, 1f))
+            addView(yazi("${oyun.sayi}/3", 19, KREM))
         })
+        val olay = oyun.gece
+        if (olay != null && oyun.sayi > 0) {
+            addView(yazi("Zaman çizelgesini aç   →", 16, NANE).apply {
+                gravity = Gravity.CENTER
+                minHeight = dp(48)
+                background = context.kutu(0xFF1D2440.toInt(), 0xFF424E70.toInt())
+                setOnClickListener {
+                    AlertDialog.Builder(context).setTitle("Laboratuvar  •  Olay sırası")
+                        .setMessage(olay.zamanCizelgesi(oyun.sayi).joinToString("\n\n"))
+                        .setPositiveButton("Panoya dön", null).show()
+                }
+            }, LayoutParams(-1, -2).apply { setMargins(dp(16), 0, dp(16), dp(6)) })
+        }
         val tahta = LinearLayout(context).apply {
             orientation = VERTICAL
             minimumHeight = dp((525 * resources.configuration.fontScale.coerceAtLeast(1f)).toInt())
@@ -82,10 +97,14 @@ class BulguPanosu(context: Context, private val oyun: Terminal, geri: () -> Unit
                 satir.weightSum = 1f
                 satir.contentDescription = "${vaka.basliklar[i]}, ${oyun.bulguDurumu(i)}"
                 satir.setOnClickListener {
-                    AlertDialog.Builder(context)
+                    val detay = AlertDialog.Builder(context)
                         .setTitle(vaka.basliklar[i])
-                        .setMessage(if (oyun.bulundu[i]) vaka.mesajlar[i] else oyun.gorev)
-                        .setPositiveButton("Panoya dön", null).show()
+                        .setMessage(detay(i))
+                        .setNegativeButton("Panoya dön", null)
+                    if (oyun.bulundu[i] && !oyun.bitti) {
+                        detay.setPositiveButton("Komuta ekle") { _, _ -> ekle(vaka.cevaplar[i]) }
+                    }
+                    detay.show()
                 }
                 addView(satir, LayoutParams(-1, 0, oranlar[i]))
                 pay(if (i == 2) 0.14f else 0.045f)

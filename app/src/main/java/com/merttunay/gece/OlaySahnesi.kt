@@ -1,16 +1,12 @@
 package com.merttunay.gece
 
 import android.content.Context
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.view.Gravity
 import android.view.View
 import android.widget.*
 
 class OlaySahnesi(context: Context) : FrameLayout(context) {
-    private val gece = 0xFF101228.toInt()
-    private val nane = 0xFF71EFDB.toInt()
-    private val sohbet = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+    private val sohbet = context.satir()
     private fun dp(n: Int) = context.piksel(n)
 
     init {
@@ -20,7 +16,7 @@ class OlaySahnesi(context: Context) : FrameLayout(context) {
         }, LayoutParams(-1, -1).apply { topMargin = dp(34) })
         addView(View(context).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(gece, 0x55101228, 0x00101228, 0x00101228, gece))
+                intArrayOf(GECE, 0x55101228, 0x00101228, 0x00101228, GECE))
         })
         addView(sohbet, LayoutParams(-1, -2).apply { setMargins(dp(12), dp(10), dp(12), 0) })
     }
@@ -29,10 +25,14 @@ class OlaySahnesi(context: Context) : FrameLayout(context) {
         val ogrenci = oyun.gece?.ogrenci
         val guncel = oyun.bulundu.indexOfLast { it }
         val mesaj = when {
+            oyun.kayip -> "Kampüs ekibi › Kayıtlar bizde. İstersen yeni bir ihbarla tekrar dene."
+            oyun.bitti && ogrenci != null -> "$ogrenci › Kendi oturumum açık kaldı. Şimdi projenin yedeğini arayacağım."
+            oyun.bitti -> "Burs Ofisi › Yeni gönderimler durdu. Etkilenen öğrencilere haber veriyoruz."
             sonMesaj != null -> sonMesaj
             guncel >= 0 -> oyun.vaka.mesajlar[guncel]
             ogrenci != null -> "$ogrenci › Projemi 02:10’da kaydettim. Şimdi dosyamı bulamıyorum."
-            else -> "Burs Ofisi › Öğrenciler şüpheli bir burs formu bildirdi. Bağlantıyı kontrol eder misin?"
+            oyun.egitim -> "Ece › Formu açmadım. Adresi kontrol eder misin? Okulun alan adı ada.test."
+            else -> "Burs Ofisi › Bir burs mesajı daha dolaşıyor. Bu kez sen inceleyebilir misin?"
         }
         val ad = mesaj.substringBefore(" › ")
         val resim = when (ad) {
@@ -44,21 +44,11 @@ class OlaySahnesi(context: Context) : FrameLayout(context) {
         }
         sohbet.removeAllViews()
         sohbet.addView(context.portre(resim, 0xFFD6ACEB.toInt()), dp(68), dp(68))
-        sohbet.addView(LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
+        sohbet.addView(context.sutun().apply {
             background = context.kutu(0xEE191D38.toInt(), 0xFF717DAC.toInt())
             setPadding(dp(12), dp(7), dp(9), dp(8))
-            addView(TextView(context).apply {
-                text = ad
-                textSize = 17f
-                typeface = Typeface.DEFAULT_BOLD
-                setTextColor(nane)
-            })
-            addView(TextView(context).apply {
-                text = mesaj.substringAfter(" › ")
-                textSize = 14f
-                setTextColor(0xFFFFF5DF.toInt())
-            })
-        }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(6) })
+            addView(context.yazi(ad, 17, NANE, true))
+            addView(context.yazi(mesaj.substringAfter(" › "), 14))
+        }, genis().apply { leftMargin = dp(6) })
     }
 }

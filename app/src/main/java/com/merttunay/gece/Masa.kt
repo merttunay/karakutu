@@ -17,7 +17,6 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.TextView
 import java.util.Locale
 
 class MasaCizimleri(private val kaynak: Resources) {
@@ -39,20 +38,19 @@ class Masa(
     private val cizimler: MasaCizimleri,
     private val kariyer: Kariyer,
     val mod: Mod,
+    val ag: AgVakasi?,
+    val dosya: DosyaAkisi?,
     profilAc: () -> Unit,
     private val basla: (Mod) -> Unit
 ) : ScrollView(context) {
-    private val zemin = 0xFF101228.toInt()
-    private val beyaz = 0xFFFFF5DF.toInt()
-    private val nane = 0xFF71EFDB.toInt()
     private val kalin = Typeface.create("sans-serif-black", Typeface.NORMAL)
     private val efekt = MasaEfektleri(cizimler.simgeler, cizimler.uyku, cizimler.kalp)
     private val boya = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val alan = RectF()
     private val baslangic = SystemClock.uptimeMillis()
     private var kediAni = baslangic - 3000L
-    private val bilgi = metin("", 15, nane)
-    private val ad = metin("", 35, beyaz)
+    private val bilgi = metin("", 15, NANE)
+    private val ad = metin("", 35, KREM)
     private val ihbar = metin("", 16, 0xFFE1E2F2.toInt())
     private val oyku = LinearLayout(context)
     private val gir = context.altinDugme("") { gec() }
@@ -61,32 +59,49 @@ class Masa(
     private var gecis: ValueAnimator? = null
     private var oran = 0f
 
-    private fun dp(n: Int) = (resources.displayMetrics.density * n).toInt()
-    private fun genis() = LinearLayout.LayoutParams(0, -2, 1f)
+    private fun dp(n: Int) = context.piksel(n)
 
-    private fun metin(s: String, boy: Int, renk: Int) = TextView(context).apply {
-        text = s
-        textSize = boy.toFloat()
-        setTextColor(renk)
-        includeFontPadding = false
-    }
+    private fun metin(s: String, boy: Int, renk: Int) = context.yazi(s, boy, renk).apply { includeFontPadding = false }
 
     private fun ihbariGoster() {
         val oyun = kariyer.devam(mod)?.oyun
+        if (dosya != null) {
+            bilgi.text = if (dosya.kapandi) "04:10  •  DOSYA 01 KAPANDI" else "03:30  •  DOSYA 01"
+            ad.text = if (dosya.kapandi) "İlk Nöbet" else "Son İz"
+            ihbar.text = if (dosya.kapandi) "Burs tuzağını çözdün. Ece’den son bir mesaj var."
+                else "Ece’den yeni kayıtlar geldi. Burs tuzağını kimin kurduğunu bul."
+            gir.text = if (dosya.kapandi) "Son sahneyi izle  →" else "Son ipucunu incele  →"
+            masa.contentDescription = "${ad.text}. ${gir.text}"
+            return
+        }
+        if (ag != null) {
+            val bolum = ag.bolum
+            bilgi.text = "${bolum.saat}  •  " + if (bolum == AgBolumu.IKIZ) "ECE  /  KAFE" else "AĞ EKİBİ"
+            ad.text = bolum.baslik
+            ihbar.text = if (ag.basladi) {
+                "Adım ${ag.adim + 1}/3   ·   ${ag.gorev}"
+            } else "“${bolum.mesaj}”"
+            gir.text = if (ag.basladi) "Devam et  →" else if (bolum == AgBolumu.IKIZ) "Wi-Fi listesini aç  →" else "Haritayı aç  →"
+            masa.contentDescription = "${bolum.baslik}. ${gir.text}"
+            return
+        }
         val saat = if (mod == Mod.GECE) "02:18" else "21:46"
         val tur = mod.tur.uppercase(Locale.forLanguageTag("tr"))
-        bilgi.text = "$saat  •  " + if (oyun == null) tur else "VAKA #${oyun.vaka.no}"
-        if (oyun != null) ihbar.typeface = Typeface.MONOSPACE
+        bilgi.text = "$saat  •  $tur" + if (oyun == null || mod == Mod.GECE) "" else "  #${oyun.vaka.no}"
         ad.text = mod.baslik
         ihbar.text = if (oyun != null) {
             val puan = if (oyun.egitim) "" else "  ·  ${oyun.puan} puan"
-            "${oyun.sayi}/3 bulgu$puan"
+            "${oyun.sayi}/3 bulgu$puan\nSırada  ·  ${oyun.ders}"
         } else when (mod) {
-            Mod.EGITIM -> "“Burs ofisinden bir e-posta geldi. Bağlantıya tıkladım ama açılan sayfa bizimki değildi.”"
+            Mod.EGITIM -> "“Geçen dönemki mesajı hatırlıyor musun? Turnuva grubuna yine bir burs formu geldi. Okul mu göndermiş?”"
             Mod.GECE -> "“Saat 02:10’da projemi kaydettim. Sekiz dakika sonra klasörü açtığımda dosyam yoktu.”"
             Mod.BURS -> "Aynı burs mesajı yine kampüste dolaşıyor. Bu kez laboratuvardan gizli bir belge gönderilmiş."
         }
-        gir.text = if (oyun == null) "Masaya geç  →" else "Devam et  →"
+        gir.text = when {
+            oyun != null -> "Devam et  →"
+            mod == Mod.EGITIM -> "E-postayı aç  →"
+            else -> "Masaya geç  →"
+        }
         gir.contentDescription = "${mod.baslik}, ${mod.tur}. ${gir.text}"
         masa.contentDescription = "Kulaklıklı bir genç bilgisayar başında. ${gir.contentDescription}"
     }
@@ -156,9 +171,9 @@ class Masa(
             alan.set(0f, y, width.toFloat(), y + 1402f * k)
             val yukari = y.coerceAtLeast(0f)
             ust.shader = LinearGradient(0f, yukari, 0f, maxOf(masa.top * 1.4f, yukari + 212f * k),
-                zemin, 0x00101228, Shader.TileMode.CLAMP)
+                GECE, 0x00101228, Shader.TileMode.CLAMP)
             golge.shader = LinearGradient(0f, sinir - 176f * k, 0f, sinir + 120f * k,
-                intArrayOf(0x00101228, 0xF0101228.toInt(), zemin), floatArrayOf(0f, 0.59f, 1f), Shader.TileMode.CLAMP)
+                intArrayOf(0x00101228, 0xF0101228.toInt(), GECE), floatArrayOf(0f, 0.59f, 1f), Shader.TileMode.CLAMP)
             val ustKedi = (y + 751f * k).toInt() - masa.top
             kedi.layout(0, ustKedi, (258f * k).toInt(), ustKedi + (216f * k).toInt())
         }
@@ -167,7 +182,7 @@ class Masa(
             val anima = hasWindowFocus() && isShown && ValueAnimator.areAnimatorsEnabled()
             val simdi = SystemClock.uptimeMillis()
             val t = if (anima) (simdi - baslangic) / 1000f else 5.6f
-            c.drawColor(zemin)
+            c.drawColor(GECE)
             boya.alpha = 255
             c.drawBitmap(cizimler.oda, null, alan, boya)
             c.save()
@@ -191,20 +206,20 @@ class Masa(
     init {
         isFillViewport = true
         isVerticalScrollBarEnabled = false
-        setBackgroundColor(zemin)
+        setBackgroundColor(GECE)
         val satir = Sahne()
         val kenar = dp(22)
         satir.addView(LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(kenar, dp(6), dp(14), 0)
-            addView(metin(">_ ", 26, nane).apply { typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD) })
-            addView(metin("KARAKUTU", 24, beyaz).apply {
+            addView(metin(">_ ", 26, NANE).apply { typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD) })
+            addView(metin("KARAKUTU", 24, KREM).apply {
                 typeface = kalin
                 paint.textSkewX = -0.1f
                 letterSpacing = 0.07f
                 setShadowLayer(dp(4).toFloat(), 0f, 2f, 0xFF090A17.toInt())
             }, genis())
-            addView(context.portre(R.drawable.analist, nane).apply {
+            addView(context.portre(R.drawable.analist, NANE).apply {
                 contentDescription = "Profili aç"
                 setOnClickListener { profilAc() }
             }, dp(58), dp(58))
@@ -225,7 +240,7 @@ class Masa(
             setPadding(kenar, 0, kenar, 0)
             bilgi.typeface = Typeface.MONOSPACE
             bilgi.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ay, 0, 0, 0)
-            bilgi.compoundDrawableTintList = ColorStateList.valueOf(nane)
+            bilgi.compoundDrawableTintList = ColorStateList.valueOf(NANE)
             bilgi.compoundDrawablePadding = dp(8)
             addView(bilgi)
             ad.typeface = kalin
@@ -240,7 +255,6 @@ class Masa(
             setMargins(kenar, dp(16), kenar, dp(16))
         })
         ihbariGoster()
-        val en = if (resources.configuration.screenWidthDp > 600) dp(600) else -1
-        addView(satir, FrameLayout.LayoutParams(en, -2, Gravity.CENTER_HORIZONTAL))
+        addView(satir, context.ortala(600))
     }
 }
