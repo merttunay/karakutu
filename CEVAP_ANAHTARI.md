@@ -1,10 +1,14 @@
 # Karakutu · Cevap anahtarı
 
-**v0.13.0** · **Vakalar** sekmesinden ilgili modu seç. Yeni bir vaka için **Masaya geç** düğmesine dokun. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler. **Bulgular** düğmesinden hangi cevapları kaydettiğini kontrol edebilirsin.
+**v0.17.0** · **Vakalar** sekmesinden ilgili modu seç. Eğitimde **E-postayı aç**, puanlı yeni vakalarda **Masaya geç** düğmesini kullan. Puanlı kararları **Onayla** ile kesinleştir. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler. **Bulgular** düğmesinden hangi cevapları kaydettiğini kontrol edebilirsin.
 
 ## Sahte Burs · Eğitim
 
+E-posta zaten açıldıysa ilk komutu atlayabilir, **Form** satırını seçerek ilk bulguyu ekleyebilirsin. Adresi doğrudan seçtiysen üçüncü komuttan devam et.
+
 **Vaka #101** her açılışta aynı kayıtları kullanır. Üç bulgu sırasıyla `ada-kayit.test`, `LAB-17` ve `kayit.pdf`. Son komut `izole LAB-17`.
+
+Üçüncü komutu yazmak yerine **Bilgisayarları incele** ile de kurabilirsin: **192.0.2.27** kartına dokun → **Sahte adresi arayan bu** → **Komutu birlikte kuralım** → `tshark`, `-r dns.pcap`, `| grep ada-kayit.test` → **Terminalde çalıştır**.
 
 ```text
 cat burs.eml
@@ -24,6 +28,19 @@ izole LAB-17
 | Kaynak cihaz | DNS kaydında sorgunun kaynağı `192.0.2.27`. Cihaz listesinde bu IP, `LAB-17` ile eşleşir. Bulgu olarak cihaz adını gir. |
 | Gizli belge | `LAB-17` iki dosya göndermiş. `kayit.pdf` gizli, `ek.pdf` genel. Diğer gizli dosya `form.pdf` ise `LAB-15` üzerinden gönderilmiş. |
 | Müdahale | `LAB-17` izole edilince yeni aktarımlar önlenir. Daha önce gönderilen dosya geri alınamaz. |
+
+## İkiz Sinyal · 22:37
+
+1. **Okulun kayıtlı profilini aç → Devam et**. Okulun ADA-KAMPUS ağı kurumsal, Ada-Misafir ağı açık. Aynı isim veya yüksek sinyal tek başına karar vermek için yetersiz.
+2. **ADA-KAMPUS · Bağlı · Açık → Şüpheli olarak işaretle**. Bağlı ağ okulun kayıtlı güvenlik türüyle uyuşmuyor.
+3. Önizlemede **https://ada-kayit.test/wifi** adresine dokun. Bu alan adı okulun ada.test alanının dışında. Başlıktaki okul adı kolayca taklit edilebilir.
+4. **Bağlantıyı kes → Bu ağı unut → Kampüs ekibine bildir**. Bağlantıyı kesmek kayıtlı profili bırakır. Doğrudan ağı unutmak da iki sorunu birden çözer. Ekip taklit ağı doğrular. **Aradaki Yabancı** düğmesiyle ilerle.
+
+## Aradaki Yabancı · 23:15
+
+1. **Okul**, **Aracı** ve **Telefon** kayıtlarını aç. 47 numaralı duyuru okulda başvuruların kapandığını söylüyor. Telefonda farklı bir metin ve burs bağlantısı var. **Duyuru yolda değişti** seçeneğine dokun.
+2. Doğrulanmış HTTPS canlandırmasında aynı üç noktayı tekrar aç. İki uçtaki metin aynı, ortadaki kayıt şifreli. **Veri geçti, metin okunamadı** seçeneğine dokun.
+3. Ece’nin tarayıcısı sitenin kimliğini doğrulayamıyor. **Sayfayı kapat ve okuldan doğrula** seçeneğini kullan. Tek başına bu uyarı saldırının kanıtı sayılmaz. **Gece Oturumu** ile laboratuvar ihbarına geç.
 
 ## Puanlı vakalarda kendi cevaplarını bulma
 
@@ -86,6 +103,22 @@ bulgu taslak.zip
 grep S-26 durum.log
 rapor
 ```
+
+## Son İz · 03:30
+
+Dört ana bölüm çözüldükten sonra **Vakalar → Son İz** yolunu izle.
+
+1. **Burs formu**, **Kafedeki Wi-Fi** ve **Değişen duyuru** kayıtlarını seç. Üçü de ada-kayit.test adresine çıkıyor. Kayıp proje kaydında yalnızca silme işlemi doğrulanmış. **İzleri birleştir** düğmesine dokun.
+2. Ağ ekibi cihazın etiketini K-41, ilk açılışını 22:31 olarak bildiriyor. Selin’in cihaz numarası, Can’ın saati farklı. **22:31 · Bora → Kaydı güvenliğe ilet** yolunu izle.
+3. Güvenlik Bora’yı yakalar. Sonradan gelen laboratuvar görüntüleri silme işlemini de doğrular. **Vakalara dön** ile kapat. Yakalanma sahnesini tekrar izleyebilirsin.
+
+**Hikâye 02 · Çifte Çekim** bu sürümde kilitlidir. Açmak için bir komut veya görev yoktur.
+
+## Gece Turnuvası · Mini vaka
+
+1. **Vakalar → Gece Turnuvası → İzleyici** ile panoyu aç. Yayın odasının sarı ekip kartına dokun. Afişte maçın yeri ve saati, kartta kapının kodu var.
+2. **Final afişi** açık kalsın. **Ekip kartı** anahtarını kapat ve **Ayarları uygula** düğmesine dokun. İki paylaşımı da gizlemek izleyicileri duyurusuz bırakır.
+3. Önce **Geçişi dene** düğmesine dokun. Ekran görüntüsündeki **AY 07** hâlâ çalışır. **Ekip kodunu yenile** ile ekibe **MAVİ 24** gönder. Kapıyı herkese kilitlediysen kilidi aç. **Geçişi dene** ile kopyanın reddedildiğini ve Ece’nin geçebildiğini doğrula.
 
 ## Sunum öncesi kontrol
 
