@@ -65,6 +65,7 @@ abstract class Kabuk {
 
     private fun uniq(args: List<String>, giris: List<String>?): List<String> {
         val say = args.firstOrNull() == "-c"
+        require(args.drop(if (say) 1 else 0).none { it.startsWith("-") }) { "uniq: yalnızca -c desteklenir." }
         val gruplar = mutableListOf<Pair<String, Int>>()
         for (s in oku(if (say) args.drop(1) else args, giris)) {
             val son = gruplar.lastOrNull()

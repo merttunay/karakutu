@@ -29,7 +29,7 @@ class Komutlar(private val vaka: Vaka, private val gecmis: List<String>) : Kabuk
     }
 
     private fun tshark(args: List<String>): List<String> {
-        require(args.take(2) == listOf("-r","dns.pcap")) { "Lab kullanımı: tshark -r dns.pcap" }
+        require(args.take(2).map { it.removePrefix("./") } == listOf("-r","dns.pcap")) { "Lab kullanımı: tshark -r dns.pcap" }
         val filtre = args.drop(2)
         require(filtre.isEmpty() || filtre == listOf("-Y","dns")) { "Filtre: -Y dns veya | grep METİN" }
         dosya("dns.pcap")

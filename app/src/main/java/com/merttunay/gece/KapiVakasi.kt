@@ -20,6 +20,9 @@ class KapiVakasi {
     var ekran = ""
         private set
     private var esik = 0
+    private var ikinciEngelli = false
+    // İzinli hydra testinin yanlış denemeleri. Bunlar da sunucunun kaydına düşer.
+    private var testDenemesi = 0
     val gecmis = mutableListOf<String>()
     val bitti get() = adim == ADIMLAR.size
     val basladi get() = adim > 0 || gecmis.isNotEmpty()
@@ -40,6 +43,11 @@ class KapiVakasi {
             if (i == 17 || i == 33) add(yanlis(i, 52, "mert", KUTUPHANE, 60 + i))
         }
         if (adim >= 3) for (i in 1..9) add(yanlis(i * 5, 54, "ece", IKINCI, 100 + i))
+        for (i in 0 until testDenemesi) {
+            add(yanlis(i % 60, 56 + i / 60, "ece", BEN, 200 + i))
+            if (i == LISTE.indexOf(ESKI_SIFRE) - 1) add("Dec 21 00:56:%02d giris sshd[%d]: Accepted password for ece from %s port %d ssh2"
+                .format(i + 1, 2411 + i, BEN, 40301 + i))
+        }
     }
 
     private val dosyalar: Map<String, List<String>> get() = mapOf(
@@ -70,8 +78,15 @@ class KapiVakasi {
     // --- Ağ ve savunma araçları ---
 
     private fun nmap(args: List<String>): List<String> {
-        val hedef = args.lastOrNull { !it.startsWith("-") } ?: hata("nmap’e hangi sunucuya bakacağını söyle.")
-        if (hedef != SUNUCU && hedef != "giris.ada.test") hata("$hedef için iznin yok. İzin yalnızca $SUNUCU için geçerli. cat izin.txt")
+        if (args.any { it.startsWith("-p") }) hata("-p bu vakada yok. nmap zaten yaygın kapıların hepsine bakar.")
+        args.firstOrNull { it.startsWith("-") && it !in NMAP_SECENEKLERI }?.let {
+            hata("nmap: $it seçeneği bu vakada yok. Kullanabileceklerin: ${NMAP_SECENEKLERI.joinToString(" ")}")
+        }
+        val hedefler = args.filterNot { it.startsWith("-") }
+        if (hedefler.isEmpty()) hata("nmap’e hangi sunucuya bakacağını söyle.")
+        hedefler.firstOrNull { it != SUNUCU && it != "giris.ada.test" }?.let {
+            hata("$it için iznin yok. İzin yalnızca $SUNUCU için geçerli. cat izin.txt")
+        }
         val surum = args.any { it == "-sV" || it == "-A" }
         val baslik = if (surum) "PORT    STATE SERVICE VERSION" else "PORT    STATE SERVICE"
         val sonuc = listOf(
@@ -87,13 +102,17 @@ class KapiVakasi {
         return sonuc
     }
 
+    // Seçenekten sonraki değer. Yerinde başka bir seçenek varsa değer eksik demektir.
+    private fun deger(args: List<String>, secenek: String) =
+        if (secenek in args) args.getOrNull(args.indexOf(secenek) + 1)?.takeUnless { it.startsWith("-") } else null
+
     fun izinGerekli(komut: String) = !izin && adim >= 4 && Regex("""(sudo\s+)?hydra\b.*""").matches(komut.trim())
 
     private fun hydra(args: List<String>): List<String> {
         if (adim < 4) hata("Önce saldırıyı durdur ve sunucuda hangi kapıların açık olduğuna bak.")
-        if (!izin) hata("Önce test iznini oku: cat izin.txt")
-        val hesap = args.getOrNull(args.indexOf("-l") + 1).takeIf { "-l" in args } ?: hata("Hangi hesabı deneyeceğini ekle: -l ece")
-        val liste = args.getOrNull(args.indexOf("-P") + 1).takeIf { "-P" in args } ?: hata("Şifre listesini büyük P ile ekle: -P liste.txt")
+        if (!izin) hata("Bu test izin ister. Açılan pencerede izni onayla.")
+        val hesap = deger(args, "-l") ?: hata("Hangi hesabı deneyeceğini ekle: -l ece")
+        val liste = deger(args, "-P") ?: hata("Şifre listesini büyük P ile ekle: -P liste.txt")
         val hedef = args.firstOrNull { "://" in it } ?: hata("Hedefi servisle birlikte yaz: ssh://$SUNUCU")
         if (hedef.substringAfter("://").trimEnd('/').removeSuffix(":22") != SUNUCU) hata("Bu hedef için test iznin yok. İzin yalnızca $SUNUCU için geçerli.")
         if (!hedef.startsWith("ssh://")) hata("Bu testte SSH deneniyor: ssh://$SUNUCU")
@@ -104,7 +123,8 @@ class KapiVakasi {
         val kesildi = esik > 0
         val denenen = if (kesildi) LISTE.take(esik) else if (zayif) LISTE.take(LISTE.indexOf(ESKI_SIFRE) + 1) else LISTE
         val sonuc = mutableListOf("Hydra v9.5", "[DATA] ${LISTE.size} login tries (l:1/p:${LISTE.size})", "[DATA] attacking ssh://$SUNUCU:22/")
-        denenen.forEachIndexed { i, s -> sonuc.add("[ATTEMPT] \"ece\" - \"$s\" - ${i + 1} of ${LISTE.size}") }
+        testDenemesi = minOf(testDenemesi + denenen.count { !zayif || it != ESKI_SIFRE }, 240)
+        if ("-V" in args) denenen.forEachIndexed { i, s -> sonuc.add("[ATTEMPT] \"ece\" - \"$s\" - ${i + 1} of ${LISTE.size}") }
         when {
             kesildi -> {
                 sonuc.add("[ERROR] all children were disabled due too many connection errors")
@@ -147,7 +167,11 @@ class KapiVakasi {
                 if (adim == 2) adim++
                 listOf("1")
             }
-            IKINCI -> listOf("1", "→ Bu da engellendi. Saldırgan yine adres değiştirebilir, kalıcı bir kural gerekiyor.")
+            IKINCI -> {
+                if (adim < 3) hata("Bu adres kayıtlardaki saldırıyla eşleşmiyor.")
+                ikinciEngelli = true
+                listOf("1", "→ Bu da engellendi. Saldırgan yine adres değiştirebilir, kalıcı bir kural gerekiyor.")
+            }
             ARDA -> hata("Bu adres Arda’nın. Bir kez yanılmış, ardından giriş yapmış. Engel geri alındı.")
             KUTUPHANE -> hata("Bu kütüphane bilgisayarı. İki yanlış deneme insan hatası olabilir. Engel geri alındı.")
             else -> hata("Bu adres kayıtlardaki saldırıyla eşleşmiyor.")
@@ -167,7 +191,7 @@ class KapiVakasi {
     private fun durum(): List<String> {
         val engelli = buildList {
             if (adim >= 3) add(SALDIRGAN)
-            if (esik > 0) add(IKINCI)
+            if (ikinciEngelli || esik > 0) add(IKINCI)
             if (adim >= 8) add(BEN)
         }
         if (adim == 8) adim++
@@ -176,7 +200,7 @@ class KapiVakasi {
             "|  |- Total failed: ${kayitlar.count { "Failed password" in it }}", "|  `- File list: /var/log/auth.log",
             "`- Actions", "   |- Currently banned: ${engelli.size}",
             "   `- Banned IP list: ${engelli.joinToString(" ")}"
-        )
+        ) + if (BEN in engelli) listOf("→ $BEN senin test bilgisayarın. Kurduğun kural senin denemeni de engelledi.") else emptyList()
     }
 
     private fun passwd(args: List<String>): List<String> {
@@ -252,6 +276,7 @@ class KapiVakasi {
     }
 
     fun kayit() = JSONObject().put("adim", adim).put("izin", izin).put("esik", esik)
+        .put("sifreBekliyor", sifreBekliyor).put("ikinciEngelli", ikinciEngelli).put("testDenemesi", testDenemesi)
         .put("ekran", ekran).put("gecmis", JSONArray(gecmis)).toString()
 
     companion object {
@@ -265,20 +290,21 @@ class KapiVakasi {
 
         val SIFRELER = listOf("ece2027", "Kampus123!", "yagmur-kedi-saat-lamba")
         val IZIN = listOf(
-            "TEST İZNİ  /  Kampüs ağ ekibi", "Hedef : $SUNUCU (giris.ada.test)", "Hesap : ece, kendi onayıyla",
+            "TEST İZNİ  /  Kampüs ağ ekibi", "Hedef : $SUNUCU (giris.ada.test)", "Kaynak: $BEN (senin test bilgisayarın)", "Hesap : ece, kendi onayıyla",
             "Süre  : yalnızca bu gece", "İzinsiz bir sistemi denemek suçtur."
         )
+        private val NMAP_SECENEKLERI = listOf("-sV", "-A", "-Pn", "-sS", "-sT")
         private val LISTE = listOf("123456", "password", "qwerty", "111111", "sifre123", "ada1234",
             "kampus", "merhaba", "ece123", "ece2025", ESKI_SIFRE, "iloveyou")
         private val YARDIM = listOf(
             "ls   cat DOSYA         Dosyalara bak", "grep \"METİN\" DOSYA     Satırları süz", "awk '{print \$N}'        N. sütunu al",
-            "sort   uniq -c         Sırala, tekrarları say", "nmap -sV ADRES         Açık kapıları gör",
+            "sort   uniq -c         Sırala, tekrarları say", "head   tail   wc -l    Baştan, sondan al, satır say", "nmap -sV ADRES         Açık kapıları gör",
             "hydra -l -P ssh://     İzinli şifre testi", "fail2ban-client        Saldırgan adresleri engelle",
             "passwd HESAP           Şifreyi değiştir", "clear   history"
         )
 
         // Saldırı araçları analistin Kali’sinde, kayıt ve savunma araçları sunucuda çalışır.
-        fun istem(komut: String) = if (komut.substringBefore(' ') in listOf("nmap", "hydra")) "kali$" else "giris#"
+        fun istem(komut: String) = if (komut.removePrefix("sudo ").trimStart().substringBefore(' ') in listOf("nmap", "hydra")) "kali$" else "giris#"
 
         private const val HYDRA = "hydra -V -l ece -P liste.txt ssh://$SUNUCU"
         private val HYDRA_PARCALARI = listOf(
@@ -359,6 +385,14 @@ class KapiVakasi {
                     adim = json.getInt("adim").coerceIn(0, ADIMLAR.size)
                     izin = json.optBoolean("izin")
                     esik = json.optInt("esik").takeIf { it in 3..10 } ?: if (adim > 6) 5 else 0
+                    sifreBekliyor = adim == 5 && json.optBoolean("sifreBekliyor")
+                    ikinciEngelli = json.optBoolean("ikinciEngelli")
+                    // 0.20.0 ve öncesindeki kayıtlarda bu sayı yok, geçilen adımlardan çıkarılır.
+                    testDenemesi = json.optInt("testDenemesi", when {
+                        adim > 7 -> LISTE.indexOf(ESKI_SIFRE) + esik
+                        adim > 4 -> LISTE.indexOf(ESKI_SIFRE)
+                        else -> 0
+                    }).coerceIn(0, 240)
                     ekran = json.optString("ekran")
                     json.optJSONArray("gecmis")?.let { a -> repeat(minOf(a.length(), 40)) { gecmis.add(a.optString(it)) } }
                 }

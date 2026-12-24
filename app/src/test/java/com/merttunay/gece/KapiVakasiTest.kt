@@ -1,5 +1,6 @@
 package com.merttunay.gece
 
+import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -100,5 +101,70 @@ class KapiVakasiTest {
             assertTrue(k, oyun.calistir(k).isNotEmpty())
         }
         assertEquals(6, oyun.adim)
+    }
+
+    private fun KapiVakasi.yanlisSayisi() = calistir("fail2ban-client status sshd").first { "Total failed" in it }.substringAfter(": ").toInt()
+
+    @Test fun hydraSecenekleriGercektenIsler() {
+        val oyun = KapiVakasi().coz(4)
+        assertTrue(oyun.calistir("hydra -l -P liste.txt ssh://192.0.2.10").first().contains("-l ece"))
+        assertTrue(oyun.calistir("hydra -l ece -P ssh://192.0.2.10").first().startsWith("!"))
+        assertEquals(4, oyun.adim)
+        val sessiz = oyun.calistir("hydra -l ece -P liste.txt ssh://192.0.2.10")
+        assertTrue(sessiz.none { "[ATTEMPT]" in it } && sessiz.any { "password: ece2026" in it })
+        assertEquals(5, oyun.adim)
+    }
+
+    @Test fun testDenemeleriSunucuKaydinaDuser() {
+        val once = KapiVakasi().coz(4).yanlisSayisi()
+        val sonra = KapiVakasi().coz(5)
+        assertEquals(once + 10, sonra.yanlisSayisi())
+        assertEquals(1, sonra.calistir("grep Accepted auth.log | grep -F \"192.0.2.5 \"").size)
+        val son = KapiVakasi().coz(8)
+        assertEquals(once + 15, KapiVakasi.yukle(son.kayit()).yanlisSayisi())
+        val eski = JSONObject(son.kayit()).apply { remove("testDenemesi") }.toString()
+        assertEquals(once + 15, KapiVakasi.yukle(eski).yanlisSayisi())
+        assertTrue(KapiVakasi.yukle(son.kayit()).calistir("fail2ban-client status sshd").last().contains("senin test bilgisayarın"))
+    }
+
+    @Test fun elleEngellenenAdresListedeKalir() {
+        val erken = KapiVakasi().coz(2)
+        assertTrue(erken.calistir("fail2ban-client set sshd banip 203.0.113.77").first().startsWith("!"))
+        val oyun = KapiVakasi().coz(3)
+        assertTrue(oyun.calistir("fail2ban-client status sshd").none { "203.0.113.77" in it })
+        oyun.calistir("fail2ban-client set sshd banip 203.0.113.77")
+        for (k in listOf(oyun, KapiVakasi.yukle(oyun.kayit())))
+            assertTrue(k.calistir("fail2ban-client status sshd").any { it.endsWith("203.0.113.50 203.0.113.77") })
+    }
+
+    @Test fun nmapBilinmeyenSecenegiAciklar() {
+        val oyun = KapiVakasi().coz(3)
+        assertTrue(oyun.calistir("nmap -xyz 192.0.2.10").first().contains("-xyz"))
+        for (k in listOf("nmap 192.0.2.10 -p 22", "nmap -p22 192.0.2.10")) assertTrue(k, oyun.calistir(k).first().startsWith("! -p"))
+        assertTrue(oyun.calistir("nmap -sV 192.0.2.10 192.0.2.99").first().contains("192.0.2.99 için iznin yok"))
+        assertEquals(3, oyun.adim)
+        oyun.calistir("sudo nmap -Pn -sS -sV 192.0.2.10")
+        assertEquals(4, oyun.adim)
+    }
+
+    @Test fun sifreSecimiKayittaKalir() {
+        val oyun = KapiVakasi().coz(5)
+        oyun.calistir("passwd ece")
+        val devam = KapiVakasi.yukle(oyun.kayit())
+        assertTrue(devam.sifreBekliyor)
+        assertEquals("", devam.sifreSec(KapiVakasi.SIFRELER[2]))
+        assertTrue(devam.adim == 6 && !KapiVakasi.yukle(devam.kayit()).sifreBekliyor)
+    }
+
+    @Test fun sudoIstemiDegistirmez() {
+        for (k in listOf("hydra -V", "sudo hydra -V", "nmap x", "sudo nmap x")) assertEquals(k, "kali$", KapiVakasi.istem(k))
+        for (k in listOf("sudo passwd ece", "cat izin.txt", "sudo", "")) assertEquals(k, "giris#", KapiVakasi.istem(k))
+    }
+
+    @Test fun basariliGirislerSaldirganinGiremediginiGosterir() {
+        val oyun = KapiVakasi()
+        assertTrue(oyun.calistir("grep Accepted auth.log").last().contains("içeri girememiş"))
+        assertTrue(!oyun.calistir("grep Accepted auth.log | grep arda").last().contains("içeri girememiş"))
+        assertEquals(0, oyun.adim)
     }
 }
