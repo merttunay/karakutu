@@ -1,4 +1,4 @@
-# Karakutu · v0.20.1
+# Karakutu · v0.20.2
 
 Karakutu, bir öğrenci yurdunda başlayan çevrimdışı siber güvenlik oyunu. Ece’nin ilettiği burs e-postasını incele, kampüs kafesindeki Wi-Fi bilmecesini çöz ve bir duyurunun yolda nasıl değiştiğini keşfet. Laboratuvardan gelen ihbarı araştırıp gecenin sonunda burs tuzağını kimin kurduğunu bul.
 
@@ -65,7 +65,7 @@ Zarf, klasör, kilit, uyku ve kalp simgeleri [Twemoji](https://github.com/twitte
 - Gece Oturumu’nda **cat**, **grep** ve **Dosyalar** düğmeleri yalnızca başlangıç verir, aranacak değeri sen yazarsın.
 - Sarı çerçeveli seçenekler bulgu veya müdahale kararıdır. Eğitimde hemen uygulanır, puanlı vakalarda **Onayla** veya **Vazgeç** seçersin.
 - Yanlış karar kırmızı kutuda açıklanır. İncelediğin kayıtlar ekranda kalır.
-- Her bulgu için `bulgu DEĞER` yazabilirsin. İlgili kanıtı görmeden yapılan doğru tahmin kabul edilmez.
+- Her bulgu için `bulgu DEĞER` yazabilirsin. İlgili kanıtı görmeden yapılan doğru tahmin kabul edilmez. Bir kaydı erkenden açtıysan, sırası gelince ona yeniden bakarsın.
 - **Bulgular** düğmesi kaydettiğin cevapları, gelen mesajları ve dayandıkları kayıt satırını gösterir. **Komuta ekle** değeri satıra aktarır. Gece Oturumu’nda aynı yerden zaman çizelgesi de açılır.
 - **Yardım** komut listesini ve ipucunu açar. Sağ üstteki **⋯** menüsünde son komutlar, komut ve dosya adı ekleme, `TAB` tamamlaması, `|` borusu ve **Vakayı baştan başlat** var.
 - `help`, `gorev`, `ipucu`, `history`, `clear` ile yukarı ve aşağı oklar da çalışır. `grep` basit desenleri destekler, nokta gibi karakterleri olduğu gibi aramak için `grep -F` kullan.
