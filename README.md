@@ -1,6 +1,6 @@
-# Karakutu · v0.20.0
+# Karakutu · v0.20.1
 
-Karakutu, bir öğrenci yurdunda başlayan çevrimdışı siber güvenlik oyunu. Ece’nin ilettiği burs formunu incele, kampüs kafesindeki Wi-Fi bilmecesini çöz ve bir duyurunun yolda nasıl değiştiğini keşfet. Laboratuvardan gelen ihbarı araştırıp gecenin sonunda burs tuzağını kimin kurduğunu bul.
+Karakutu, bir öğrenci yurdunda başlayan çevrimdışı siber güvenlik oyunu. Ece’nin ilettiği burs e-postasını incele, kampüs kafesindeki Wi-Fi bilmecesini çöz ve bir duyurunun yolda nasıl değiştiğini keşfet. Laboratuvardan gelen ihbarı araştırıp gecenin sonunda burs tuzağını kimin kurduğunu bul.
 
 ## İndir ve oyna
 
@@ -19,22 +19,22 @@ Geçen dönem Ece tam karşında otururken onun hesabından şüpheli bir burs m
 1. **21:46 · Sahte Burs** — Ece’nin ilettiği e-postadaki adresi kontrol et. DNS kayıtlarına önce dokunarak bak, sonra komutu parçalarından kur. Geri tuşu bir önceki aşamaya döner, açtığın kartlar ve kurduğun komut korunur. Terminaldeki kayıtları karşılaştırıp dışarı gönderilen belgeyi ve cihazı bul.
 2. **22:37 · İkiz Sinyal** — Kafedeki iki bağlantının adı aynı. Kayıtlı okul profilini ve Ece’nin hangi ağa bağlandığını incele. Açılan sayfada kanıta dokun. Telefonda yaptığın müdahalenin bağlantıya ve otomatik katılıma etkisini izle.
 3. **23:15 · Aradaki Yabancı** — Haritada okul, aracı ve telefon noktalarına dokun. Duyurunun ilk hâlini ve telefona gelen kopyayı karşılaştır. Doğrulanmış HTTPS denemesinde aynı yolu yeniden incele. Son olarak Ece’ye bir tarayıcı uyarısında yardım et.
-4. **02:18 · Gece Oturumu** — Teknik ekip, kontrolünü tamamladığı cihazı 00:40’ta tekrar kullanıma açtı. Şimdi bir öğrencinin sabah teslim edeceği turnuva projesi kayıp. Bu kez komutları sen kurarsın: hangi kayda bakacağına ve neyi arayacağına kendin karar ver. Oturumun izini sür ve durumuna göre müdahale et.
+4. **02:18 · Gece Oturumu** — Sahte Burs’tan sonra kontrol için kapatılan laboratuvar 00:40’ta yeniden açıldı. Şimdi bir öğrencinin sabah teslim edeceği turnuva projesi kayıp. Bu kez komutları sen kurarsın: hangi kayda bakacağına ve neyi arayacağına kendin karar ver. Oturumun izini sür ve durumuna göre müdahale et.
 
 İki ağ vakasında **İpucu** ve yeniden deneme ücretsiz. Ekrandan çıkarsan incelediğin noktalar dâhil ilerlemen korunur. **Tekrar oyna** seçtiğin ağ vakasını başa alır, rozeti korur. Dört ana bölümü çözdüğünde **Vakalar → 03:30 · Son İz** açılır.
 
 ### Son İz
 
-İlk nöbetin kapanışında ortak adrese çıkan üç kaydı işaretle ve **İzleri birleştir** düğmesine bas. Ece’nin gönderdiği kamera kayıtlarını cihazın etiketi ve ilk açılış saatiyle karşılaştır. Seçimini **Kaydı güvenliğe ilet** ile doğrula. Yanlış eşleşmede ipucunu okuyup tekrar dene. Doğru kayıtta yakalanma sahnesi açılır, Bora burs tuzağını neden kurduğunu ve projeyi neden sildiğini anlatır, dosya kapanır. Son sahneyi Vakalar menüsünden yeniden izleyebilirsin.
+İlk nöbetin kapanışında ortak adrese çıkan üç kaydı işaretle ve **İzleri birleştir** düğmesine bas. Güvenliğin paylaştığı kamera kayıtlarını cihazın etiketi ve ilk açılış saatiyle karşılaştır. Seçimini **Güvenliğe bildir** ile doğrula. Yanlış eşleşmede ipucunu okuyup tekrar dene. Doğru kayıtta yakalanma sahnesi açılır, Bora burs tuzağını neden kurduğunu ve projeyi neden sildiğini anlatır, dosya kapanır. Son sahneyi Vakalar menüsünden yeniden izleyebilirsin.
 
 ### Ek görev · Kapıdaki Deneme
 
-**00:54** · Ece’nin telefonuna giriş uyarıları yağıyor. **Vakalar → Ek görev** altından aç. Dokuz adımda gerçek araçların komutlarını kullanırsın:
+**00:54** · Ece’nin telefonuna giriş uyarıları yağıyor. Bu saldırının burs tuzağıyla bağı yok. **Vakalar → Ek görev** altından aç. Dokuz adımda gerçek araçların komutlarını kullanırsın:
 
 1. `grep`, `awk`, `sort` ve `uniq` ile giriş kayıtlarında saldıran adresi bul.
 2. `fail2ban-client` ile adresi engelle, `nmap` ile sunucunun açık kapılarına bak.
-3. İzinli testte `hydra` ile Ece’nin şifresini dene, sonra `passwd` ile değiştir.
-4. Yanlış deneme hakkını sınırla, aynı `hydra` komutunu tekrar çalıştır ve savunmanın onu yarıda kesmesini izle.
+3. İzinli testte `hydra` ile Ece’nin şifresini dene, sonra `passwd` ile değiştir. Güçlü örneği sen seçersin, Ece kendi şifresini ona göre belirler.
+4. Yanlış deneme hakkını sınırla, aynı `hydra` komutunu tekrar çalıştır ve savunmanın onu yarıda kesmesini izle. Son adımda engellenen adreslere bak.
 
 Komutu elle yazabilir veya açıklamalı parçalara dokunarak kurabilirsin. Her adımda işe yaramayan parçalar da vardır. Yanlış komut puan düşürmez, nedenini açıklar. İpucu ücretsizdir. Vakayı çözünce **Kalkan** rozeti açılır.
 
@@ -90,7 +90,7 @@ Alt çubukta üç sekme var.
 
 Bu depoyu klonlayıp `settings.gradle.kts` dosyasının yer aldığı klasörü Android Studio ile aç. Android SDK 37 kurulduktan ve Gradle eşitlemesi tamamlandıktan sonra **Run** düğmesine bas. Uygulama Android 8 ve üzerinde çalışır. İlk derleme için bağımlılıkların indirilmesi gerekebilir.
 
-Proje kökünde `./gradlew testDebugUnitTest` komutu kayıt, mod geçişi, puan ve sonuç geçmişi testlerini çalıştırır. Deneme APK’sı için `./gradlew assembleDebug` kullan.
+Proje kökünde `./gradlew testDebugUnitTest` komutu bütün testleri çalıştırır: kayıt ve mod geçişi, puan ve sonuç geçmişi, terminal komutları, ağ vakaları, Kapıdaki Deneme ve Son İz. Deneme APK’sı için `./gradlew assembleDebug` kullan.
 
 ## Puanlama
 
@@ -102,7 +102,7 @@ Android kaynakları `app/src/main/java/com/merttunay/gece` dizinindedir.
 
 1. MainActivity.kt masa, menü ve terminal arasındaki geçişleri yönetir. Hangi tam ekranın açık olduğunu tek bir `Ekran` değerinde tutar. Profili ve açık vakaları SharedPreferences üzerinden saklar. Komut önerileri yazı alanına gelir. Puanlı bulgu ve müdahale kararlarında önce onay ister. Kullanıcı komutu çalıştırınca sonucu ve yeni hedefi gösterir.
 2. Vaka.kt kurgusal dosya içeriklerini üretir. Açık vaka yüklenince kayıtlı rastgele sayı tohumu kullanılarak aynı veriler yeniden üretilir.
-3. Kabuk.kt iki terminalin ortak kısmıdır. Komut satırını ayırır, `grep`, `awk`, `sort`, `uniq`, `head`, `tail` ve `wc` süzmelerini yapar. Komutlar.kt buna burs ve gece vakalarının komutlarını ekler. Örneğin `tshark -r dns.pcap | grep ders` komutunda ilk işlem metin satırları döndürür. İkinci işlem bu satırları süzer.
+3. Kabuk.kt iki terminalin ortak kısmıdır. Komut satırını ayırır, `grep`, `awk`, `sort`, `uniq`, `head`, `tail` ve `wc` süzmelerini yapar. Komutlar.kt buna burs ve gece vakalarının komutlarını ekler. DNS satırlarında okun solu soruyu soran bilgisayar, sağı okulun DNS sunucusudur. Örneğin `tshark -r dns.pcap | grep ders` komutunda ilk işlem metin satırları döndürür. İkinci işlem bu satırları süzer.
 4. Terminal.kt görülen kanıtları, bulguları, hata sayısını ve puanı tutar. Hangi adımın ve ipucunun gösterileceğini belirler. Gece Oturumu’nda önce ücretsiz ipuçlarını, sonra ücretli hazır komutu açar. Bir bulgu kaydedilince dayandığı kaynakların incelenmiş olmasını da kontrol eder.
 5. GeceOturumu.kt ihbarı ve günlükleri üretir. Ekranda hangi kanıtların göründüğünü, sıradaki görevi ve oturumun son durumuna göre doğru müdahaleyi belirler.
 6. AnaMenu.kt profil bilgilerini, vaka listesini, hikâye ilerlemesini, rozetleri ve son sonuçları gösterir.
@@ -114,7 +114,7 @@ Android kaynakları `app/src/main/java/com/merttunay/gece` dizinindedir.
 12. AgEkrani.kt oyuncunun seçimlerini işler. AgCizimi.kt sinyal simgesini ve hareketli paketleri Canvas ile çizer. CihazAyirma.kt eğitimin ve puanlı Sahte Burs’un sonunda belge akışının nasıl kesildiğini gösterir. Bunların tamamı kurgu. Uygulama gerçek ağları taramaz ve şifre almaz.
 13. DnsAdimi.kt eğitimin DNS adımını üç sayfada anlatır: bilgisayarların sorduğu adreslere bakma, aracı tanıma, komutu kurma. Kurulan komut terminale aynen gönderilir ve elle yazılmış gibi çalışır.
 14. GirisHikayesi.kt nöbetin nasıl başladığını üç sayfalık çizgi romanla anlatır ve kareleri sırayla açar. CizgiRoman.kt tek bir kareyi ve konuşma balonunu çizer. Her kare, büyük bir çizimin hangi noktasını göstereceğini bilir; böylece aynı görsel farklı ekran boylarında doğru yerden kırpılır. NobetRaporu.kt bulguları ve yakalanma sahnesini gösterir. DosyaAkisi.kt işaretlenen kayıtları ve kamera seçimini kontrol eder, ilerlemeyi saklar.
-15. KapiVakasi.kt Kapıdaki Deneme’nin kayıtlarını üretir, Kabuk.kt’deki süzmelere `nmap`, `hydra`, `passwd` ve `fail2ban-client` komutlarını ekler. Savunma ayarı saklanır, bu yüzden aynı `hydra` komutu kuraldan önce ve sonra farklı sonuç verir. KapiEkrani.kt bu vakanın terminalini ve komut parçalarını gösterir.
+15. KapiVakasi.kt Kapıdaki Deneme’nin kayıtlarını üretir, Kabuk.kt’deki süzmelere `nmap`, `hydra`, `passwd` ve `fail2ban-client` komutlarını ekler. İzinli testin yanlış denemeleri de giriş kaydına eklenir. Savunma ayarı saklanır, bu yüzden aynı `hydra` komutu kuraldan önce ve sonra farklı sonuç verir. KapiEkrani.kt bu vakanın terminalini ve komut parçalarını gösterir.
 
 **Sunum örneği**
 

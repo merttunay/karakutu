@@ -1,6 +1,6 @@
 # Karakutu · Cevap anahtarı
 
-**v0.20.0** · **Vakalar** sekmesinden ilgili modu seç. Eğitimde **E-postayı aç**, puanlı yeni vakalarda **Masaya geç** düğmesini kullan. Puanlı kararları **Onayla** ile kesinleştir. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler. **Bulgular** düğmesinden hangi cevapları kaydettiğini kontrol edebilirsin.
+**v0.20.1** · **Vakalar** sekmesinden ilgili modu seç. Eğitimde **E-postayı aç**, puanlı yeni vakalarda **Masaya geç** düğmesini kullan. Puanlı kararları **Onayla** ile kesinleştir. Aşağıdaki komutları oyunun terminalinde **her satır için ayrı ayrı** çalıştır. Oyun, bulguyu kabul etmeden önce ilgili kanıtı ekranda görmeni bekler. **Bulgular** düğmesinden hangi cevapları kaydettiğini kontrol edebilirsin.
 
 ## Sahte Burs · Eğitim
 
@@ -25,8 +25,8 @@ izole LAB-17
 | Karar | Kanıt |
 | --- | --- |
 | Sahte alan adı | `destek.ada.test` kurumun alt alanıdır. Formun adresi `ada-kayit.test` ise kurumun alanı dışında kalır. |
-| Kaynak cihaz | DNS kaydında sorgunun kaynağı `192.0.2.27`. Cihaz listesinde bu IP, `LAB-17` ile eşleşir. Bulgu olarak cihaz adını gir. |
-| Gizli belge | `LAB-17` iki dosya göndermiş. `kayit.pdf` gizli, `ek.pdf` genel. Diğer gizli dosya `form.pdf` ise `LAB-15` üzerinden gönderilmiş. |
+| Kaynak cihaz | DNS kaydında okun solundaki kaynak `192.0.2.27`. Sağdaki `192.0.2.1` okulun DNS sunucusu. Cihaz listesinde bu IP, `LAB-17` ile eşleşir. Bulgu olarak cihaz adını gir. |
+| Gizli belge | `LAB-17` iki dosya göndermiş. `kayit.pdf` gizli, `ek.pdf` genel. Diğer gizli dosya `form.pdf` ise `LAB-15` üzerinden okulun kendi sunucusuna gönderilmiş. |
 | Müdahale | `LAB-17` izole edilince bağlantının koptuğunu gösteren kısa bir sahne açılır ve yeni aktarımlar önlenir. Daha önce gönderilen dosya geri alınamaz. |
 
 ## İkiz Sinyal · 22:37
@@ -34,7 +34,7 @@ izole LAB-17
 1. **Okulun kayıtlı profilini aç → Devam et**. Okulun ADA-KAMPUS ağı kurumsal, Ada-Misafir ağı açık. Aynı isim veya yüksek sinyal tek başına karar vermek için yetersiz.
 2. **ADA-KAMPUS · Bağlı · Açık → Şüpheli olarak işaretle**. Bağlı ağ okulun kayıtlı güvenlik türüyle uyuşmuyor.
 3. Önizlemede **https://ada-kayit.test/wifi** adresine dokun. Bu alan adı okulun ada.test alanının dışında. Başlıktaki okul adı kolayca taklit edilebilir.
-4. **Bağlantıyı kes → Bu ağı unut → Kampüs ekibine bildir**. Bağlantıyı kesmek kayıtlı profili bırakır. Doğrudan ağı unutmak da iki sorunu birden çözer. Ekip taklit ağı doğrular. **Aradaki Yabancı** düğmesiyle ilerle.
+4. **Bağlantıyı kes → Bu ağı unut → Kampüs ekibine bildir**. Bağlantıyı kesmek kayıtlı profili bırakır. Doğrudan ağı unutmak da iki sorunu birden çözer. Ekip taklit ağı doğrular ve yayınını kapatır. **Aradaki Yabancı** düğmesiyle ilerle.
 
 ## Aradaki Yabancı · 23:15
 
@@ -49,7 +49,7 @@ Yeni bir denemede değerler değişebilir. **Devam et** ile açtığında kayıt
 ### Sahte Burs · Puanlı
 
 1. `cat burs.eml` çıktısında **Form** adresini bul. `https://` ile sonraki `/` arasındaki alan adını `bulgu` komutuyla kaydet.
-2. `tshark -r dns.pcap` çıktısında o alanın satırındaki IP’yi bul. `cat cihazlar.csv` ile aynı IP’nin sağındaki cihaz adını okuyup ikinci bulgu olarak gir.
+2. `tshark -r dns.pcap` çıktısında o alanın satırında okun solundaki IP’yi bul. `cat cihazlar.csv` ile aynı IP’nin sağındaki cihaz adını okuyup ikinci bulgu olarak gir.
 3. `cat aktarim.log` çıktısında yalnızca o cihazın gönderdiği iki PDF’yi al. `exiftool -Subject *.pdf` çıktısında bu ikisinden `GIZLI` yazanı seç. Dosya adını uzantısıyla kaydet.
 4. `izole` komutuna ikinci bulgudaki cihaz adını ekle.
 
@@ -73,12 +73,12 @@ Bu vakada hazır komut önerilmez. **cat**, **grep** ve **Dosyalar** düğmeleri
 
 | Adım | Hangi kayda bakacaksın? | Hangi değeri gireceksin? |
 | --- | --- | --- |
-| 1. Şüpheli cihaz | `cat ihbar.txt` ile hesabı ve öğrencinin kendi cihazını öğren. `cat giris.log` içinde aynı hesabın 02.13’teki `OK` satırını bul. | Satırın sonundaki `LAB` kodunu `bulgu` ile kaydet. `FAIL` satırlarını ele. |
+| 1. Şüpheli cihaz | `cat ihbar.txt` ile hesabı ve öğrencinin kendi cihazını öğren. `cat giris.log` içinde aynı hesabın 02:13’teki `OK` satırını bul. | Satırın sonundaki `LAB` kodunu `bulgu` ile kaydet. `FAIL` satırlarını ele. |
 | 2. Oturum kodu | `cat oturum.csv` içinde hesap, cihaz ve saati birlikte eşleştir. Aynı cihazı başka biri de kullanmış. | Son sütundaki `S-` ile başlayan kodu `bulgu` ile kaydet. |
-| 3. Silinen dosya | `cat islem.log` içinde seçtiğin oturumun `DELETE` satırını bul. `READ` yalnızca okuma işlemidir. | Dosyanın tam adını `bulgu` ile kaydet. |
+| 3. Silinen dosya | `cat islem.log` içinde seçtiğin oturumun `DELETE` satırını bul. `READ` okuma, `WRITE` kaydetme işlemidir. | Dosyanın tam adını `bulgu` ile kaydet. |
 | 4. Son karar | `cat durum.log` içinde yalnızca ikinci bulgudaki oturuma bak. | `ACTIVE` ise `kapat` ve oturum kodunu gir. `CLOSED` ise tek başına `rapor` yaz. |
 
-**Örnek A · Açık oturum** · Deniz kendi cihazı olarak `LAB-15` bildirmiş. 02.13’te `LAB-12` üzerinden açılan `S-22` oturumu `rapor.pdf` dosyasını silmiş. Son durum `ACTIVE`.
+**Örnek A · Açık oturum** · Deniz kendi cihazı olarak `LAB-15` bildirmiş. 02:13’te `LAB-12` üzerinden açılan `S-22` oturumu `rapor.pdf` dosyasını silmiş. Son durum `ACTIVE`.
 
 ```text
 cat ihbar.txt
@@ -111,8 +111,8 @@ rapor
 Dört ana bölüm çözüldükten sonra **Vakalar → Son İz** yolunu izle.
 
 1. **Burs formu**, **Kafedeki Wi-Fi** ve **Değişen duyuru** kayıtlarını seç. Üçü de ada-kayit.test adresine çıkıyor. Kayıp proje kaydında yalnızca silme işlemi doğrulanmış. **İzleri birleştir** düğmesine dokun.
-2. Ağ ekibi cihazın etiketini K-41, ilk açılışını 22:31 olarak bildiriyor. Selin’in cihaz numarası, Can’ın saati farklı. **22:31 · Bora → Kaydı güvenliğe ilet** yolunu izle.
-3. Güvenlik Bora’yı yakalar. İfadesinde nedenini anlatır: Sahte formla şifre toplamış, rakip takımdan birinin hesabına girip turnuva projesini silmiş. Laboratuvar görüntüleri bunu doğrular. **Vakalara dön** ile kapat. Yakalanma sahnesini tekrar izleyebilirsin.
+2. Ağ ekibi cihazın etiketini K-41, ilk açılışını 22:31 olarak bildiriyor. Selin’in cihaz numarası, Can’ın saati farklı. **22:31 · Bora → Güvenliğe bildir** yolunu izle.
+3. Güvenlik Bora’yı yakalar. İfadesinde nedenini anlatır: Sahte formla şifre ve belge toplamış, rakip takımdan birinin hesabına girip turnuva projesini silmiş. Laboratuvar görüntüleri bunu doğrular. **Vakalara dön** ile kapat. Yakalanma sahnesini tekrar izleyebilirsin.
 
 **Hikâye 02 · Çifte Çekim** bu sürümde kilitlidir. Açmak için bir komut veya görev yoktur.
 
@@ -132,7 +132,7 @@ hydra -V -l ece -P liste.txt ssh://192.0.2.10
 fail2ban-client status sshd
 ```
 
-İlk `hydra` komutunda **Testi başlat** seç. `passwd` sonrasında **yagmur-kedi-saat-lamba** şifresini öner. `maxretry` için 3 ile 10 arasındaki sayılar kabul edilir.
+İlk `hydra` komutunda **Testi başlat** seç. `passwd` sonrasında **yagmur-kedi-saat-lamba** örneğini seç. Son çıktıdaki `192.0.2.5` senin test bilgisayarın, kural onu da engeller. `maxretry` için 3 ile 10 arasındaki sayılar kabul edilir.
 
 ## Sunum öncesi kontrol
 
