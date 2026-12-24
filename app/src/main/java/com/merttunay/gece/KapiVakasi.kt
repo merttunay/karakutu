@@ -205,7 +205,12 @@ class KapiVakasi {
     private fun incele(satir: String, sonuc: List<String>): List<String> {
         if (adim == 0) {
             if (sonuc.size > 40 && sonuc.all { "Failed password" in it }) adim++
-            else if (sonuc.isNotEmpty() && sonuc.all { "Accepted" in it }) return sonuc + "→ Bunlar başarılı girişler. Bize yanlış denemeler lazım."
+            else if (sonuc.isNotEmpty() && sonuc.all { "Accepted" in it }) {
+                // Bütün başarılı girişler ekrandaysa saldırganın aralarında olmadığı görülür.
+                val hepsi = sonuc.size == kayitlar.count { "Accepted" in it }
+                return sonuc + if (hepsi) "→ Bunlar başarılı girişler. Aralarında Ece’nin hesabı yok, saldırgan içeri girememiş. Şimdi yanlış denemeleri bul."
+                    else "→ Bunlar başarılı girişler. Bize yanlış denemeler lazım."
+            }
         } else if (adim == 1) {
             if (sonuc.any { it.trim() == "48 $SALDIRGAN" }) adim++
             else sayimIpucu(satir, sonuc)?.let { return sonuc + it }
@@ -322,7 +327,7 @@ class KapiVakasi {
                 HYDRA, HYDRA_PARCALARI),
             KapiAdimi(true, "Şifrem on bir denemede mi bulundu? Hemen değiştirelim!",
                 "Ece’nin şifresini değiştir",
-                "passwd bir hesabın şifresini değiştirir. Komutu çalıştırınca yeni şifreyi birlikte seçeceksiniz.",
+                "passwd bir hesabın şifresini değiştirir. Komutu çalıştırınca güçlü bir örnek seç. Ece kendi şifresini ona göre belirleyecek.",
                 "passwd’den sonra hesabın adını yaz. Şifrede uzunluk ve rastgelelik, bilinen kalıplardan daha değerlidir.",
                 "passwd ece", listOf("arda" to "Arda’nın şifresi bulunmadı.", "passwd" to "Şifre değiştirir.", "ece" to "Şifresi bulunan hesap.")),
             KapiAdimi(false, "Şifre güçlendi ama saldırganın deneme hakkı hâlâ sınırsız.",

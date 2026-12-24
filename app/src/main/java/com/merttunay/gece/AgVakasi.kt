@@ -5,8 +5,8 @@ import org.json.JSONException
 import org.json.JSONObject
 
 enum class AgBolumu(val baslik: String, val saat: String, val mesaj: String) {
-    IKIZ("İkiz Sinyal", "22:37", "Molada kafeye geldim. Telefonum kampüs ağına bağlandı ama bu kez burs hesabımı soruyor."),
-    ARACI("Aradaki Yabancı", "23:15", "Kafede bir duyurunun iki farklı kopyasını bulduk. Aradaki farkı birlikte inceleyelim.")
+    IKIZ("İkiz Sinyal", "22:37", "Molada kafeye geldim. Listeden ADA-KAMPUS’u seçtim ama bu kez burs hesabımı soruyor."),
+    ARACI("Aradaki Yabancı", "23:15", "Kafedeki sahte ağ cihazının kaydında, Ece’nin telefonuna giden bir duyuru var. Okulun kopyasıyla eşleşmiyor.")
 }
 
 enum class AgSecimi { KURUMSAL, ACIK, MISAFIR }

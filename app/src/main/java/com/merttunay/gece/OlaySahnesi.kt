@@ -25,13 +25,13 @@ class OlaySahnesi(context: Context) : FrameLayout(context) {
         val guncel = oyun.bulundu.indexOfLast { it }
         val mesaj = when {
             oyun.kayip -> "Kampüs ekibi › Kayıtlar bizde. İstersen yeni bir ihbarla tekrar dene."
-            oyun.bitti && ogrenci != null -> "$ogrenci › İyi ki dün akşam bir yedek almışım. Hemen kontrol ediyorum."
-            oyun.bitti -> "Burs Ofisi › Yeni gönderimler durdu. Etkilenen öğrencilere haber veriyoruz."
+            oyun.bitti && ogrenci != null -> "$ogrenci › Şifremi hemen değiştiriyorum. İyi ki dün akşam bir yedek almışım."
+            oyun.bitti -> "Burs Ofisi › Yeni gönderimler durdu. Formu dolduran herkes şifresini değiştirmeli, haber veriyoruz."
             sonMesaj != null -> sonMesaj
             guncel >= 0 -> oyun.vaka.mesajlar[guncel]
             ogrenci != null -> "$ogrenci › Projemi 02:10’da kaydettim. Şimdi dosyamı bulamıyorum."
             oyun.egitim -> "Ece › Formu açmadım. Adresi kontrol eder misin? Okulun alan adı ada.test."
-            else -> "Burs Ofisi › Bir burs mesajı daha dolaşıyor. Bu kez sen inceleyebilir misin?"
+            else -> "Burs Ofisi › Bir burs e-postası daha dolaşıyor. Bu kez sen inceleyebilir misin?"
         }
         val ad = mesaj.substringBefore(" › ")
         val resim = when (ad) {

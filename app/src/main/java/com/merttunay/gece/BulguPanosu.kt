@@ -13,7 +13,7 @@ class BulguPanosu(context: Context, private val oyun: Terminal, geri: () -> Unit
     private val koyu = 0xFF13142A.toInt()
     private val altin = 0xFFFFC45F.toInt()
     private val kaynak = if (oyun.gece != null) listOf("giris.log", "oturum.csv", "islem.log")
-        else listOf("burs.eml", "cihazlar.csv", "aktarim.log")
+        else listOf("burs.eml", "dns.pcap + cihazlar.csv", "aktarim.log + PDF")
 
     private fun yazi(metin: String, boy: Int, renk: Int) = context.yazi(metin, boy, renk).apply {
         typeface = KALIN_YAZI

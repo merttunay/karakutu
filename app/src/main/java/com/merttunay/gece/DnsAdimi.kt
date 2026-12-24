@@ -35,7 +35,7 @@ class DnsAdimi(
     private val kapat: () -> Unit,
     private val calistir: (String) -> Unit
 ) : Sayfa(context) {
-    // Her kayıt "1  192.0.2.21 DNS A ders.ada.test" biçiminde. İkinci bölüm IP, sonuncusu sorulan adres.
+    // Her kayıt "1  192.0.2.21 -> 192.0.2.1 DNS Standard query A ders.ada.test" biçiminde. İlk IP soran bilgisayar, sonuncu bölüm sorulan adres.
     private val sorgular = vaka.paketler.map { it.substringAfter("  ").substringBefore(' ') to it.substringAfterLast(' ') }
     private val parcalar = listOf(
         "tshark" to "Ağ kayıtlarını okuyan araç.",
@@ -95,7 +95,7 @@ class DnsAdimi(
         ana.addView(yazi("Buldun  •  ${vaka.ip}", 22, NANE, true))
         ara()
         bilgiKarti("DNS", "Az önce DNS kayıtlarını inceledin. Bilgisayar bir siteyi açmadan önce adının hangi IP adresine ait olduğunu DNS’e sorar. İnternetin telefon rehberi gibi.")
-        bilgiKarti("tshark", "Burada 8 kayıt vardı. Gerçek bir ağda binlerce olur ve tek tek bakılmaz. Güvenlik analistleri Wireshark’ı veya onun terminaldeki hâli tshark’ı kullanır.")
+        bilgiKarti("tshark", "Burada 8 kayıt vardı. Gerçek bir ağda binlerce olur ve tek tek bakılmaz. Güvenlik analistleri Wireshark’ı veya onun terminaldeki hâli tshark’ı kullanır. Kayıtta okun solu soruyu soran bilgisayar, sağı okulun DNS sunucusu.")
         eylem("Komutu birlikte kuralım  →") { gec(2) }
     }
 

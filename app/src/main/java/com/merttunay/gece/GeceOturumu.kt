@@ -30,7 +30,7 @@ class GeceOturumu(kura: Random) {
         "$ogrenci › Evet, kaybolan dosya $silinen. Üç haftadır üzerinde çalışıyorduk. Hesabım hâlâ orada açık mı?"
     )
     val dosyalar = mapOf(
-        "ihbar.txt" to listOf("Hesap: $ad", "Yalnızca $normal cihazını kullandım.", "02:10'da projeyi kaydettim. Sonra dosyam kayboldu.", "Turnuva projemizdi. Teslim sabah 09:00'da."),
+        "ihbar.txt" to listOf("Hesap: $ad", "Yalnızca $normal cihazını kullandım.", "02:10'da projeyi kaydettim. Sonra dosyam kayboldu.", "Ece'yle turnuva projemizdi. Teslim sabah 09:00'da."),
         "giris.log" to listOf(
             "01:48 $ad OK $normal",
             "01:52 kerem OK ${ekLablar[0]}",
@@ -55,7 +55,7 @@ class GeceOturumu(kura: Random) {
             "02:06 ${kodlar[1]} DELETE ${belgeler[2]}",
             "02:08 ${ekKodlar[1]} READ poster.png",
             "02:09 ${kodlar[1]} READ notlar.txt",
-            "02:12 ${kodlar[2]} READ $silinen",
+            "02:10 ${kodlar[2]} WRITE $silinen",
             "02:13 ${ekKodlar[1]} DELETE poster.png",
             "02:14 $oturum READ ${belgeler[1]}",
             "02:15 $oturum DELETE $silinen",
@@ -82,12 +82,12 @@ class GeceOturumu(kura: Random) {
 
     fun zamanCizelgesi(bulgu: Int) = buildList {
         if (bulgu >= 1) {
-            add("02.05   elif hesabıyla $cihaz üzerinden giriş yapıldı.")
-            add("02.10   $ogrenci projeyi kaydettiğini bildirdi.")
-            add("02.13   $ad hesabıyla aynı bilgisayarda yeni bir giriş var.")
+            add("02:05   elif hesabıyla $cihaz üzerinden giriş yapıldı.")
+            add("02:10   $ogrenci projeyi " + if (bulgu >= 3) "kaydetti. İşlem kaydındaki WRITE satırı bunu doğruluyor." else "kaydettiğini bildirdi.")
+            add("02:13   $ad hesabıyla aynı bilgisayarda yeni bir giriş var.")
         }
-        if (bulgu >= 2) add("02.13   Bu girişe $oturum kodu verildi.")
-        if (bulgu >= 3) add("02.15   $oturum oturumunda $silinen silindi.")
+        if (bulgu >= 2) add("02:13   Bu girişe $oturum kodu verildi.")
+        if (bulgu >= 3) add("02:15   $oturum oturumunda $silinen silindi.")
     }
 
     fun incele(satirlar: List<String>, kaynak: List<String>, kanit: MutableSet<String>) {
@@ -120,7 +120,7 @@ class GeceOturumu(kura: Random) {
         "$cihaz cihazını aynı gece başka biri de kullanmış. Şüpheli girişe hangi kod verilmiş?",
         "Hesap ve saati kontrol et. Her oturumun S- ile başlayan ayrı bir kodu var.",
         "Şüpheli oturumun kodu $oturum. Bu oturumda dosyalara ne olmuş? Kayıt uzun, hepsini okumak zorunda değilsin.",
-        "READ dosyanın okunduğunu, DELETE silindiğini gösterir. Yalnızca $oturum satırlarına bak.",
+        "READ okundu, WRITE kaydedildi, DELETE silindi demek. Yalnızca $oturum satırlarına bak.",
         "Müdahale etmeden önce $oturum oturumunun güncel durumunu öğren.",
         "ACTIVE açık, CLOSED kapalı demek. Yalnızca açık oturumu kapat. Zaten kapalıysa raporla."
     )
@@ -131,7 +131,7 @@ class GeceOturumu(kura: Random) {
             "cat bir metin dosyasını açar. Bir boşluk bırakıp dosya adını ekle."),
         listOf("Kimin, ne zaman, hangi cihazdan girdiği giris.log dosyasında yazar.",
             "grep sonrasında önce aradığın değer, sonra dosya adı gelir. İhbardaki hesap adını arayabilirsin."),
-        listOf("İki başarısız deneme dikkati dağıtıyor. 02:10 sonrasındaki OK satırına bak."),
+        listOf("FAIL satırları birinin denediğini gösterir ama oturum açmaz. 02:10 sonrasında içeri giren OK satırını bul."),
         listOf("Her girişin kodu oturum.csv dosyasında. Sütunlar sırasıyla saat, hesap, cihaz ve oturum kodu.",
             "Kaydettiğin cihaz adını ararsan o cihazda açılan oturumlar yan yana gelir."),
         listOf("02:13 satırının en sonundaki kodu seç. Diğer oturum başka bir kullanıcıya ait."),
@@ -173,6 +173,7 @@ class GeceOturumu(kura: Random) {
         "02:13  $ad • $cihaz • $oturum",
         "02:15  $silinen silindi.",
         if (acik) "+ $oturum kapatıldı." else "+ $oturum zaten kapalıydı. Olay raporlandı.",
+        "Şifre hemen değişmeli, yoksa aynı kişi yeniden girebilir.",
         "Öğrencinin kendi oturumu korundu.",
         "Kayıtlar oturumu gösteriyor. Klavyeyi kimin kullandığı belirsiz.",
         "Kurtarma için yedekleri kontrol et.",

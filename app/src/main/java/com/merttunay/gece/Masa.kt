@@ -66,7 +66,7 @@ class Masa(
             bilgi.text = if (dosya.kapandi) "04:10  •  DOSYA 01 KAPANDI" else "03:30  •  DOSYA 01"
             ad.text = if (dosya.kapandi) "İlk Nöbet" else "Son İz"
             ihbar.text = if (dosya.kapandi) "Burs tuzağını çözdün. Ece’den son bir mesaj var."
-                else "Ece’den yeni kayıtlar geldi. Burs tuzağını kimin kurduğunu bul."
+                else "Dört bölümün kayıtları bir arada. Burs tuzağını kimin kurduğunu bul."
             gir.text = if (dosya.kapandi) "Son sahneyi izle  →" else "Son ipucunu incele  →"
             masa.contentDescription = "${ad.text}. ${gir.text}"
             return
@@ -90,9 +90,9 @@ class Masa(
             val puan = if (oyun.egitim) "" else "  ·  ${oyun.puan} puan"
             "${oyun.sayi}/3 bulgu$puan\nSırada  ·  ${oyun.ders}"
         } else when (mod) {
-            Mod.EGITIM -> "“Geçen dönemki mesajı hatırlıyor musun? Turnuva grubuna yine bir burs formu geldi. Okul mu göndermiş?”"
+            Mod.EGITIM -> "“Geçen dönemki mesajı hatırlıyor musun? Turnuva ekibine yine bir burs e-postası geldi. Okul mu göndermiş?”"
             Mod.GECE -> "“Saat 02:10’da turnuva projemizi kaydettim. Sekiz dakika sonra klasörü açtığımda dosya yoktu.”"
-            Mod.BURS -> "Aynı burs mesajı yine kampüste dolaşıyor. Bu kez laboratuvardan gizli bir belge gönderilmiş."
+            Mod.BURS -> "Yeni kayıtlarla kendini dene. Bu kez adres, cihaz ve belge farklı. Hangi gizli belge gönderilmiş?"
         }
         gir.text = when {
             oyun != null -> "Devam et  →"

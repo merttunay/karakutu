@@ -62,11 +62,11 @@ class NobetRaporu(
         baslik("03:34   /   KAMPÜS KAFE", "Cihazı kim açtı?", "Aynı dakikada iki cihaz açılmış. Hem etiketi hem saati tutan kaydı seç.")
         not("Üç iz aynı burs sayfasına çıktı. Dosyayı kimin sildiğini henüz bilmiyoruz.")
         kart("Ağ ekibi   •   Bulunan cihaz", "K-41   /   İlk açılış 22:31\nTaklit ağ bu cihazdan yayın yapmış.")
-        not("Ece üç kamera kaydı buldu. Hangisini güvenliğe ileteceksin?", KREM)
+        not("Güvenlik üç kamera kaydı paylaştı. Üçü de turnuva finalisti. Hangi kayıt bulunan cihazla eşleşiyor?", KREM)
         kart("22:31   •   Selin", "K-14 etiketli cihazı açıyor.", oyun.secili(0)) { sec(0) }
         kart("22:31   •   Bora", "K-41 etiketli cihazı açıyor.", oyun.secili(1)) { sec(1) }
         kart("22:45   •   Can", "K-41’in etiketini kontrol ediyor.", oyun.secili(2)) { sec(2) }
-        eylem("Kaydı güvenliğe ilet  →") { yenile(oyun.guvenligeBildir()) }
+        eylem("Güvenliğe bildir  →") { yenile(oyun.guvenligeBildir()) }
     }
 
     private fun yakalama() {
@@ -79,10 +79,10 @@ class NobetRaporu(
             contentDescription = "Kafede iki güvenlik görevlisi ve cihazın başında Bora."
         }, -1, -2)
         ara(15)
-        not("Güvenlik ekibi gönderdiğin görüntüden Bora’yı tanıdı. Saat 03:45’te cihazı almaya döndüğünde onu kafede yakaladı.", KREM)
-        kart("Bora’nın ifadesi", "“Turnuvada rakip takımı geçemeyecektik. Burs formunu şifre toplamak için kurdum. Kafedeki ağ ile değişen duyuru da insanları o forma çekiyordu. Rakip takımdan biri şifresini yazınca hesabına girdim ve sabah teslim edecekleri projeyi sildim.”")
-        kart("Güvenlik notu", "Formdan toplanan şifreler Bora’nın bilgisayarında bulundu. Laboratuvar görüntüleri de 02:15’te dosyayı silenin o olduğunu doğruladı.")
-        not("Ece  •  “Sahte sayfa kapandı, formu dolduranlar şifrelerini değiştiriyor. Projeyi yedekten kurtardık, sabahki teslime hazır. Bu kez yetiştik!”", NANE)
+        not("Güvenlik ekibi seçtiğin kayıttan Bora’yı tanıdı. Saat 03:45’te yerinde bırakılan cihazı almaya döndüğünde onu kafede yakaladı.", KREM)
+        kart("Bora’nın ifadesi", "“Turnuvada rakip takımı geçemeyecektik. Burs formunu şifre ve belge toplamak için kurdum. Kafedeki ağ ile değişen duyuru da insanları o forma çekiyordu. Rakip takımdan biri şifresini yazmıştı. O değiştirmeden hesabına girdim ve sabah teslim edecekleri projeyi sildim.”")
+        kart("Güvenlik notu", "Formdan toplanan şifreler ve gizli belge Bora’nın bilgisayarında bulundu. Belgeye erişim kesildi, başka kopyası olup olmadığı araştırılıyor. Laboratuvar görüntüleri de 02:15’te dosyayı silenin o olduğunu doğruladı.")
+        not("Ece  •  “Geçen dönem hesabıma kimin girdiğini bulamamıştık. Bu kez bulduk! Sahte sayfa kapandı, formu dolduranlar şifrelerini değiştiriyor. Projeyi de yedekten kurtardık, sabahki teslime hazır.”", NANE)
         eylem("Vakalara dön  →", geri)
     }
 

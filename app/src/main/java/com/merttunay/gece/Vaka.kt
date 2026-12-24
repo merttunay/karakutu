@@ -27,7 +27,7 @@ class Vaka(val mod: Mod, val tohum: Int = if (mod == Mod.EGITIM) 2026 else Rando
         if (mod == Mod.EGITIM) "Ece › Burs Ofisi’ne sordum, $alan onların değilmiş. Az kalsın ben de dolduracaktım."
         else "Burs Ofisi › $alan bize ait değil. Formu öğrencilere biz göndermedik.",
         "Ağ ekibi › $ip adresi $cihaz ile eşleşiyor. DNS kaydı tek başına dosya gönderildiğini göstermez.",
-        "Öğrenci İşleri › $belge gizli bir belge. Dışarıya gönderilmesine izin vermedik."
+        "Öğrenci İşleri › $belge gizli bir belge. Bir görevlimiz formu gerçek sanıp başvuru evrakı diye yüklemiş."
     )
     val posta = listOf(
         "Date: 20 Dec 2026 21:40:00 +0300",
@@ -39,9 +39,10 @@ class Vaka(val mod: Mod, val tohum: Int = if (mod == Mod.EGITIM) 2026 else Rando
         "Yardım: https://destek.ada.test"
     )
     val cihazlar = listOf("ip,cihaz") + adresler.mapIndexed { i, adres -> "$adres,${makineler[i]}" }
+    // Okun solu soruyu soran bilgisayar, sağı okulun DNS sunucusu.
     val paketler = adresler.mapIndexed { i, adres ->
         val hedefAlan = if (i == hedef) alan else listOf("posta.ada.test", "ders.ada.test", "destek.ada.test").random(kura)
-        "$adres DNS A $hedefAlan"
+        "$adres -> 192.0.2.1 DNS Standard query A $hedefAlan"
     }.shuffled(kura).mapIndexed { i, satir -> "${i+1}  $satir" }
     val gonderilen = belgeler.take(2)
     val aktarim = (gonderilen.map { cihaz to it } + listOf(

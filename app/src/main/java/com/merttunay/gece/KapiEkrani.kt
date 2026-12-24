@@ -182,14 +182,14 @@ class KapiEkrani(
             addView(context.portre(if (ece) R.drawable.ece else R.drawable.ofis, NANE), dp(44), dp(44))
             addView(context.sutun().apply {
                 addView(yazi(if (ece) "Ece" else "Ağ ekibi", 13, NANE, true))
-                addView(yazi(a?.mesaj ?: "Uyarılar kesildi! Yeni şifremi de ezberledim. Artık uyuyabilirim."))
+                addView(yazi(a?.mesaj ?: "Uyarılar kesildi! Yeni şifremi kendim belirledim. Artık kafam rahat, turnuva projesine dönebilirim."))
             }, genis().apply { marginStart = dp(10) })
         })
         gorev.addView(yazi(a?.hedef ?: "Kapı artık korunuyor", 20, KREM, true).apply {
             tag = "hedef"
             setPadding(0, dp(8), 0, dp(2))
         })
-        gorev.addView(yazi(a?.anlatim ?: "Saldırıyı kayıtta buldun, izinli testle zayıf noktayı gördün, savunmayı kurdun ve çalıştığını kanıtladın.", 14, SOLUK))
+        gorev.addView(yazi(a?.anlatim ?: "Saldırıyı kayıtta buldun, izinli testle zayıf noktayı gördün, savunmayı kurdun ve çalıştığını kanıtladın. Bu saldırının burs tuzağıyla bağı bulunamadı.", 14, SOLUK))
         parcalariGoster()
         alt.removeAllViews()
         if (a == null) sonuGoster()
@@ -214,7 +214,7 @@ class KapiEkrani(
         parcalar.removeAllViews()
         parcaAlani.scrollTo(0, 0)
         if (oyun.sifreBekliyor) {
-            yonerge.text = "Ece’ye hangi şifreyi önerirsin?"
+            yonerge.text = "Hangi örnek daha güçlü? Ece kendi şifresini buna göre belirleyecek."
             yonerge.setTextColor(SARI)
             for (s in KapiVakasi.SIFRELER) parcalar.addView(kart(s, "", SARI) { sifreSec(s) },
                 LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
@@ -237,7 +237,7 @@ class KapiEkrani(
         alt.addView(context.sutun().apply {
             panel(14, 10)
             addView(yazi("Aklında kalsın", 16, SARI, true))
-            addView(yazi("Uzun ve benzersiz bir şifre, sınırlı deneme hakkı ve düzenli kayıt kontrolü birlikte korur. Bu araçlar gerçek. Yalnızca kendi sisteminde veya açık izin aldığın yerde kullan.", 14))
+            addView(yazi("Uzun ve benzersiz bir şifre, iki adımlı doğrulama, sınırlı deneme hakkı ve düzenli kayıt kontrolü birlikte korur. Bu araçlar gerçek. Yalnızca kendi sisteminde veya açık izin aldığın yerde kullan.", 14))
         }, -1, -2)
         alt.addView(context.satir().apply {
             setPadding(0, dp(8), 0, 0)

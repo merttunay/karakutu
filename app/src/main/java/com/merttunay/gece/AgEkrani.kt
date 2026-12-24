@@ -153,7 +153,7 @@ class AgEkrani(
 
     private fun yol() {
         val sifreli = oyun.adim == 1
-        mesaj(if (sifreli) "Şimdi aynı duyuruyu doğrulanmış HTTPS bağlantısıyla tekrar oynatıyoruz. Aracı ne görebiliyor?"
+        mesaj(if (sifreli) "Şimdi aynı duyuruyu doğrulanmış HTTPS ile, yani şifreli bağlantıyla tekrar oynatıyoruz. Aracı ne görebiliyor?"
             else oyun.bolum.mesaj)
         baslik(if (sifreli) "İkinci deneme  •  HTTPS" else "Duyuru 47  •  HTTP",
             if (sifreli) "Okulun kimliği doğrulandı. Üç noktayı yeniden incele."
@@ -227,7 +227,7 @@ class AgEkrani(
             panel(16, 18, SARI)
             addView(yazi("https://portal.ada.test", 15, SOLUK))
             addView(yazi("Bağlantı gizli değil", 22, SARI, true))
-            addView(yazi("Tarayıcı bu sitenin kimliğini doğrulayamadı. Beklenen ad ile sunucunun sertifikası uyuşmuyor."))
+            addView(yazi("Tarayıcı bu sitenin kimliğini doğrulayamadı. Sertifika, sitenin kimlik belgesidir. Buradaki ad ile sertifikadaki ad uyuşmuyor."))
         })
         ara(16)
         ana.addView(tus("Adresi tanıyorum, devam et", KREM) { sonuc(oyun.karar(false)) })
@@ -236,19 +236,19 @@ class AgEkrani(
     }
 
     private fun kapanis() {
-        mesaj(if (ikiz) "Bildirimi inceledik. Açık ADA-KAMPUS okula ait değil. Kafede ağı taklit eden bir cihaz bulduk."
+        mesaj(if (ikiz) "Bildirimi inceledik. Açık ADA-KAMPUS okula ait değil. Kafede ağı taklit eden bir cihaz bulduk. Yayınını kapattık, sahibi dönerse diye yerinde bırakıp güvenliğe haber verdik."
             else "Ece sayfayı kapattı ve kayıtlı numaramızı aradı. Uyarı tek başına saldırıyı kanıtlamaz. İnceleme başlattık.", false)
         baslik(if (ikiz) "Sahte ikiz  /  Evil Twin" else "Araya girme  /  MITM",
             if (ikiz) "Taklit ağ okulun adını kullandı. Ece şifresini girmedi. HTTPS görülmesi sayfanın okula ait olduğunu kanıtlamaz."
-            else "Aracı, şifresiz duyuruyu değiştirip burs adresini ekledi. Doğrulanmış HTTPS denemesinde içerik korunarak ulaştı.")
+            else "Aradaki cihaz, kafedeki sahte ağın kendisiydi. Şifresiz duyuruyu değiştirip burs adresini ekledi. Doğrulanmış HTTPS denemesinde içerik korunarak ulaştı.")
         ana.addView(yazi("Aklında kalsın  •  " + if (ikiz) "Tanıdık bir ağ adı güvenli olduğunu göstermez. Şifre isteyen sayfanın adresine bak."
             else "HTTPS içeriği yolda korur. Tarayıcı kimlik uyarısı verirse devam etme.", 15, SARI))
         ara()
         val hedef = siradaki()
         val haber = when (hedef) {
-            NobetBolumu.BURS -> "21:46   •   Ece\nHer şey turnuva grubundaki burs mesajıyla başladı. Bağlantıyı birlikte inceleyelim."
+            NobetBolumu.BURS -> "21:46   •   Ece\nHer şey turnuva ekibine gelen burs e-postasıyla başladı. Bağlantıyı birlikte inceleyelim."
             NobetBolumu.IKIZ -> "22:37   •   Ece\nKafede aynı isimde iki ağ vardı. Telefonum hangisine bağlandı?"
-            NobetBolumu.ARACI -> "23:15   •   Ağ ekibi\nKafede burs sayfasına yönlendiren bir duyuru da var. Okulun kopyasıyla eşleşmiyor."
+            NobetBolumu.ARACI -> "23:15   •   Ağ ekibi\nSahte ağ cihazının kaydında burs sayfasına yönlendiren bir duyuru var. Okulun kopyasıyla eşleşmiyor."
             NobetBolumu.GECE -> "02:18   •   Yeni ihbar\nLaboratuvar yeniden açık ama bir proje kayıp. Oturum kayıtlarına bakalım."
             NobetBolumu.SON_IZ -> "03:30   •   Ece\nDört bölümün kayıtları elimizde. Burs tuzağını kimin kurduğunu bulalım."
         }

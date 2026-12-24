@@ -62,7 +62,7 @@ class Terminal(val vaka: Vaka) {
     fun acilis() = if (gece != null) listOf(
         "VAKA #${vaka.no}   /   GECE OTURUMU",
         "00:40  Teknik ekip kontrolü bitirdi.",
-        "Laboratuvar cihazları tekrar kullanımda.",
+        "Kapatılan laboratuvar yeniden açıldı.",
         "02:18  Kampüs laboratuvarı",
         "Bir proje dosyası kayıp. Silme işlemini",
         "yapan oturumu bul ve durumunu kontrol et.",
@@ -71,8 +71,8 @@ class Terminal(val vaka: Vaka) {
         "Bu kez komutları sen kuruyorsun."
     ) else listOf(
         "VAKA #${vaka.no}   /   SAHTE BURS",
-        "21:46  Öğrenciler sahte bir burs formu",
-        "bildirdi. Bir belge dışarı gönderildi.",
+        if (egitim) "21:46  Ece bir burs formunu sordu. Formu" else "21:46  Öğrenciler sahte bir burs formu",
+        if (egitim) "açan bir bilgisayardan belge gönderilmiş." else "bildirdi. Bir belge dışarı gönderildi.",
         "Kurum: ada.test ve alt alanları.",
         "",
         if (egitim) "Hatalar ve ipuçları puan düşürmez." else "3 hata hakkın var. İpucu adım başına −35.",
@@ -137,9 +137,9 @@ class Terminal(val vaka: Vaka) {
 
     val anlatim: String get() = gece?.anlatim?.getOrNull(adim) ?: when (adim) {
         0 -> "Postayı aç veya cat burs.eml yazıp Çalıştır’a bas. cat dosyanın içini gösterir."
-        1 -> "Okul ada.test ve .ada.test ile biten adresleri kullanıyor. Şüpheli adresi seç."
+        1 -> "Okul ada.test ve .ada.test ile biten adresleri kullanıyor. Gönderen adresi taklit edilebilir, bağlantıya bak. Şüpheli adresi seç."
         2 -> if (egitim) "Okuldaki bilgisayarların hangi adresleri sorduğuna bak. Sahte adresi arayanı bul." else "DNS kayıtları hangi cihazın hangi adresi aradığını gösterir. tshark kayıtları okur, grep ilgili satırı seçer."
-        3 -> "192 ile başlayan sayı, sorguyu yapan cihazın IP adresi. grep ile cihaz listesinde bu sayıyı ara."
+        3 -> "Okun solundaki sayı, soruyu soran bilgisayarın IP adresi. grep ile cihaz listesinde bu sayıyı ara."
         4 -> "Virgülden önce IP adresi, sonra cihaz adı yazıyor. Cihazın adını seçerek bulgu olarak kaydet."
         5 -> "Aktarım kaydında ${vaka.cihaz} cihazını ara. Bu günlükte PDF gönderimleri POST olarak işaretli."
         6 -> "exiftool ile tüm PDF’lerin etiketlerini oku. Subject satırı bu oyunda belgenin gizlilik düzeyini gösterir."
@@ -147,7 +147,7 @@ class Terminal(val vaka: Vaka) {
         8 -> "Ağdan ayırmak yeni gönderimleri durdurur. Önce bulgu panosundan cihazı doğrula."
         else -> when {
             kayip -> "Üç hata yaptın. Yeni bir vaka açıp tekrar deneyebilirsin."
-            egitim -> "SOC analisti denen güvenlik izleme uzmanları da böyle çalışır: mesajı inceler, izi kayıtlarda sürer, cihazı ayırır.\n\nEce kafeden yazdı. Aynı burs adresi şimdi Wi-Fi ekranında karşısına çıkmış."
+            egitim -> "SOC analisti denen güvenlik izleme uzmanları da böyle çalışır: mesajı inceler, izi kayıtlarda sürer, cihazı ayırır.\n\nTeknik ekip kontrol için laboratuvarı geçici olarak kapattı. Bu sırada Ece kafeden yazdı: Wi-Fi’ye bağlanınca karşısına bir giriş sayfası çıkmış."
             gece != null -> "Adli bilişim uzmanları da olayı böyle kayıtlardan kurar. Profiline $puan puan eklendi."
             else -> "Profiline $puan puan eklendi. Sonuçlarını Profil sekmesinde görebilirsin."
         }
@@ -254,12 +254,12 @@ class Terminal(val vaka: Vaka) {
         val ornek = when (adim) {
             0 -> ".eml uzantısı e-posta dosyasını gösterir."
             1 -> "https:// ile sonraki / arasına bak. a.ada.test içeride, ada.test.x.test dışarıda."
-            2 -> "Dikey çizgi | ilk komutun çıktısını ikinci komuta aktarır. IP, DNS yazısının solunda."
+            2 -> "Dikey çizgi | ilk komutun çıktısını ikinci komuta aktarır. Okun solundaki IP soruyu soran bilgisayar, sağındaki 192.0.2.1 okulun DNS sunucusu."
             3 -> "cihazlar.csv bir eşleştirme tablosu. Her satırda bir IP ve bir cihaz adı var."
             4 -> "LAB ile başlayan kısmı tire ve numarasıyla birlikte kullan."
             5 -> "Bu günlükte POST satırının sonundaki PDF adına bak. 200, isteğin başarılı olduğunu gösterir."
             6 -> "Subject dosyanın konu alanı. Bu vakada GIZLI veya GENEL yazıyor. *.pdf tüm PDF’leri seçer."
-            7 -> "GIZLI etiketli iki dosyadan birini başka bir cihaz gönderdi.\n" +
+            7 -> "GIZLI etiketli iki dosyadan birini başka bir cihaz okulun kendi sunucusuna gönderdi.\n" +
                 "1. grep ${vaka.cihaz} aktarim.log ile gönderilen iki PDF’yi bul.\n" +
                 "2. exiftool -Subject *.pdf ile etiketleri oku.\n" +
                 "3. Bu iki dosyadan Subject satırında GIZLI yazanı seç. GENEL olanı ele."
@@ -313,7 +313,7 @@ class Terminal(val vaka: Vaka) {
                 deger == "destek.ada.test" -> "Bu adres .ada.test ile bitiyor. Kurumun kendi alt alanı."
                 deger == vaka.ip -> "Bu bir IP adresi. Virgülün sağındaki cihaz adını kullan."
                 deger in vaka.gonderilen && adim == 7 -> "${vaka.cihaz} bu dosyayı gönderdi ama etiketi GENEL. GIZLI etiketini ara."
-                deger in vaka.belgeler && adim == 7 -> "Bu dosyayı başka bir cihaz gönderdi. ${vaka.cihaz} cihazının gönderdiği iki PDF’yi karşılaştır."
+                deger in vaka.belgeler && adim == 7 -> "Bu dosyayı başka bir cihaz, okulun kendi sunucusuna gönderdi. ${vaka.cihaz} cihazının sahte siteye gönderdiği iki PDF’yi karşılaştır."
                 deger.contains("://") -> "Sadece alan adını yaz. https:// ve devamındaki /onay kısmını çıkar."
                 else -> "Bu değer kanıtlarla eşleşmiyor. İpucu ile kontrol et."
             }

@@ -27,7 +27,7 @@ class Oturum(val oyun: Terminal, var ekran: String, var taslak: String = "", val
             return
         }
         val deger = komut.substringAfter(" ", "")
-        val islem = when (komut.substringBefore(" ")) {
+        val islem = when (komut.substringBefore(" ").lowercase()) {
             "bulgu" -> "Bulgu seç: $deger"
             "izole" -> "Cihazı izole et: $deger"
             "kapat" -> "Oturumu kapat: $deger"
@@ -140,7 +140,8 @@ class Kariyer {
         // 0.19.1 ve öncesinde Gece Oturumu'nun öğrencisi Ece olabiliyordu. Yarım kalan vakada yerini Deniz alır.
         private fun eceyiDegistir(kayit: JSONObject): JSONObject {
             if (kayit.getString("mod") != Mod.GECE.komut) return kayit
-            fun cevir(s: String) = s.replace(Regex("\\bece\\b"), "deniz").replace(Regex("\\bEce\\b"), "Deniz")
+            // Yeni ihbardaki "Ece'yle" takım arkadaşı olan Ece, ona dokunulmaz.
+            fun cevir(s: String) = s.replace(Regex("\\bece\\b"), "deniz").replace(Regex("\\bEce\\b(?!')"), "Deniz")
             val gecmis = kayit.getJSONArray("gecmis")
             return kayit.put("ekran", cevir(kayit.getString("ekran"))).put("taslak", cevir(kayit.optString("taslak")))
                 .put("gecmis", JSONArray((0 until gecmis.length()).map { cevir(gecmis.getString(it)) }))
