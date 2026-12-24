@@ -15,7 +15,6 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
 import android.widget.*
 
 // Kapıdaki Deneme’nin terminali. Komut elle yazılır veya açıklamalı parçalardan kurulur.
@@ -280,7 +279,7 @@ class KapiEkrani(
     }
 
     private fun klavyeyiGizle() {
-        context.getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(windowToken, 0)
+        klavyeyiKapat()
         requestFocus()
     }
 

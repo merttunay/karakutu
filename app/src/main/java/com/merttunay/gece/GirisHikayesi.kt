@@ -4,7 +4,6 @@ import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Rect
-import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityManager

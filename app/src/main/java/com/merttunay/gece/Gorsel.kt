@@ -9,6 +9,7 @@ import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -24,6 +25,8 @@ const val PANEL = 0xFF1D2240.toInt()
 const val KENAR = 0xFF464F79.toInt()
 const val KIRMIZI = 0xFFFF7B86.toInt()
 const val KONSOL = 0xFF090D20.toInt()
+const val TERMINAL_SOLUK = 0xFF98B0D0.toInt()
+const val TERMINAL_MAVI = 0xFF6DAAFF.toInt()
 
 val KALIN_YAZI: Typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
 
@@ -43,6 +46,20 @@ fun Context.yazi(metin: String, boy: Int = 16, renk: Int = KREM, kalin: Boolean 
     textSize = boy.toFloat()
     setTextColor(renk)
     if (kalin) typeface = Typeface.DEFAULT_BOLD
+}
+
+fun Context.terminalYazisi(metin: String, boy: Int, renk: Int) =
+    yazi(metin, boy, renk).apply { typeface = Typeface.MONOSPACE }
+
+fun Context.terminalTusu(ad: String, renk: Int, islem: () -> Unit) = terminalYazisi(ad, 13, renk).apply {
+    setPadding(dp(12), 0, dp(12), 0)
+    minHeight = dp(46)
+    gravity = Gravity.CENTER
+    setOnClickListener { islem() }
+}
+
+fun View.klavyeyiKapat() {
+    windowToken?.let { context.getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(it, 0) }
 }
 
 fun Context.kutu(dolgu: Int, kenar: Int = dolgu, kose: Int = 14) = GradientDrawable().apply {
