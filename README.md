@@ -1,4 +1,4 @@
-# Karakutu · v0.20.2
+# Karakutu · v0.20.3
 
 Karakutu, bir öğrenci yurdunda başlayan çevrimdışı siber güvenlik oyunu. Ece’nin ilettiği burs e-postasını incele, kampüs kafesindeki Wi-Fi bilmecesini çöz ve bir duyurunun yolda nasıl değiştiğini keşfet. Laboratuvardan gelen ihbarı araştırıp gecenin sonunda burs tuzağını kimin kurduğunu bul.
 

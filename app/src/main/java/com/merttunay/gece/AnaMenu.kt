@@ -297,7 +297,7 @@ class AnaMenu(
         isVerticalScrollBarEnabled = false
         ana.apply {
             setPadding(dp(18), dp(24), dp(18), dp(25))
-            addView(etiket("KARAKUTU    /    v0.20.2", NANE))
+            addView(etiket("KARAKUTU    /    v0.20.3", NANE))
             bosluk(6)
             addView(yazi(sekme.ad, 30, beyaz, true))
             bosluk(20)
