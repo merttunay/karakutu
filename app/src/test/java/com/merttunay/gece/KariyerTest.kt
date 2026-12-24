@@ -520,6 +520,24 @@ class KariyerTest {
         check("uniq" in oyun.calistir("uniq -x cihazlar.csv").first())
     }
 
+    // Kayıtlar baştan açılsa da her sorudan önce arama adımı gelir ve ilgili satır ekranda olur.
+    @Test fun erkenOkunanKayitAramaAdiminiAtlatmaz() {
+        for (mod in Mod.entries) repeat(20) { tohum ->
+            val oyun = Terminal(Vaka(mod, tohum))
+            val hepsi = if (mod == Mod.GECE) listOf("giris.log", "oturum.csv", "islem.log", "durum.log", "ihbar.txt").map { "cat $it" }
+                else listOf("exiftool *.pdf", "cat aktarim.log", "cat cihazlar.csv", "tshark -r dns.pcap", "cat burs.eml")
+            hepsi.forEach { oyun.calistir(it) }
+            val adimlar = mutableListOf<Int>()
+            while (oyun.adim < 8) {
+                adimlar.add(oyun.adim)
+                val oneri = oyun.oneriler
+                oyun.calistir(if (oneri.size == 1) oneri[0] else "bulgu ${oyun.vaka.cevaplar[oyun.sayi]}")
+            }
+            check(adimlar == (1..7).toList()) { "$mod $adimlar" }
+            check(oyun.hata == 0)
+        }
+    }
+
     @Test fun gecmisVeEkranSinirli() {
         val profil = Kariyer()
         repeat(7) {

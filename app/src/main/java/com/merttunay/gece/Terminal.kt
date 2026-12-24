@@ -280,17 +280,24 @@ class Terminal(val vaka: Vaka) {
         return listOf(baslik, ornek, "→ $komut")
     }
 
+    // Sıradaki kayıt erkenden açılmışsa sayılmaz. Oyuncu ne aradığını öğrenince ona yeniden bakar, soru gelirken kayıt ekranda olur.
     private fun izle(satirlar: List<String>, kaynak: List<String>) {
-        gece?.let { return it.incele(satirlar, kaynak, kanit) }
+        val yeni = gece?.incele(satirlar, kaynak) ?: bursKaniti(satirlar, kaynak)
+        for ((once, sonra) in listOf("ihbar.txt" to "giris.log", "dns" to "cihaz", "log" to "pdf"))
+            if (once in yeni && once !in kanit) kanit.remove(sonra)
+        kanit.addAll(yeni)
+    }
+
+    private fun bursKaniti(satirlar: List<String>, kaynak: List<String>) = buildSet {
         val sonuc = satirlar.joinToString("\n")
-        if ("burs.eml" in kaynak && sonuc.contains(vaka.alan)) kanit.add("posta")
-        if ("dns.pcap" in kaynak && satirlar.any { vaka.ip in it && vaka.alan in it }) kanit.add("dns")
-        if ("cihazlar.csv" in kaynak && sonuc.contains("${vaka.ip},${vaka.cihaz}")) kanit.add("cihaz")
-        if ("aktarim.log" in kaynak && satirlar.any { vaka.cihaz in it && vaka.belge in it }) kanit.add("log")
+        if ("burs.eml" in kaynak && sonuc.contains(vaka.alan)) add("posta")
+        if ("dns.pcap" in kaynak && satirlar.any { vaka.ip in it && vaka.alan in it }) add("dns")
+        if ("cihazlar.csv" in kaynak && sonuc.contains("${vaka.ip},${vaka.cihaz}")) add("cihaz")
+        if ("aktarim.log" in kaynak && satirlar.any { vaka.cihaz in it && vaka.belge in it }) add("log")
         if (vaka.belge in kaynak) {
             val bolum = if (kaynak.size == 1) sonuc else
                 sonuc.substringAfter("======== ${vaka.belge}", "").substringBefore("======== ")
-            if ("GIZLI" in bolum) kanit.add("pdf")
+            if ("GIZLI" in bolum) add("pdf")
         }
     }
 
@@ -338,6 +345,8 @@ class Terminal(val vaka: Vaka) {
 
     private fun kaydaEkle(id: Int): List<String> {
         bulundu[id] = true
+        kanit.removeAll(if (gece != null) setOf(listOf("oturum.csv", "islem.log", "durum.log")[id])
+            else listOf(setOf("dns", "cihaz"), setOf("log", "pdf"), emptySet())[id])
         return listOf(
             "+ ${vaka.basliklar[id]}  /  ${vaka.cevaplar[id]}",
             "→ ${vaka.mesajlar[id]}"

@@ -90,11 +90,9 @@ class GeceOturumu(kura: Random) {
         if (bulgu >= 3) add("02:15   $oturum oturumunda $silinen silindi.")
     }
 
-    fun incele(satirlar: List<String>, kaynak: List<String>, kanit: MutableSet<String>) {
-        kanitlar.forEach { (dosya, iz) ->
-            if (dosya in kaynak && satirlar.any { iz in it }) kanit.add(dosya)
-        }
-    }
+    // Ekrandaki satırlarda görünen kanıtlar.
+    fun incele(satirlar: List<String>, kaynak: List<String>) =
+        kanitlar.filter { (dosya, iz) -> dosya in kaynak && satirlar.any { iz in it } }.map { it.first }.toSet()
 
     fun adim(bulundu: BooleanArray, kanit: Set<String>) = when {
         "ihbar.txt" !in kanit -> 0
