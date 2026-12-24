@@ -7,6 +7,13 @@ import org.json.JSONObject
 private val KARARLAR = setOf("bulgu", "izole", "kapat", "rapor")
 fun kararMi(komut: String) = komut.trim().substringBefore(' ').lowercase() in KARARLAR
 
+// Değeri eksik veya fazla karar yalnızca kullanım bilgisini gösterir, onay istemeye gerek yok.
+fun onayIster(komut: String): Boolean {
+    val degerli = ' ' in komut.trim()
+    val rapor = komut.trim().substringBefore(' ').lowercase() == "rapor"
+    return kararMi(komut) && rapor != degerli
+}
+
 data class KomutOnerisi(val aciklama: String, val etiket: String, val yeniMetin: String?)
 
 class Terminal(val vaka: Vaka) {
@@ -21,7 +28,7 @@ class Terminal(val vaka: Vaka) {
     val kayip get() = hata >= 3
     val puan get() = maxOf(0, 1000 - hata*150 - ipucu*35)
     val sayi get() = bulundu.count { it }
-    val komutlar get() = listOf("ls","cat","grep","file","head","tail","sort","uniq","wc","pwd","whoami","history","clear","help","ipucu","gorev","bulgu","yeni","lab","gece") +
+    val komutlar get() = listOf("ls","cat","grep","awk","file","head","tail","sort","uniq","wc","pwd","whoami","history","clear","help","ipucu","gorev","bulgu","yeni","lab","gece") +
         if (gece == null) listOf("izole","tshark","exiftool") else listOf("kapat","rapor")
 
     val gece get() = vaka.gece
@@ -297,7 +304,8 @@ class Terminal(val vaka: Vaka) {
         return listOf("! $metin", "Kalan hata hakkı: ${3-hata}")
     }
 
-    private fun kaydet(deger: String): List<String> {
+    private fun kaydet(girilen: String): List<String> {
+        val deger = girilen.lowercase()
         if (deger.isBlank()) return listOf("Kullanım: bulgu DEĞER")
         gece?.let {
             if (adim !in listOf(2,4,6)) return listOf("! Önce mevcut görevi tamamla.", ders)
@@ -376,6 +384,8 @@ class Terminal(val vaka: Vaka) {
         .put("kanit", JSONArray(kanit))
         .put("ipuclari", JSONArray(acilan))
         .put("gecmis", JSONArray(gecmis))
+        .put("ipucuAdimi", ipucuAdimi)
+        .put("kademe", kademe)
 
     companion object {
         fun yukle(veri: JSONObject): Terminal {
@@ -392,6 +402,8 @@ class Terminal(val vaka: Vaka) {
                 val komutlar = veri.getJSONArray("gecmis")
                 require(komutlar.length() <= 80)
                 repeat(komutlar.length()) { gecmis.add(komutlar.getString(it)) }
+                ipucuAdimi = veri.optInt("ipucuAdimi", -1)
+                kademe = veri.optInt("kademe").coerceIn(0, 2)
             }
         }
     }
@@ -407,8 +419,9 @@ class Terminal(val vaka: Vaka) {
         }
         val deger = satir.substringAfter(' ', "").trim()
         if (satir == "clear") return emptyList()
-        if (satir == "help" || satir == "yardim") return yardim()
-        if (satir == "gorev") return bulguListesi() + gorev
+        val oyunKomutu = satir.lowercase()
+        if (oyunKomutu == "help" || oyunKomutu == "yardim") return yardim()
+        if (oyunKomutu == "gorev") return bulguListesi() + gorev
         if (bitti) return listOf(gorev)
         when (komut) {
             "bulgu" -> return kaydet(deger)

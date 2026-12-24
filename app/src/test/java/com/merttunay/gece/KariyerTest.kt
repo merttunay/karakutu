@@ -470,6 +470,56 @@ class KariyerTest {
         }
     }
 
+    @Test fun takimArkadasiEceKayittanSonraDegismez() {
+        val profil = Kariyer()
+        profil.calistir(profil.baslat(Mod.GECE), "cat ihbar.txt")
+        val oturum = Kariyer.yukle(profil.kayit()).devam(Mod.GECE)!!
+        check("Ece'yle turnuva projemizdi" in oturum.ekran)
+        check("Ece'yle" in Kariyer.yukle(Kariyer.yukle(profil.kayit()).kayit()).devam(Mod.GECE)!!.ekran)
+    }
+
+    @Test fun kaydedilenProjeIslemKaydindaGorunur() {
+        repeat(50) { tohum ->
+            val gece = Vaka(Mod.GECE, tohum).gece!!
+            val kayit = gece.dosyalar.getValue("islem.log")
+            check(kayit == kayit.sortedBy { it.take(5) })
+            check(kayit.single { "WRITE" in it }.let { it.startsWith("02:10") && it.endsWith(" ${gece.cevaplar[2]}") })
+            check("WRITE" !in gece.zamanCizelgesi(2).joinToString() && "WRITE" in gece.zamanCizelgesi(3).joinToString())
+        }
+    }
+
+    @Test fun ucretsizIpucuKademesiKaydedilir() {
+        val oyun = Terminal(Vaka(Mod.GECE, 7))
+        repeat(2) { oyun.calistir("ipucu") }
+        val devam = Terminal.yukle(oyun.kayit())
+        check(devam.ipucuDugmesi == oyun.ipucuDugmesi && "Komutu göster" in devam.ipucuDugmesi)
+        val eski = oyun.kayit().apply { remove("kademe"); remove("ipucuAdimi") }
+        check(Terminal.yukle(eski).ipucuDugmesi == "Ücretsiz ipucu")
+    }
+
+    @Test fun yalnizTamKararOnayIster() {
+        for (k in listOf("bulgu ek.pdf", "izole LAB-12", "KAPAT S-22", "rapor", " Rapor ")) check(onayIster(k)) { k }
+        for (k in listOf("bulgu", "izole ", "kapat", "rapor S-22", "cat burs.eml", "ls")) check(!onayIster(k)) { k }
+    }
+
+    @Test fun buyukHarfAyniAciklamayiVerir() {
+        fun dene(deger: String) = Terminal(Vaka(Mod.EGITIM)).run { calistir("cat burs.eml"); calistir("bulgu $deger") }
+        check(dene("DESTEK.ADA.TEST") == dene("destek.ada.test"))
+        check("alt alanı" in dene("DESTEK.ADA.TEST").first() && "✓" !in dene("x").first())
+        check(dene("ADA-KAYIT.TEST").first().startsWith("+"))
+        val oyun = Terminal(Vaka(Mod.EGITIM))
+        check(oyun.calistir("HELP") == oyun.calistir("help") && oyun.calistir("GOREV") == oyun.calistir("gorev"))
+        check(oyun.tamamla("aw") == "awk ")
+    }
+
+    @Test fun dnsSatiriKaynagiVeHedefiGosterir() {
+        val vaka = Vaka(Mod.EGITIM)
+        val oyun = Terminal(vaka)
+        val satir = oyun.calistir("tshark -r ./dns.pcap | grep ${vaka.alan}").single()
+        check(satir.endsWith("${vaka.ip} -> 192.0.2.1 DNS Standard query A ${vaka.alan}"))
+        check("uniq" in oyun.calistir("uniq -x cihazlar.csv").first())
+    }
+
     @Test fun gecmisVeEkranSinirli() {
         val profil = Kariyer()
         repeat(7) {

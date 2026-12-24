@@ -758,7 +758,7 @@ class MainActivity : Activity() {
             if (!oyun.bitti && mod == oyun.vaka.mod) bastanSor() else vakaAc(mod)
             return
         }
-        if (!oyun.egitim && kararMi(komut)) kararSor(komut) else uygula(komut)
+        if (!oyun.egitim && onayIster(komut)) kararSor(komut) else uygula(komut)
     }
 
     private fun uygula(komut: String) {
